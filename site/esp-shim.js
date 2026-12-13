@@ -22,7 +22,7 @@
       Temperature: num(st.temp), FanSpeed: fan.rpm >= 0 ? fan.rpm : null, FanPct: fan.pct >= 0 ? fan.pct : null,
       thermal: st.thermal || null, effect: st.effect || null, cooling: st.cooling || null, fan: st.fan || null,
       fw: st.fw, mode: st.mode, uptime: st.uptime, rssi: st.rssi, resetReason: st.reset_reason,
-      manualLeftS: st.manual_left_s, schedule: st.schedule || null, time: st.time || null, timeOk: !!st.time_ok
+      manualLeftS: st.manual_left_s, schedule: st.schedule || null, time: st.time || null, timeOk: !!st.time_ok, exp: st.exp || null
     };
   }
 
@@ -144,7 +144,7 @@
       const st = await getState(), m = /(\d{2}):(\d{2}):(\d{2})/.exec(st.time || '');
       if (!m) throw new HttpError(500, 'Impossibile leggere l\'ora della lampada');
       if (!schedCache || now() - schedCache.at > 60000) schedCache = { at: now(), list: (await call('GET', '/api/schedule')).ColorTransitionList || [] };
-      const e = XA.expectedAt(schedCache.list, +m[1] * 3600 + +m[2] * 60 + +m[3]);
+      const e = XA.expBase(st) || XA.expectedAt(schedCache.list, +m[1] * 3600 + +m[2] * 60 + +m[3]);
       const cur = toColor(st.out || {});
       const expected = e && { Amber: r1(e.Amber), Blue: r1(e.Blue), White: r1(e.White) };
       const deviation = expected ? Math.max(...['Amber', 'Blue', 'White'].map((k) => Math.abs(cur[k] - expected[k]))) : 0;
@@ -268,6 +268,9 @@
       if (is('POST', '/api/logs/clear')) { store.set('logSince', (await call('GET', '/api/log?since=999999999')).seq); return { ok: true }; }
       if (is('GET', '/api/oscilloscope/sample')) return oscSample(Math.max(0, Math.min(100, parseInt(q.get('tol'), 10) || 8)));
       if (is('GET', '/api/wled/devices')) return { devices: [] };
+      // Cicli experimental: li conta e li applica l'ESP (stesso formato di xaqua-web).
+      if (is('GET', '/api/experimental')) return call('GET', p);
+      if (is('POST', '/api/experimental/acclimation') || is('POST', '/api/experimental/treatment')) return send('POST', p, body);
 
       throw new HttpError(404, 'non disponibile sull\'ESP: ' + method + ' ' + p);
     }

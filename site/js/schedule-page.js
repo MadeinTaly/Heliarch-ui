@@ -319,8 +319,17 @@
     b.textContent = text;
   }
   function setDirty(v) { state.dirty = v; updateApplyStatus(); }
+  // Una giornata nuova ferma il ciclo experimental della lampada: si chiede prima.
+  function expGuard() {
+    return fetch('/api/home').then(function (r) { return r.json(); }).then(function (h) {
+      return !(h.status && h.status.exp && h.status.exp.active) || confirm('C’è un ciclo experimental attivo (acclimatazione o trattamento): applicare la giornata lo ferma. Continuare?');
+    }, function () { return true; });
+  }
   $('sm-apply').onclick = function () {
-    var btn = $('sm-apply'), st = $('sm-status'); btn.disabled = true; st.textContent = 'Invio...';
+    var btn = $('sm-apply'), st = $('sm-status');
+    expGuard().then(function (go) {
+    if (!go) return;
+    btn.disabled = true; st.textContent = 'Invio...';
     post('/api/schedule/compose', { selection: toSelection() }).then(function (d) {
       btn.disabled = false;
       if (!d.ok) { st.textContent = '✕ ' + (d.error || 'errore'); return; }
@@ -328,6 +337,7 @@
       state.lastApply = { at: new Date().toISOString(), source: 'compose', steps: d.steps, ok: true };
       setDirty(false);
     }).catch(function (e) { btn.disabled = false; st.textContent = '✕ ' + e.message; });
+    });
   };
 
   // ---- avvio ----

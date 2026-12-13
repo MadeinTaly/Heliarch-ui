@@ -184,7 +184,15 @@ function expectedAt(colorTransitionList, daySec) {
   return round({ Amber: lerp('Amber'), Blue: lerp('Blue'), White: lerp('White') });
 }
 
-module.exports = { expectedAt };
+// Ciclo experimental attivo: l'atteso e' la base dell'ESP (schedule gia' scalata e col fotoperiodo
+// accorciato) x masterPower, non la lastSchedule piena. Accetta lo stato ESP grezzo o lo status di healthMonitor.
+function expBase(st) {
+  if (!st || !st.exp || !st.exp.active || !st.base) return null;
+  const k = (typeof st.masterPower === 'number' ? st.masterPower : 100) / 100;
+  return { Amber: (st.base.A || 0) * k, Blue: (st.base.B || 0) * k, White: (st.base.W || 0) * k };
+}
+
+module.exports = { expectedAt, expBase };
 
 },
 "weatherService": function (module, exports, require) {
@@ -491,6 +499,6 @@ const sm = req('slotModels'), ws = req('weatherService');
 window.XA = {
   composeSchedule: sm.composeSchedule, normalizeSelection: sm.normalizeSelection, generateTropicalDay: sm.generateTropicalDay,
   defaultSelection: sm.defaultSelection, liveConditions: sm.liveConditions,
-  expectedAt: req('oscilloscopeHelper').expectedAt, fetchCurrentWeather: ws.fetchCurrentWeather, weatherCodeToCondition: ws.weatherCodeToCondition
+  expectedAt: req('oscilloscopeHelper').expectedAt, expBase: req('oscilloscopeHelper').expBase, fetchCurrentWeather: ws.fetchCurrentWeather, weatherCodeToCondition: ws.weatherCodeToCondition
 };
 })();
