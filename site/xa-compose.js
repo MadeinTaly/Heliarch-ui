@@ -185,10 +185,12 @@ function expectedAt(colorTransitionList, daySec) {
 }
 
 // Ciclo experimental attivo: l'atteso e' la base dell'ESP (schedule gia' scalata e col fotoperiodo
-// accorciato) x masterPower, non la lastSchedule piena. Accetta lo stato ESP grezzo o lo status di healthMonitor.
+// accorciato) x masterPower, non la lastSchedule piena. Accetta lo stato ESP grezzo.
+// out dell'ESP e' gia' moltiplicato per masterPower: l'atteso va scalato allo stesso modo.
+const masterK = (st) => (st && typeof st.masterPower === 'number' ? st.masterPower : 100) / 100;
 function expBase(st) {
   if (!st || !st.exp || !st.exp.active || !st.base) return null;
-  const k = (typeof st.masterPower === 'number' ? st.masterPower : 100) / 100;
+  const k = masterK(st);
   return { Amber: (st.base.A || 0) * k, Blue: (st.base.B || 0) * k, White: (st.base.W || 0) * k };
 }
 
@@ -197,8 +199,6 @@ module.exports = { expectedAt, expBase };
 },
 "weatherService": function (module, exports, require) {
 'use strict';
-
-const axios = require('axios');
 
 // Mappatura codici OpenWeatherMap → condizione
 function weatherCodeToCondition(code) {
@@ -215,8 +215,9 @@ function weatherCodeToCondition(code) {
 // Meteo corrente (non forecast) — per Nature mode
 async function fetchCurrentWeather(city, apiKey) {
   const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${apiKey}`;
-  const response = await axios.get(url, { timeout: 10000 });
-  return response.data;
+  const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
+  if (!r.ok) throw new Error('HTTP ' + r.status);
+  return r.json();
 }
 
 module.exports = { fetchCurrentWeather, weatherCodeToCondition };
@@ -393,7 +394,9 @@ function resolveColor(asset, live = {}) {
  */
 function composeSchedule(selection, live = {}) {
   if (!Array.isArray(selection) || !selection.length) return { Period: 86400, Steps: 0, ColorTransitionList: [] };
-  const points = normalizeSelection(selection).map(s => {
+  const norm = normalizeSelection(selection);
+  if (hasDuplicateTimes(norm)) throw invalid('Orari duplicati');
+  const points = norm.map(s => {
     const asset = assetById(s.modelId);
     const color = asset.custom ? resolveColor({ color: s.color }) : resolveColor(asset, live);
     // hold: true = tiene, false = sfuma, null = sfuma salvo l'ultimo slot (che tiene fino al mattino).
@@ -406,7 +409,31 @@ function composeSchedule(selection, live = {}) {
     return { sec: timeToSec(s.time || '12:00'), color, hold, fx, explicit: (custom && typeof c.F === 'boolean') || !!af,
       inSec: timed ? (fin || 0) * 60 : 0, outSec: timed ? (fout || 0) * 60 : null };
   });
-  return pointsToSchedule(points);
+  const sch = pointsToSchedule(points);
+  if (sch.Steps > MAX_STEPS) throw invalid(`Troppe fasce: la giornata genera ${sch.Steps} step, max ${MAX_STEPS}`);
+  if (fxWindows(sch.ColorTransitionList) > MAX_FX) throw invalid(`Troppi effetti: max ${MAX_FX} finestre`);
+  return sch;
+}
+
+// Limiti di apiSchedulePost nel firmware: oltre MAX_STEPS rifiuta, oltre MAX_FX finestre le scarta in silenzio.
+const MAX_STEPS = 64, MAX_FX = 32;
+function invalid(msg) { const e = new Error(msg); e.status = 400; return e; }
+function hasDuplicateTimes(sel) {
+  const secs = sel.map(s => timeToSec(s.time || '12:00'));
+  return new Set(secs).size !== secs.length;
+}
+// Come il firmware: step consecutivi e contigui con lo stesso effetto = una finestra.
+function fxWindows(list) {
+  let n = 0, last = null;
+  for (const st of list) {
+    const e = st.Effect;
+    if (!e) continue;
+    const [h, m, s] = st.Time.split(':').map(Number), start = h * 3600 + m * 60 + s;
+    const k = `${e.name}|${e.intensity ?? 50}|${e.speed ?? 50}`;
+    if (last && last.k === k && last.end % 86400 === start) last.end += st.DeltaSeconds;
+    else { n++; last = { k, end: start + st.DeltaSeconds }; }
+  }
+  return n;
 }
 
 // Ogni slot = [rampa in entrata] + colore fermo + [rampa in uscita]. Tra due slot c'e' UNA rampa
@@ -451,7 +478,7 @@ function dynamicKinds(selection) {
 }
 
 // Condizioni reali per gli asset dinamici della selection. Meteo solo se serve e se città +
-// apiKey sono configurate; su errore resta il fallback dell'asset (sereno), con un warn in /logs.
+// apiKey sono configurate; su errore resta il fallback dell'asset (sereno), con un warn in console.
 async function liveConditions(selection, cfg, now = new Date()) {
   const kinds = dynamicKinds(selection);
   const live = {};
@@ -465,7 +492,7 @@ async function liveConditions(selection, cfg, now = new Date()) {
     try {
       live.weather = weatherCodeToCondition((await fetchCurrentWeather(w.city, w.apiKey)).weather[0].id);
     } catch (e) {
-      require('./logger').warn('slotModels', 'meteo reale non disponibile, uso sereno', { error: e.message });
+      console.warn('meteo reale non disponibile, uso sereno: ' + e.message);
     }
   }
   return live;
@@ -479,15 +506,9 @@ function defaultSelection() {
 module.exports = {
   FASCE, ASSETS, PRESETS,
   resolveColor, composeSchedule, defaultSelection, normalizeSelection,
-  assetById, dynamicKinds, liveConditions
+  assetById, dynamicKinds, liveConditions, hasDuplicateTimes, MAX_STEPS
 };
 
-},
-"axios": function (module, exports, require) {
-module.exports = { get: (url) => fetch(url).then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then((data) => ({ data })) };
-},
-"logger": function (module, exports, require) {
-module.exports = { info() {}, warn: (...a) => console.warn(...a), error: (...a) => console.error(...a) };
 }
 }, cache = {};
 function req(name) {

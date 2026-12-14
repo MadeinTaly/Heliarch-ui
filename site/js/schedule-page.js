@@ -333,7 +333,7 @@
     post('/api/schedule/compose', { selection: toSelection() }).then(function (d) {
       btn.disabled = false;
       if (!d.ok) { st.textContent = '✕ ' + (d.error || 'errore'); return; }
-      st.textContent = '✓ Applicato — ' + d.steps + ' step';
+      st.textContent = '✓ Applicato — ' + d.steps + ' step' + (d.warning ? ' ⚠ ' + d.warning : '');
       state.lastApply = { at: new Date().toISOString(), source: 'compose', steps: d.steps, ok: true };
       setDirty(false);
     }).catch(function (e) { btn.disabled = false; st.textContent = '✕ ' + e.message; });

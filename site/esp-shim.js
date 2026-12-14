@@ -144,9 +144,10 @@
       const st = await getState(), m = /(\d{2}):(\d{2}):(\d{2})/.exec(st.time || '');
       if (!m) throw new HttpError(500, 'Impossibile leggere l\'ora della lampada');
       if (!schedCache || now() - schedCache.at > 60000) schedCache = { at: now(), list: (await call('GET', '/api/schedule')).ColorTransitionList || [] };
-      const e = XA.expBase(st) || XA.expectedAt(schedCache.list, +m[1] * 3600 + +m[2] * 60 + +m[3]);
+      const eb = XA.expBase(st), k = eb ? 1 : (num(st.masterPower) ?? 100) / 100;
+      const e = eb || XA.expectedAt(schedCache.list, +m[1] * 3600 + +m[2] * 60 + +m[3]);
       const cur = toColor(st.out || {});
-      const expected = e && { Amber: r1(e.Amber), Blue: r1(e.Blue), White: r1(e.White) };
+      const expected = e && { Amber: r1(e.Amber * k), Blue: r1(e.Blue * k), White: r1(e.White * k) };
       const deviation = expected ? Math.max(...['Amber', 'Blue', 'White'].map((k) => Math.abs(cur[k] - expected[k]))) : 0;
       const L = (c) => ({ A: c.Amber, B: c.Blue, W: c.White });
       return { lampTime: st.time, current: L(cur), expected: expected && L(expected), deviation, ok: !expected || deviation <= tol };
@@ -177,7 +178,7 @@
       }
       if (is('GET', '/api/home')) return home(q.has('fresh'));
       if (is('GET', '/api/lampinfo') || is('GET', '/api/status')) return home(true);
-      if (is('GET', '/api/color')) return toColor((await getState()).out || {});
+      if (is('GET', '/api/color')) { const st = await getState(); return toColor(st.base || st.out || {}); }
       if (is('POST', '/api/color')) {
         const hold = Math.round(Number(body.holdMin));
         await send('POST', '/api/color', { A: clamp1(body.Amber), B: clamp1(body.Blue), W: clamp1(body.White), ...(hold > 0 ? { hold_min: Math.min(hold, 1440) } : {}) });
