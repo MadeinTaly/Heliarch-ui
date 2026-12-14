@@ -283,6 +283,9 @@ EXTRA.forEach(([group, band, rows]) => rows.forEach(([id, label, emoji, A, B, W,
 // Notte standard dei preset: Moonlight con fade temporizzato (entrata 30', uscita 30' = rampa d'alba).
 ASSETS.push({ id: 'moonlight-sfumata', label: 'Moonlight (sfumata)', emoji: '🌙', band: 'night', group: 'Notte',
   color: { A: 0, B: 0.3, W: 0 }, fade: { I: 30, O: 30 } });
+// Luna vera: l'ESP scala lo slot per la fase di stanotte (piena = tutta la notte, nuova = buio). Max = blu 0,3%.
+ASSETS.push({ id: 'fase-lunare', label: 'Fase lunare', emoji: '🌗', band: 'night', group: 'Notte',
+  color: { A: 0, B: 0.3, W: 0 }, fade: { I: 30, O: 30 }, fx: { name: 'moon' } });
 // Altre lune sfumate a intensità diverse (blu sotto l'1%).
 [0.2, 0.4, 0.6, 0.8, 1].forEach(B => ASSETS.push({ id: `moonlight-${String(B).replace('.', '')}`, label: `Moonlight ${String(B).replace('.', ',')}%`,
   emoji: '🌙', band: 'night', group: 'Notte', color: { A: 0, B, W: 0 }, fade: { I: 30, O: 30 } }));
@@ -323,10 +326,10 @@ const PRESETS = [
     times: { ...defTimes(), alba: '09:00', mattina: '10:00', picco: '12:00' } }
 ];
 
-// Tutti i preset: dopo il tramonto solo Moonlight sfumata, un'ora dopo, fino alla rampa d'alba.
+// Tutti i preset: dopo il tramonto la Fase lunare, un'ora dopo, fino alla rampa d'alba.
 PRESETS.forEach((p) => {
   ['sera', 'notturna', 'notte'].forEach((k) => { delete p.sel[k]; delete p.times[k]; });
-  p.sel.notte = 'moonlight-sfumata';
+  p.sel.notte = 'fase-lunare';
   p.times.notte = '20:00';
 });
 
@@ -466,7 +469,9 @@ function pointsToSchedule(points) {
     const p = sorted[i], nxt = sorted[(i + 1) % n], end = p.sec + dur[i];
     push(p.sec + inS[i], dur[i] - inS[i] - outS[i], p.color, p.color, p.fx);
     // Effetto dello slot in cui la rampa parte: senza uscita parte all'inizio dello slot dopo.
-    push(end - outS[i], outS[i] + inS[(i + 1) % n], p.color, nxt.color, outS[i] > 0 ? p.fx : nxt.fx);
+    // La luna vale solo sulla tenuta: nelle rampe il colore e' quello pieno dello slot.
+    const rfx = outS[i] > 0 ? p.fx : nxt.fx;
+    push(end - outS[i], outS[i] + inS[(i + 1) % n], p.color, nxt.color, rfx && rfx.name !== 'moon' ? rfx : null);
   }
   return { Period: 86400, Steps: list.length, ColorTransitionList: list };
 }
