@@ -38,9 +38,8 @@
   dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
   grid.addEventListener('click', function (e) {
     var b = e.target.closest('button[data-id]'); if (!b) return;
-    var t = TYPES.filter(function (x) { return x.id === b.dataset.id; })[0], c = t.color || {};
+    var t = TYPES.find(function (x) { return x.id === b.dataset.id; }), c = t.color || {};
     setSlider('amber', c.Amber); setSlider('blue', c.Blue); setSlider('white', c.White);
-    window.updatePreview();
     loaded.textContent = 'Caricato: ' + t.label + ' · premi Applica';
     dlg.close();
   });

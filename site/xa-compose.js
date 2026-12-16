@@ -1,29 +1,22 @@
 (function () {
 const defs = {
-"presets": function (module, exports, require) {
+presets: function (module, exports, require) {
 'use strict';
 
-// Tabella colori dal CSV embedded nell'app originale (profilo "Barriera corallina intermedia")
-// Formato: { orario: { condizione: { A, B, W } (intensita' gia' inclusa nei canali) } }
-// Condizioni diurne: clear, cloudy, rainy
-// Condizioni notturne: moonless, crescent, half, full
-// Tramonto e sera a meta' dell'app: senza Power separata restavano troppo forti.
-
+// Tabella colori dell'app originale (profilo "Barriera corallina intermedia"): { fascia: { condizione: { A, B, W } } },
+// intensità già inclusa nei canali. Tramonto a metà dell'app: senza Power separata restava troppo forte.
 const SCHEDULE = {
-  sunrise:   { clear: {A:0,B:100,W:0},   cloudy: {A:0,B:80,W:0},    rainy: {A:0,B:60,W:0} },
-  morning:   { clear: {A:0,B:100,W:20},  cloudy: {A:0,B:80,W:16},   rainy: {A:0,B:60,W:12} },
-  day:       { clear: {A:100,B:100,W:80}, cloudy: {A:80,B:80,W:64}, rainy: {A:60,B:60,W:48} },
-  afternoon: { clear: {A:50,B:100,W:20},  cloudy: {A:40,B:80,W:16},  rainy: {A:30,B:60,W:12} },
-  sunset:    { clear: {A:5,B:25,W:3},     cloudy: {A:4,B:20,W:2},    rainy: {A:3,B:15,W:2} },
-  evening:   { clear: {A:3,B:12,W:0},     cloudy: {A:2,B:10,W:0},    rainy: {A:2,B:8,W:0} },
-  night:     { moonless: {A:0,B:0,W:0},  crescent: {A:0,B:2,W:0},  half: {A:0,B:3,W:0},  full: {A:0,B:6,W:0} },
-  latenight: { moonless: {A:0,B:0,W:0},  crescent: {A:0,B:4,W:0}, half: {A:0,B:3,W:3}, full: {A:0,B:4,W:4} }
+  sunrise:   { clear: {A:0,B:100,W:0},    cloudy: {A:0,B:80,W:0} },
+  morning:   { clear: {A:0,B:100,W:20},   cloudy: {A:0,B:80,W:16} },
+  day:       { clear: {A:100,B:100,W:80}, cloudy: {A:80,B:80,W:64} },
+  afternoon: { clear: {A:50,B:100,W:20},  cloudy: {A:40,B:80,W:16} },
+  sunset:    { clear: {A:5,B:25,W:3},     cloudy: {A:4,B:20,W:2} }
 };
 
 module.exports = { SCHEDULE };
 
 },
-"scheduleUtils": function (module, exports, require) {
+scheduleUtils: function (module, exports, require) {
 'use strict';
 
 /**
@@ -50,138 +43,39 @@ function bandForTime(hhmm) {
   return null;
 }
 
-/**
- * Converte slot [{key, time, Amber, Blue, White}] → ColorTransitionList (formato legacy dell'ESP)
- * Gli slot vengono ordinati cronologicamente. L'ultimo slot ciclicamente punta al primo.
- */
-function slotsToSchedule(slots) {
-  if (!slots || !slots.length) return { Period: 86400, Steps: 0, ColorTransitionList: [] };
-  const sorted = [...slots].sort((a, b) => {
-    const [ah, am] = a.time.split(':').map(Number);
-    const [bh, bm] = b.time.split(':').map(Number);
-    return (ah * 60 + am) - (bh * 60 + bm);
-  });
-  const list = [];
-  for (let i = 0; i < sorted.length; i++) {
-    const s    = sorted[i];
-    const next = sorted[(i + 1) % sorted.length];
-    const [sh, sm] = s.time.split(':').map(Number);
-    const [nh, nm] = next.time.split(':').map(Number);
-    let deltaSec = ((nh * 60 + nm) - (sh * 60 + sm)) * 60;
-    if (deltaSec <= 0) deltaSec += 86400;
-    list.push({
-      From: { Amber: s.Amber, Blue: s.Blue, White: s.White },
-      To:   { Amber: next.Amber, Blue: next.Blue, White: next.White },
-      DeltaSeconds: deltaSec,
-      Time: '2015/12/01 - ' + s.time + ':01'
-    });
-  }
-  return { Period: 86400, Steps: list.length, ColorTransitionList: list };
-}
-
-/** Offset in minuti da UTC del fuso IANA a quell'istante (ora legale inclusa). Lancia RangeError se il fuso non esiste. */
-function tzOffsetMinutes(timeZone, date = new Date()) {
-  const p = {};
-  new Intl.DateTimeFormat('en-US', {
-    timeZone, hourCycle: 'h23', year: 'numeric', month: '2-digit', day: '2-digit',
-    hour: '2-digit', minute: '2-digit', second: '2-digit'
-  }).formatToParts(date).forEach(x => { p[x.type] = x.value; });
-  const asUTC = Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second);
-  return Math.round((asUTC - Math.floor(date.getTime() / 1000) * 1000) / 60000);
-}
-
-module.exports = { slotsToSchedule, bandForTime, tzOffsetMinutes };
+module.exports = { bandForTime };
 
 },
-"moonHelper": function (module, exports, require) {
-'use strict';
-
-// Luna nuova di riferimento (Apr 10, 2026 12:00 UTC — confermata astronomica)
-const REF_NEW_MOON = new Date('2026-04-10T12:00:00Z');
-const SYNODIC_PERIOD = 29.53059; // giorni — ciclo sinodico medio
-
-function calculateMoonAge(date) {
-  const daysSinceRef = (date.getTime() - REF_NEW_MOON.getTime()) / (1000 * 60 * 60 * 24);
-  const age = ((daysSinceRef % SYNODIC_PERIOD) + SYNODIC_PERIOD) % SYNODIC_PERIOD;
-  return age;
-}
-
-function calculateMoonPhase(date) {
-  const age = calculateMoonAge(date);
-
-  if (age <= 1 || age >= 29) return 'novilunio';
-  if (age <= 7) return 'lunaCrescente';
-  if (age <= 14) return 'primoQuarto';
-  if (age <= 16) return 'plenilunio';
-  if (age <= 22) return 'ultimoQuarto';
-  return 'lunaCalante';
-}
-
-// Mappa simmetrica: fasi crescenti e calanti usano gli stessi livelli di luce
-// (novilunio→half→full→half→novilunio). Prima il ramo calante mappava tutto a 'half'
-// rendendo asimmetrico il ciclo lunare di 29 giorni.
-function moonPhaseToWeatherColumn(phase) {
-  switch (phase) {
-    case 'novilunio':     return 'moonless';
-    case 'lunaCrescente': return 'crescent';
-    case 'primoQuarto':   return 'half';
-    case 'plenilunio':    return 'full';
-    case 'ultimoQuarto':  return 'half';
-    case 'lunaCalante':   return 'crescent';
-    default:              return 'moonless';
-  }
-}
-
-module.exports = { calculateMoonPhase, calculateMoonAge, moonPhaseToWeatherColumn };
-},
-"oscilloscopeHelper": function (module, exports, require) {
+oscilloscopeHelper: function (module, exports, require) {
 'use strict';
 
 /**
- * Calcola il valore interpolato di un colore all'interno di una lista di transizioni.
- * Usa interpolazione lineare tra From e To su DeltaSeconds.
- *
- * @param {Array} colorTransitionList - array di {From, To, DeltaSeconds, Time}
- * @param {number} daySec - secondi dalla mezzanotte (0–86399)
- * @returns {object|null} - {Amber, Blue, White} interpolati, o null se lista vuota
+ * Colore interpolato (non arrotondato) di una ColorTransitionList a daySec secondi dalla mezzanotte; null = lista vuota.
+ * Come scheduleAt del firmware: step attivo piu' recente; altrimenti To dell'ultimo step finito.
  */
-function expectedAt(colorTransitionList, daySec) {
-  if (!colorTransitionList || !colorTransitionList.length) {
-    return null;
-  }
-
-  // Normalizza daySec nel range [0, 86400)
+function colorAt(colorTransitionList, daySec) {
   daySec = ((daySec % 86400) + 86400) % 86400;
-
-  // Time "HH:MM:SS" o "date - HH:MM:SS"
-  const steps = [];
-  for (const ct of colorTransitionList) {
+  let best = null, bestOff = Infinity, last = null, since = Infinity;
+  for (const ct of colorTransitionList || []) {
+    // Time "HH:MM:SS" o "date - HH:MM:SS"
     const m = ct.Time && String(ct.Time).match(/(\d{1,2}):(\d{2})(?::(\d{2}))?\s*$/);
     if (!m) continue;
-    steps.push({
-      st: +m[1] * 3600 + +m[2] * 60 + +(m[3] || 0),
-      d: ct.DeltaSeconds,
-      f: ct.From,
-      t: ct.To
-    });
+    const start = +m[1] * 3600 + +m[2] * 60 + +(m[3] || 0), len = ct.DeltaSeconds;
+    const off = (daySec - start + 86400) % 86400;
+    if (len && (off < len || len >= 86400) && off < bestOff) { best = ct; bestOff = off; }
+    const ended = (daySec - (start + len) % 86400 + 86400) % 86400;
+    if (ended < since) { since = ended; last = ct; }
   }
-  if (!steps.length) return null;
+  if (!best) return last && last.To;
+  const k = bestOff / Math.min(best.DeltaSeconds, 86400);
+  const lerp = (n) => best.From[n] + (best.To[n] - best.From[n]) * k;
+  return { Amber: lerp('Amber'), Blue: lerp('Blue'), White: lerp('White') };
+}
 
-  // Come scheduleAt del firmware: step attivo piu' recente; altrimenti To dell'ultimo step finito
-  let best = null, bestOff = Infinity, last = null, since = Infinity;
-  for (const x of steps) {
-    const off = (daySec - x.st + 86400) % 86400;
-    if (x.d && (off < x.d || x.d >= 86400) && off < bestOff) { best = x; bestOff = off; }
-    const e = (daySec - (x.st + x.d) % 86400 + 86400) % 86400;
-    if (e < since) { since = e; last = x; }
-  }
-
-  const round = (c) => ({ Amber: Math.round(c.Amber), Blue: Math.round(c.Blue), White: Math.round(c.White) });
-  if (!best) return round(last.t);
-
-  const k = bestOff / Math.min(best.d, 86400);
-  const lerp = (n) => best.f[n] + (best.t[n] - best.f[n]) * k;
-  return round({ Amber: lerp('Amber'), Blue: lerp('Blue'), White: lerp('White') });
+/** Colore atteso a interi, per il confronto con la lampada. */
+function expectedAt(colorTransitionList, daySec) {
+  const c = colorAt(colorTransitionList, daySec);
+  return c && { Amber: Math.round(c.Amber), Blue: Math.round(c.Blue), White: Math.round(c.White) };
 }
 
 // Ciclo experimental attivo: l'atteso e' la base dell'ESP (schedule gia' scalata e col fotoperiodo
@@ -194,25 +88,22 @@ function expBase(st) {
   return { Amber: (st.base.A || 0) * k, Blue: (st.base.B || 0) * k, White: (st.base.W || 0) * k };
 }
 
-module.exports = { expectedAt, expBase };
+module.exports = { colorAt, expectedAt, expBase };
 
 },
-"weatherService": function (module, exports, require) {
+weatherService: function (module, exports, require) {
 'use strict';
 
 // Mappatura codici OpenWeatherMap → condizione
 function weatherCodeToCondition(code) {
   if (code === 800) return 'clear';
   if (code >= 801 && code <= 804) return 'cloudy';
-  if (code >= 500 && code <= 531) return 'rainy';
-  if (code >= 300 && code <= 321) return 'rainy';
-  if (code >= 200 && code <= 232) return 'rainy';
-  if (code >= 600 && code <= 622) return 'rainy';
+  if (code >= 200 && code <= 622) return 'rainy';  // temporali, pioviggine, pioggia, neve
   if (code >= 700 && code <= 781) return 'cloudy';
   return 'clear';
 }
 
-// Meteo corrente (non forecast) — per Nature mode
+// Meteo corrente (non forecast)
 async function fetchCurrentWeather(city, apiKey) {
   const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${apiKey}`;
   const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
@@ -223,7 +114,7 @@ async function fetchCurrentWeather(city, apiKey) {
 module.exports = { fetchCurrentWeather, weatherCodeToCondition };
 
 },
-"slotModels": function (module, exports, require) {
+slotModels: function (module, exports, require) {
 'use strict';
 
 // Schedule a slot: una giornata = lista di slot { ora, asset }. L'ASSET e' un colore FISSO
@@ -259,9 +150,8 @@ DAY_ASSETS.forEach(([id, band, label, emoji]) => WEATHER.forEach(([sfx, conditio
   ASSETS.push({ id: id + sfx, label: label + lsfx, emoji: emoji + esfx, band, condition })));
 ASSETS.push({ id: 'spento', label: 'Spento', emoji: '⚫', off: true, hold: true });
 
-// Asset EXTRA: solo gli effetti, colore fisso [A,B,W] + effetto ESP (gruppo = divisore nel picker).
+// Asset EXTRA: colore fisso A, B, W ed eventuale effetto dell'ESP per tutto lo slot (gruppo = divisore nel picker).
 const EXTRA = [
-  // Colore base fisso + effetto luminoso (ESP) ripetuto per tutta la durata dello slot: [.., {name, intensity, speed}].
   ['Effetti', 'day', [
     ['fx-nuvole-lente', 'Nuvole lente', '☁️', 48, 80, 56, { name: 'clouds', intensity: 45, speed: 20 }],
     ['fx-nuvole-veloci', 'Nuvole veloci', '🌬️', 48, 80, 56, { name: 'clouds', intensity: 50, speed: 85 }],
@@ -278,7 +168,7 @@ const EXTRA = [
     ['optimal-pomeriggio', 'Optimal pomeriggio', '🌞', 30, 100, 50]]]
 ];
 EXTRA.forEach(([group, band, rows]) => rows.forEach(([id, label, emoji, A, B, W, fx]) =>
-  ASSETS.push({ id, label, emoji, band, group, color: { A, B, W }, hold: band === 'night', ...(fx && { fx }) })));
+  ASSETS.push({ id, label, emoji, band, group, color: { A, B, W }, ...(fx && { fx }) })));
 
 // Notte standard dei preset: Moonlight con fade temporizzato (entrata 30', uscita 30' = rampa d'alba).
 ASSETS.push({ id: 'moonlight-sfumata', label: 'Moonlight (sfumata)', emoji: '🌙', band: 'night', group: 'Notte',
@@ -293,45 +183,29 @@ ASSETS.push({ id: 'fase-lunare', label: 'Fase lunare', emoji: '🌗', band: 'nig
 // Slot ritoccato a mano: il colore sta nello slot (selection[i].color), non nell'asset.
 ASSETS.push({ id: 'custom', label: 'Custom', emoji: '🎨', band: 'day', custom: true });
 
-// Colore fisso di ogni asset di tabella (per i dinamici e' il fallback: la colonna live si risolve all'invio).
+// Colore fisso degli asset di tabella.
 ASSETS.forEach((a) => { if (!a.color && !a.off && !a.custom) a.color = { ...SCHEDULE[a.band][a.condition] }; });
 
-
 // --- Preset: orari e asset di ogni fascia ---
-function defTimes() {
-  const t = {}; FASCE.forEach(f => { t[f.key] = f.defTime; }); return t;
-}
-function presetSel(sfx) {
-  const s = {}; FASCE.filter(f => f.key !== 'notturna').forEach(f => { s[f.key] = f.key === 'notte' ? 'spento' : f.key + sfx; }); return s;
-}
+// Tutti: dopo il tramonto la Fase lunare, un'ora dopo, fino alla rampa d'alba.
+const DAY_KEYS = DAY_ASSETS.map(([id]) => id);
+const DAY_TIMES = Object.fromEntries(FASCE.filter(f => DAY_KEYS.includes(f.key)).map(f => [f.key, f.defTime]));
+const CLEAR = Object.fromEntries(DAY_KEYS.map(k => [k, k]));
+const CLOUDY = Object.fromEntries(DAY_KEYS.map(k => [k, k + '-nuvoloso']));
+const preset = (id, name, emoji, sel, times) => ({ id, name, emoji,
+  sel: { ...sel, notte: 'fase-lunare' }, times: { ...DAY_TIMES, ...times, notte: '20:00' } });
 const PRESETS = [
-  { id: 'intermedia',   name: 'Barriera intermedia',   emoji: '🪸', sel: presetSel(''),          times: defTimes() },
-  { id: 'profonda',     name: 'Barriera profonda',     emoji: '🐚', sel: presetSel('-nuvoloso'), times: defTimes() },
-  // Preset storici di xaqua-web, riespressi in asset fissi (6 fasce, niente "sera").
-  { id: 'soleggiata', name: 'Giornata soleggiata', emoji: '☀️',
-    sel: { alba: 'alba', mattina: 'mattina', picco: 'picco', pomeriggio: 'pomeriggio', tramonto: 'tramonto', notte: 'novilunio' },
-    times: defTimes() },
-  { id: 'nuvolosa', name: 'Giornata nuvolosa', emoji: '⛅',
-    sel: { alba: 'alba-nuvoloso', mattina: 'mattina-nuvoloso', picco: 'picco-nuvoloso', pomeriggio: 'pomeriggio-nuvoloso', tramonto: 'tramonto-nuvoloso', notte: 'novilunio' },
-    times: defTimes() },
-  { id: 'plenilunio', name: 'Notte di plenilunio', emoji: '🌕',
-    sel: { alba: 'alba', mattina: 'mattina', picco: 'picco', pomeriggio: 'pomeriggio-nuvoloso', tramonto: 'tramonto', notte: 'plenilunio' },
-    times: defTimes() },
-  { id: 'molli', name: 'Coralli molli (bio)', emoji: '🐠',
-    sel: { alba: 'alba', mattina: 'mattina', picco: 'picco', pomeriggio: 'pomeriggio', tramonto: 'tramonto', notte: 'spento' },
-    times: defTimes() },
-  { id: 'optimal', name: 'Optimal', emoji: '🎯',
-    sel: { alba: 'optimal-alba', mattina: 'optimal-mattina', picco: 'optimal-picco', pomeriggio: 'optimal-pomeriggio', tramonto: 'tramonto' },
-    // ~12 h di luce (08:30-20:30), 9 h utili, 5 h di picco: Acropora cresce di piu' con fotoperiodi lunghi, Stylophora soffre sotto le 8 h.
-    times: { ...defTimes(), alba: '09:00', mattina: '10:00', picco: '12:00' } }
+  preset('intermedia', 'Barriera intermedia', '🪸', CLEAR),
+  preset('profonda', 'Barriera profonda', '🐚', CLOUDY),
+  preset('soleggiata', 'Giornata soleggiata', '☀️', CLEAR),
+  preset('nuvolosa', 'Giornata nuvolosa', '⛅', CLOUDY),
+  preset('plenilunio', 'Notte di plenilunio', '🌕', { ...CLEAR, pomeriggio: 'pomeriggio-nuvoloso' }),
+  preset('molli', 'Coralli molli (bio)', '🐠', CLEAR),
+  // ~12 h di luce (08:30-20:30), 9 h utili, 5 h di picco: Acropora cresce di piu' con fotoperiodi lunghi, Stylophora soffre sotto le 8 h.
+  preset('optimal', 'Optimal', '🎯',
+    { alba: 'optimal-alba', mattina: 'optimal-mattina', picco: 'optimal-picco', pomeriggio: 'optimal-pomeriggio', tramonto: 'tramonto' },
+    { alba: '09:00', mattina: '10:00', picco: '12:00' })
 ];
-
-// Tutti i preset: dopo il tramonto la Fase lunare, un'ora dopo, fino alla rampa d'alba.
-PRESETS.forEach((p) => {
-  ['sera', 'notturna', 'notte'].forEach((k) => { delete p.sel[k]; delete p.times[k]; });
-  p.sel.notte = 'fase-lunare';
-  p.times.notte = '20:00';
-});
 
 const ZERO = { Amber: 0, Blue: 0, White: 0 };
 
@@ -374,7 +248,7 @@ function normalizeSelection(selection) {
     });
 }
 
-function timeToSec(hhmm) { const [h, m] = String(hhmm).split(':').map(Number); return (h * 3600) + (m * 60); }
+function timeToSec(t) { const [h, m, s = 0] = String(t).split(':').map(Number); return h * 3600 + m * 60 + s; }
 function secToTime(sec) {
   sec = ((Math.round(sec) % 86400) + 86400) % 86400;
   const h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), s = sec % 60;
@@ -382,36 +256,35 @@ function secToTime(sec) {
   return `${p(h)}:${p(m)}:${p(s)}`;
 }
 
-/** Colore fisso di un asset (i dinamici prendono la colonna live). NON dipende dall'ora. */
-function resolveColor(asset, live = {}) {
-  if (!asset || asset.off) return { ...ZERO };
-  const cond = asset.dynamic && live[asset.dynamic];
-  const c = cond ? SCHEDULE[asset.band][cond] : asset.color;
+/** Colore fisso di un asset: non dipende dall'ora. */
+function resolveColor(asset) {
+  const c = asset && !asset.off && asset.color;
   return c ? { Amber: c.A, Blue: c.B, White: c.W } : { ...ZERO };
+}
+
+// Slot normalizzato -> punto per pointsToSchedule. hold: true = tiene, false = sfuma, null = sfuma salvo
+// l'ultimo slot (che tiene fino al mattino). inSec/outSec = rampe temporizzate (outSec null = automatica).
+function slotPoint(s) {
+  const asset = assetById(s.modelId), sec = timeToSec(s.time || '12:00');
+  if (asset.custom) {
+    const c = s.color, explicit = typeof c.F === 'boolean', timed = c.F && c.T;
+    return { sec, color: resolveColor({ color: c }), hold: explicit ? !c.F : null, explicit,
+      fx: c.X ? { name: c.X, intensity: c.XI, speed: c.XS } : null,
+      inSec: timed ? (c.I || 0) * 60 : 0, outSec: timed ? (c.O || 0) * 60 : null };
+  }
+  const { fade, fx = null } = asset;
+  return { sec, color: resolveColor(asset), hold: fade ? false : asset.hold || null, fx,
+    inSec: fade ? fade.I * 60 : 0, outSec: fade ? fade.O * 60 : null };
 }
 
 /**
  * Compone gli slot in una ColorTransitionList.
- * @param {Array} selection [{ fascia, modelId (id asset), time:'HH:MM' }]
- * @param {object} live { weather, moon } per gli asset dinamici (vedi liveConditions)
+ * @param {Array} selection [{ fascia, modelId (id asset), time:'HH:MM', color? (solo custom) }]
  */
-function composeSchedule(selection, live = {}) {
+function composeSchedule(selection) {
   if (!Array.isArray(selection) || !selection.length) return { Period: 86400, Steps: 0, ColorTransitionList: [] };
-  const norm = normalizeSelection(selection);
-  if (hasDuplicateTimes(norm)) throw invalid('Orari duplicati');
-  const points = norm.map(s => {
-    const asset = assetById(s.modelId);
-    const color = asset.custom ? resolveColor({ color: s.color }) : resolveColor(asset, live);
-    // hold: true = tiene, false = sfuma, null = sfuma salvo l'ultimo slot (che tiene fino al mattino).
-    const c = s.color || {};
-    // asset.fade = fade temporizzato fisso dell'asset (come un custom con F e T accesi)
-    const custom = !!asset.custom, af = !custom && asset.fade, timed = (custom && c.F === true && c.T === true) || !!af;
-    const hold = custom ? (typeof c.F === 'boolean' ? !c.F : null) : af ? false : (asset.hold ? true : null);
-    const fin = af ? af.I : c.I, fout = af ? af.O : c.O;
-    const fx = custom ? (c.X ? { name: c.X, intensity: c.XI, speed: c.XS } : null) : asset.fx || null;
-    return { sec: timeToSec(s.time || '12:00'), color, hold, fx, explicit: (custom && typeof c.F === 'boolean') || !!af,
-      inSec: timed ? (fin || 0) * 60 : 0, outSec: timed ? (fout || 0) * 60 : null };
-  });
+  const points = normalizeSelection(selection).map(slotPoint);
+  if (new Set(points.map(p => p.sec)).size !== points.length) throw invalid('Orari duplicati');
   const sch = pointsToSchedule(points);
   if (sch.Steps > MAX_STEPS) throw invalid(`Troppe fasce: la giornata genera ${sch.Steps} step, max ${MAX_STEPS}`);
   if (fxWindows(sch.ColorTransitionList) > MAX_FX) throw invalid(`Troppi effetti: max ${MAX_FX} finestre`);
@@ -421,17 +294,13 @@ function composeSchedule(selection, live = {}) {
 // Limiti di apiSchedulePost nel firmware: oltre MAX_STEPS rifiuta, oltre MAX_FX finestre le scarta in silenzio.
 const MAX_STEPS = 64, MAX_FX = 32;
 function invalid(msg) { const e = new Error(msg); e.status = 400; return e; }
-function hasDuplicateTimes(sel) {
-  const secs = sel.map(s => timeToSec(s.time || '12:00'));
-  return new Set(secs).size !== secs.length;
-}
 // Come il firmware: step consecutivi e contigui con lo stesso effetto = una finestra.
 function fxWindows(list) {
   let n = 0, last = null;
   for (const st of list) {
     const e = st.Effect;
     if (!e) continue;
-    const [h, m, s] = st.Time.split(':').map(Number), start = h * 3600 + m * 60 + s;
+    const start = timeToSec(st.Time);
     const k = `${e.name}|${e.intensity ?? 50}|${e.speed ?? 50}`;
     if (last && last.k === k && last.end % 86400 === start) last.end += st.DeltaSeconds;
     else { n++; last = { k, end: start + st.DeltaSeconds }; }
@@ -476,42 +345,15 @@ function pointsToSchedule(points) {
   return { Period: 86400, Steps: list.length, ColorTransitionList: list };
 }
 
-// Tipi dinamici presenti nella selection (es. ['weather', 'moon']); [] = giornata statica.
-function dynamicKinds(selection) {
-  const kinds = normalizeSelection(selection).map(s => (assetById(s.modelId) || {}).dynamic).filter(Boolean);
-  return [...new Set(kinds)];
-}
-
-// Condizioni reali per gli asset dinamici della selection. Meteo solo se serve e se città +
-// apiKey sono configurate; su errore resta il fallback dell'asset (sereno), con un warn in console.
-async function liveConditions(selection, cfg, now = new Date()) {
-  const kinds = dynamicKinds(selection);
-  const live = {};
-  if (kinds.includes('moon')) {
-    const { calculateMoonPhase, moonPhaseToWeatherColumn } = require('./moonHelper');
-    live.moon = moonPhaseToWeatherColumn(calculateMoonPhase(now));
-  }
-  const w = cfg && cfg.weather;
-  if (kinds.includes('weather') && w && w.city && w.apiKey) {
-    const { fetchCurrentWeather, weatherCodeToCondition } = require('./weatherService');
-    try {
-      live.weather = weatherCodeToCondition((await fetchCurrentWeather(w.city, w.apiKey)).weather[0].id);
-    } catch (e) {
-      console.warn('meteo reale non disponibile, uso sereno: ' + e.message);
-    }
-  }
-  return live;
-}
-
 function defaultSelection() {
-  const p = PRESETS.find(x => x.id === 'intermedia');
-  return FASCE.filter(f => p.sel[f.key]).map(f => ({ fascia: f.key, modelId: p.sel[f.key], time: p.times[f.key] || f.defTime }));
+  const { sel, times } = PRESETS[0];
+  return Object.keys(sel).map(k => ({ fascia: k, modelId: sel[k], time: times[k] }));
 }
 
 module.exports = {
   FASCE, ASSETS, PRESETS,
   resolveColor, composeSchedule, defaultSelection, normalizeSelection,
-  assetById, dynamicKinds, liveConditions, hasDuplicateTimes, MAX_STEPS
+  assetById, MAX_STEPS
 };
 
 }
@@ -521,10 +363,10 @@ function req(name) {
   if (!cache[k]) { if (!defs[k]) throw new Error('modulo non incluso: ' + name); const m = cache[k] = { exports: {} }; defs[k](m, m.exports, req); }
   return cache[k].exports;
 }
-const sm = req('slotModels'), ws = req('weatherService');
+const sm = req('slotModels'), osc = req('oscilloscopeHelper'), ws = req('weatherService');
 window.XA = {
-  composeSchedule: sm.composeSchedule, normalizeSelection: sm.normalizeSelection, generateTropicalDay: sm.generateTropicalDay,
-  defaultSelection: sm.defaultSelection, liveConditions: sm.liveConditions,
-  expectedAt: req('oscilloscopeHelper').expectedAt, expBase: req('oscilloscopeHelper').expBase, fetchCurrentWeather: ws.fetchCurrentWeather, weatherCodeToCondition: ws.weatherCodeToCondition
+  composeSchedule: sm.composeSchedule, normalizeSelection: sm.normalizeSelection, defaultSelection: sm.defaultSelection,
+  colorAt: osc.colorAt, expectedAt: osc.expectedAt, expBase: osc.expBase,
+  fetchCurrentWeather: ws.fetchCurrentWeather, weatherCodeToCondition: ws.weatherCodeToCondition
 };
 })();

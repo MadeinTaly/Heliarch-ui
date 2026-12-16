@@ -1,12 +1,11 @@
 'use strict';
-// Oscilloscopio: visualizza live il colore della lampada vs il valore atteso dal schedule.
-// Poll ogni 15s, grafico canvas con ultimi ~40 campioni, serie in 3 canali.
+// Oscilloscopio: colore della lampada vs valore atteso dalla schedule. Un campione al minuto, grafico con gli ultimi 40.
 
 (function () {
   function $(id) { return document.getElementById(id); }
 
   const HISTORY_SIZE = 40;
-  const POLL_INTERVAL = 60000; // = giro di healthMonitor lato server (la pagina legge la sua cache)
+  const POLL_INTERVAL = 60000;
   const CHANNEL_COLORS = {
     A: { real: '#d97706', exp: 'rgba(217, 119, 6, 0.4)' }, // amber
     B: { real: '#2563eb', exp: 'rgba(37, 99, 235, 0.4)' },  // blue
@@ -152,29 +151,12 @@
     try {
       const tol = parseInt($('osc-tol').value) || 8;
       const r = await fetch(`/api/oscilloscope/sample?tol=${tol}`);
-      if (!r.ok) throw new Error(`HTTP ${r.status}`);
-      const data = await r.json();
+      const data = await r.json();  // niente fetchJson: ok = false qui vuol dire "fuori tolleranza"
+      if (!r.ok) throw new Error(data.error);
 
-      if (!data.ok && data.error) {
-        history.push({ current: { A: 0, B: 0, W: 0 }, expected: null, error: data.error });
-      } else {
-        history.push({
-          lampTime: data.lampTime,
-          current: data.current,
-          expected: data.expected,
-          deviation: data.deviation,
-          ok: data.ok
-        });
-      }
-
-      if (history.length > HISTORY_SIZE) {
-        history = history.slice(-HISTORY_SIZE);
-      }
-
-      if (history.length > 0) {
-        updateUI(history[history.length - 1]);
-        drawGraph();
-      }
+      history = [...history, data].slice(-HISTORY_SIZE);
+      updateUI(data);
+      drawGraph();
     } catch (e) {
       console.error('Errore polling:', e.message);
     }

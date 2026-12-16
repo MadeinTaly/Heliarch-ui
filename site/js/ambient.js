@@ -70,7 +70,6 @@
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 6000);
     try {
-      // /api/home senza fresh = cache del server (ultimo giro healthMonitor): zero chiamate all'ESP.
       const response = await nativeFetch('/api/home', { signal: controller.signal });
       if (!response.ok) throw new Error('Color unavailable');
       const data = await response.json();

@@ -2,46 +2,13 @@
 <!DOCTYPE html>
 <html lang="it" id="html-root">
 <head>
-  <script src="@@BASE@@xa-compose.js"></script>
-  <script src="@@BASE@@esp-shim.js"></script>
+  <script src="@@BASE@@xa-compose.js?v=561b9757"></script>
+  <script src="@@BASE@@esp-shim.js?v=561b9757"></script>
   <script>
     (function() {
       if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
         document.documentElement.classList.add('dark');
       }
-    })();
-  </script>
-  <script>
-    // Dietro il tunnel Cloudflare l'app è protetta da Cloudflare Access: quando la
-    // sessione scade, le fetch AJAX seguono il redirect e ricevono l'HTML della pagina
-    // di login. Senza questo guard il JS fa response.json() su dell'HTML e l'interfaccia
-    // si rompe in silenzio con "Unexpected token '<'".
-    (function() {
-      var origFetch = window.fetch.bind(window);
-      var warned = false;
-      function sessionExpired() {
-        if (warned) return;
-        warned = true;
-        var bar = document.createElement('div');
-        bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:9999;padding:12px;'
-          + 'background:#b91c1c;color:#fff;font:600 14px system-ui;text-align:center;cursor:pointer';
-        bar.textContent = 'Sessione Cloudflare Access scaduta — tocca qui per rientrare';
-        bar.onclick = function() { window.location.reload(); };
-        (document.body || document.documentElement).appendChild(bar);
-      }
-      window.fetch = function(input, init) {
-        return origFetch(input, init).then(function(res) {
-          var url = res.url || '';
-          var isApi = typeof input === 'string' && input.indexOf('/api') === 0;
-          var ct = res.headers.get('content-type') || '';
-          if (isApi && (url.indexOf('cloudflareaccess.com') !== -1
-              || (res.ok && ct.indexOf('text/html') !== -1))) {
-            sessionExpired();
-            throw new Error('Sessione scaduta: autenticazione Cloudflare Access richiesta');
-          }
-          return res;
-        });
-      };
     })();
   </script>
   <meta charset="UTF-8">
@@ -60,7 +27,8 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="@@BASE@@css/app.css?v=organic-2">
+  <link rel="stylesheet" href="@@BASE@@css/app.css?v=561b9757">
+  <script src="@@BASE@@js/common.js?v=561b9757"></script>
 </head>
 <body class="app-shell">
   <div class="water-ambient" aria-hidden="true"><div class="water-glow"></div><div class="water-ripple water-ripple-one"></div><div class="water-ripple water-ripple-two"></div></div>
@@ -226,99 +194,10 @@
   <div id="type-grid" class="px-5 pb-5 max-h-[70vh] overflow-y-auto"></div>
 </dialog>
 
-<script src="@@BASE@@js/fine-range.js?v=901fb229"></script>
-<script>
-window.__COLOR__ = { types: [{"id":"alba","label":"Alba","emoji":"🌅","group":null,"color":{"Amber":0,"Blue":100,"White":0}},{"id":"alba-nuvoloso","label":"Alba nuvoloso","emoji":"🌅⛅","group":null,"color":{"Amber":0,"Blue":80,"White":0}},{"id":"mattina","label":"Mattina","emoji":"🌤️","group":null,"color":{"Amber":0,"Blue":100,"White":20}},{"id":"mattina-nuvoloso","label":"Mattina nuvoloso","emoji":"🌤️⛅","group":null,"color":{"Amber":0,"Blue":80,"White":16}},{"id":"picco","label":"Picco","emoji":"☀️","group":null,"color":{"Amber":100,"Blue":100,"White":80}},{"id":"picco-nuvoloso","label":"Picco nuvoloso","emoji":"☀️⛅","group":null,"color":{"Amber":80,"Blue":80,"White":64}},{"id":"pomeriggio","label":"Pomeriggio","emoji":"🌞","group":null,"color":{"Amber":50,"Blue":100,"White":20}},{"id":"pomeriggio-nuvoloso","label":"Pomeriggio nuvoloso","emoji":"🌞⛅","group":null,"color":{"Amber":40,"Blue":80,"White":16}},{"id":"tramonto","label":"Tramonto","emoji":"🌇","group":null,"color":{"Amber":5,"Blue":25,"White":3}},{"id":"tramonto-nuvoloso","label":"Tramonto nuvoloso","emoji":"🌇⛅","group":null,"color":{"Amber":4,"Blue":20,"White":2}},{"id":"spento","label":"Spento","emoji":"⚫","group":null,"color":{"Amber":0,"Blue":0,"White":0}},{"id":"fx-nuvole-lente","label":"Nuvole lente","emoji":"☁️","group":"Effetti","color":{"Amber":48,"Blue":80,"White":56}},{"id":"fx-nuvole-veloci","label":"Nuvole veloci","emoji":"🌬️","group":"Effetti","color":{"Amber":48,"Blue":80,"White":56}},{"id":"fx-pioggia","label":"Pioggia","emoji":"🌧️","group":"Effetti","color":{"Amber":9,"Blue":45,"White":23}},{"id":"fx-fulmini","label":"Fulmini","emoji":"⚡","group":"Effetti","color":{"Amber":4,"Blue":35,"White":11}},{"id":"fx-temporale","label":"Temporale","emoji":"⛈️","group":"Effetti","color":{"Amber":3,"Blue":30,"White":6}},{"id":"fx-riflessi","label":"Riflessi","emoji":"〰️","group":"Effetti","color":{"Amber":36,"Blue":90,"White":81}},{"id":"fx-nebbia","label":"Nebbia","emoji":"🌫️","group":"Effetti","color":{"Amber":12,"Blue":36,"White":24}},{"id":"optimal-alba","label":"Optimal alba","emoji":"🌅","group":"Optimal","color":{"Amber":0,"Blue":60,"White":20}},{"id":"optimal-mattina","label":"Optimal mattina","emoji":"🌤️","group":"Optimal","color":{"Amber":10,"Blue":100,"White":50}},{"id":"optimal-picco","label":"Optimal picco","emoji":"☀️","group":"Optimal","color":{"Amber":60,"Blue":100,"White":80}},{"id":"optimal-pomeriggio","label":"Optimal pomeriggio","emoji":"🌞","group":"Optimal","color":{"Amber":30,"Blue":100,"White":50}},{"id":"moonlight-sfumata","label":"Moonlight (sfumata)","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.3,"White":0}},{"id":"fase-lunare","label":"Fase lunare","emoji":"🌗","group":"Notte","color":{"Amber":0,"Blue":0.3,"White":0}},{"id":"moonlight-02","label":"Moonlight 0,2%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.2,"White":0}},{"id":"moonlight-04","label":"Moonlight 0,4%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.4,"White":0}},{"id":"moonlight-06","label":"Moonlight 0,6%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.6,"White":0}},{"id":"moonlight-08","label":"Moonlight 0,8%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.8,"White":0}},{"id":"moonlight-1","label":"Moonlight 1%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":1,"White":0}}] };
-// Barre con zoom sui decimali: setSlider(k, v) e' l'unico modo di cambiarle da codice.
-const fineSet = {};
-['amber', 'blue', 'white'].forEach(k => { fineSet[k] = fineRange(document.getElementById('slider-' + k), document.getElementById('fine-' + k)); });
-function setSlider(k, v) { fineSet[k](v); updatePreview(); }
-function updatePreview() {
-  const a = +document.getElementById('slider-amber').value;
-  const b = +document.getElementById('slider-blue').value;
-  const w = +document.getElementById('slider-white').value;
-
-  document.getElementById('val-amber').textContent = a;
-  document.getElementById('val-blue').textContent = b;
-  document.getElementById('val-white').textContent = w;
-
-  const r = Math.round((a / 100) * 200);
-  const g = Math.round((w / 100) * 150 + (a / 100) * 50);
-  const bl = Math.round((b / 100) * 255 + (w / 100) * 100);
-  document.getElementById('color-preview').style.background = `rgb(${r},${g},${bl})`;
-}
-
-// Un colore fisso ferma il ciclo experimental della lampada: si chiede prima.
-async function expGuard() {
-  try {
-    const h = await (await fetch('/api/home')).json();
-    return !(h.status && h.status.exp && h.status.exp.active) || confirm("C’è un ciclo experimental attivo (acclimatazione o trattamento): un colore fisso lo ferma. Continuare?");
-  } catch (e) { return true; }
-}
-
-async function applyColor() {
-  if (!(await expGuard())) return;
-  const btn = document.getElementById('btn-apply');
-  btn.disabled = true;
-  btn.textContent = 'Caricamento...';
-  try {
-    await post('/api/color', {
-      Amber: +document.getElementById('slider-amber').value,
-      Blue:  +document.getElementById('slider-blue').value,
-      White: +document.getElementById('slider-white').value
-    });
-    showToast('Colore impostato con successo', 'success');
-  } catch(e) {
-    showToast('Errore impostazione colore', 'error');
-  } finally {
-    btn.disabled = false;
-    btn.textContent = 'Applica Colore';
-  }
-}
-
-async function post(url, body) {
-  const r = await fetch(url, { method: 'POST', headers: {'Content-Type':'application/json'}, body: JSON.stringify(body || {}) });
-  const j = await r.json().catch(() => ({}));
-  if (!r.ok) throw new Error(j.error || r.status);
-  return j;
-}
-// Meno blu e piu' bianco/ambra: la fotocamera bilancia il bianco senza dominante blu. Poi la lampada torna da sola alla schedule.
-const PHOTO = { Amber: 60, Blue: 30, White: 100, holdMin: 3 };
-async function photoLight() {
-  try { await post('/api/color', PHOTO); showToast('Luce foto per 3 minuti, poi torna la schedule', 'success'); }
-  catch (e) { showToast('Errore: ' + e.message, 'error'); }
-}
-async function backToSchedule() {
-  try { await post('/api/color/auto'); showToast('Torna alla schedule', 'success'); }
-  catch (e) { showToast('Errore: ' + e.message, 'error'); }
-}
-document.getElementById('fx-buttons').addEventListener('click', async (ev) => {
-  const btn = ev.target.closest('[data-fx]');
-  if (!btn) return;
-  try {
-    await post('/api/effect', {
-      name: btn.dataset.fx,
-      intensity: +document.getElementById('fx-intensity').value,
-      speed: +document.getElementById('fx-speed').value,
-      durationMin: +document.getElementById('fx-duration').value
-    });
-    document.getElementById('fx-status').textContent = 'Attivo: ' + btn.textContent.trim();
-    showToast('Effetto avviato', 'success');
-  } catch (e) { showToast('Errore: ' + e.message, 'error'); }
-});
-async function stopEffect() {
-  try { await post('/api/effect/stop'); document.getElementById('fx-status').textContent = 'Effetto in uscita (5 s)'; }
-  catch (e) { showToast('Errore: ' + e.message, 'error'); }
-}
-
-// Carica colore attuale
-fetch('/api/color').then(r => r.json()).then(c => {
-  if (!c) return;
-  setSlider('amber', c.Amber); setSlider('blue', c.Blue); setSlider('white', c.White);
-  updatePreview();
-}).catch(() => {});
-</script>
-<script src="@@BASE@@js/color-types.js?v=901fb229"></script>
+<script src="@@BASE@@js/fine-range.js?v=561b9757"></script>
+<script>window.__COLOR__ = { types: [{"id":"alba","label":"Alba","emoji":"🌅","group":null,"color":{"Amber":0,"Blue":100,"White":0}},{"id":"alba-nuvoloso","label":"Alba nuvoloso","emoji":"🌅⛅","group":null,"color":{"Amber":0,"Blue":80,"White":0}},{"id":"mattina","label":"Mattina","emoji":"🌤️","group":null,"color":{"Amber":0,"Blue":100,"White":20}},{"id":"mattina-nuvoloso","label":"Mattina nuvoloso","emoji":"🌤️⛅","group":null,"color":{"Amber":0,"Blue":80,"White":16}},{"id":"picco","label":"Picco","emoji":"☀️","group":null,"color":{"Amber":100,"Blue":100,"White":80}},{"id":"picco-nuvoloso","label":"Picco nuvoloso","emoji":"☀️⛅","group":null,"color":{"Amber":80,"Blue":80,"White":64}},{"id":"pomeriggio","label":"Pomeriggio","emoji":"🌞","group":null,"color":{"Amber":50,"Blue":100,"White":20}},{"id":"pomeriggio-nuvoloso","label":"Pomeriggio nuvoloso","emoji":"🌞⛅","group":null,"color":{"Amber":40,"Blue":80,"White":16}},{"id":"tramonto","label":"Tramonto","emoji":"🌇","group":null,"color":{"Amber":5,"Blue":25,"White":3}},{"id":"tramonto-nuvoloso","label":"Tramonto nuvoloso","emoji":"🌇⛅","group":null,"color":{"Amber":4,"Blue":20,"White":2}},{"id":"spento","label":"Spento","emoji":"⚫","group":null,"color":{"Amber":0,"Blue":0,"White":0}},{"id":"fx-nuvole-lente","label":"Nuvole lente","emoji":"☁️","group":"Effetti","color":{"Amber":48,"Blue":80,"White":56}},{"id":"fx-nuvole-veloci","label":"Nuvole veloci","emoji":"🌬️","group":"Effetti","color":{"Amber":48,"Blue":80,"White":56}},{"id":"fx-pioggia","label":"Pioggia","emoji":"🌧️","group":"Effetti","color":{"Amber":9,"Blue":45,"White":23}},{"id":"fx-fulmini","label":"Fulmini","emoji":"⚡","group":"Effetti","color":{"Amber":4,"Blue":35,"White":11}},{"id":"fx-temporale","label":"Temporale","emoji":"⛈️","group":"Effetti","color":{"Amber":3,"Blue":30,"White":6}},{"id":"fx-riflessi","label":"Riflessi","emoji":"〰️","group":"Effetti","color":{"Amber":36,"Blue":90,"White":81}},{"id":"fx-nebbia","label":"Nebbia","emoji":"🌫️","group":"Effetti","color":{"Amber":12,"Blue":36,"White":24}},{"id":"optimal-alba","label":"Optimal alba","emoji":"🌅","group":"Optimal","color":{"Amber":0,"Blue":60,"White":20}},{"id":"optimal-mattina","label":"Optimal mattina","emoji":"🌤️","group":"Optimal","color":{"Amber":10,"Blue":100,"White":50}},{"id":"optimal-picco","label":"Optimal picco","emoji":"☀️","group":"Optimal","color":{"Amber":60,"Blue":100,"White":80}},{"id":"optimal-pomeriggio","label":"Optimal pomeriggio","emoji":"🌞","group":"Optimal","color":{"Amber":30,"Blue":100,"White":50}},{"id":"moonlight-sfumata","label":"Moonlight (sfumata)","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.3,"White":0}},{"id":"fase-lunare","label":"Fase lunare","emoji":"🌗","group":"Notte","color":{"Amber":0,"Blue":0.3,"White":0}},{"id":"moonlight-02","label":"Moonlight 0,2%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.2,"White":0}},{"id":"moonlight-04","label":"Moonlight 0,4%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.4,"White":0}},{"id":"moonlight-06","label":"Moonlight 0,6%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.6,"White":0}},{"id":"moonlight-08","label":"Moonlight 0,8%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.8,"White":0}},{"id":"moonlight-1","label":"Moonlight 1%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":1,"White":0}}] };</script>
+<script src="@@BASE@@js/color.js?v=561b9757"></script>
+<script src="@@BASE@@js/color-types.js?v=561b9757"></script>
 
     </div>
   </main>
@@ -367,69 +246,8 @@ fetch('/api/color').then(r => r.json()).then(c => {
   <!-- Toast container -->
   <div id="toast-container" role="status" aria-live="polite"></div>
 
-  <script src="@@BASE@@js/ambient.js?v=organic-2"></script>
-  <script src="@@BASE@@js/main.js"></script>
-  <script>
-    (function() {
-      var dot  = document.getElementById('status-dot');
-      var text = document.getElementById('status-text');
-      var mdot = document.getElementById('status-dot-mobile');
-      if (!dot && !mdot) return;
-      function setStatus(color, label) {
-        if (dot) { dot.className = 'w-2 h-2 rounded-full ' + color + ' shrink-0'; }
-        if (mdot) { mdot.className = 'w-2 h-2 rounded-full ' + color + ' shrink-0'; }
-        if (text) { text.textContent = label; }
-      }
-      function checkStatus() {
-        var ctrl = new AbortController();
-        var timer = setTimeout(function() { ctrl.abort(); }, 5000);
-        fetch('/api/ping', { signal: ctrl.signal })
-          .then(function(r) { return r.json(); })
-          .then(function(data) {
-            clearTimeout(timer);
-            setStatus(data.online ? 'bg-emerald-400' : 'bg-red-400', data.online ? 'Connessa' : 'Non raggiungibile');
-          })
-          .catch(function(err) {
-            clearTimeout(timer);
-            setStatus(err.name === 'AbortError' ? 'bg-yellow-400' : 'bg-gray-400', err.name === 'AbortError' ? 'Timeout' : 'Non configurato');
-          });
-      }
-      setStatus('bg-gray-400', 'Connessione...');
-      checkStatus();
-      setInterval(checkStatus, 30000);
-    })();
-
-    // Power toggle — init + handler
-    (function() {
-      var dt = document.getElementById('power-toggle');
-      var mb = document.getElementById('power-toggle-mobile');
-      var ml = document.getElementById('power-label-mobile');
-      if (!dt) return;
-
-      // Init: leggi stato da API
-      fetch('/api/power').then(function(r){return r.json();}).then(function(d) {
-        var isOn = !d.lampOff;
-        dt.checked = isOn;
-        if (mb) { mb.checked = isOn; }
-        if (ml) { ml.textContent = isOn ? 'ON' : 'OFF'; ml.className = 'text-[9px] font-medium mt-0.5 ' + (isOn ? 'text-emerald-500' : 'text-gray-400 dark:text-gray-500'); }
-      }).catch(function(){});
-
-      // Handler globale
-      window.togglePower = function(isOn) {
-        dt.checked = isOn;
-        if (mb) mb.checked = isOn;
-        if (ml) { ml.textContent = isOn ? 'ON' : 'OFF'; ml.className = 'text-[9px] font-medium mt-0.5 ' + (isOn ? 'text-emerald-500' : 'text-gray-400 dark:text-gray-500'); }
-        fetch('/api/power', {
-          method: 'POST',
-          headers: {'Content-Type':'application/json'},
-          body: JSON.stringify({ on: isOn })
-        }).then(function(r){return r.json();}).then(function(d) {
-          if (d.ok) showToast(isOn ? 'Lampada accesa' : 'Lampada spenta', 'success');
-          else showToast('Errore', 'error');
-        }).catch(function(){ showToast('Errore di connessione', 'error'); });
-      };
-    })();
-  </script>
+  <script src="@@BASE@@js/ambient.js?v=561b9757"></script>
+  <script src="@@BASE@@js/main.js?v=561b9757"></script>
 </body>
 </html>
 

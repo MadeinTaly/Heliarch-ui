@@ -1,11 +1,9 @@
 'use strict';
-// Viewer log di sistema: legge GET /api/logs, righe colorate per livello, filtro,
-// svuota, auto-refresh. Gli errori meteo/luna e degli apply compaiono qui.
+// Log dell'ESP: righe colorate per livello, filtro, svuota, auto-refresh.
 
 (function () {
   function $(id) { return document.getElementById(id); }
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
-  function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]; }); }
 
   var FILTERS = [
     { key: '', label: 'Tutti' },
@@ -36,10 +34,9 @@
       var row = el('div', 'px-3 py-2 flex gap-2 items-start ' + st[0]);
       row.appendChild(el('span', 'text-gray-400 shrink-0', hhmmss(e.ts)));
       row.appendChild(el('span', 'shrink-0 px-1.5 rounded text-[10px] font-bold self-center ' + st[1], st[2]));
-      row.appendChild(el('span', 'shrink-0 text-purple-500 dark:text-purple-300', esc(e.tag)));
+      row.appendChild(el('span', 'shrink-0 text-purple-500 dark:text-purple-300', escapeHtml(e.tag)));
       var body = el('div', 'flex-1 min-w-0');
-      body.appendChild(el('div', 'text-gray-700 dark:text-gray-200 break-words', esc(e.msg)));
-      if (e.data) body.appendChild(el('div', 'text-gray-400 break-all', esc(e.data)));
+      body.appendChild(el('div', 'text-gray-700 dark:text-gray-200 break-words', escapeHtml(e.msg)));
       row.appendChild(body);
       list.appendChild(row);
     });
@@ -47,7 +44,7 @@
 
   function load() {
     var q = active ? ('?level=' + active) : '';
-    fetch('/api/logs' + q).then(function (r) { return r.json(); }).then(function (d) { render(d.logs || []); }).catch(function () {});
+    fetchJson('/api/logs' + q).then(function (d) { render(d.logs || []); }).catch(function () {});
   }
 
   function renderFilters() {
@@ -64,7 +61,7 @@
   function boot() {
     renderFilters(); load();
     $('log-clear').onclick = function () {
-      fetch('/api/logs/clear', { method: 'POST' }).then(function () { load(); });
+      postJson('/api/logs/clear').then(load, function (e) { showToast('Errore: ' + e.message, 'error'); });
     };
     $('log-auto').onchange = function () {
       if (this.checked) { timer = setInterval(load, 4000); } else { clearInterval(timer); timer = null; }

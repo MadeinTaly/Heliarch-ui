@@ -2,46 +2,13 @@
 <!DOCTYPE html>
 <html lang="it" id="html-root">
 <head>
-  <script src="@@BASE@@xa-compose.js"></script>
-  <script src="@@BASE@@esp-shim.js"></script>
+  <script src="@@BASE@@xa-compose.js?v=561b9757"></script>
+  <script src="@@BASE@@esp-shim.js?v=561b9757"></script>
   <script>
     (function() {
       if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
         document.documentElement.classList.add('dark');
       }
-    })();
-  </script>
-  <script>
-    // Dietro il tunnel Cloudflare l'app è protetta da Cloudflare Access: quando la
-    // sessione scade, le fetch AJAX seguono il redirect e ricevono l'HTML della pagina
-    // di login. Senza questo guard il JS fa response.json() su dell'HTML e l'interfaccia
-    // si rompe in silenzio con "Unexpected token '<'".
-    (function() {
-      var origFetch = window.fetch.bind(window);
-      var warned = false;
-      function sessionExpired() {
-        if (warned) return;
-        warned = true;
-        var bar = document.createElement('div');
-        bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:9999;padding:12px;'
-          + 'background:#b91c1c;color:#fff;font:600 14px system-ui;text-align:center;cursor:pointer';
-        bar.textContent = 'Sessione Cloudflare Access scaduta — tocca qui per rientrare';
-        bar.onclick = function() { window.location.reload(); };
-        (document.body || document.documentElement).appendChild(bar);
-      }
-      window.fetch = function(input, init) {
-        return origFetch(input, init).then(function(res) {
-          var url = res.url || '';
-          var isApi = typeof input === 'string' && input.indexOf('/api') === 0;
-          var ct = res.headers.get('content-type') || '';
-          if (isApi && (url.indexOf('cloudflareaccess.com') !== -1
-              || (res.ok && ct.indexOf('text/html') !== -1))) {
-            sessionExpired();
-            throw new Error('Sessione scaduta: autenticazione Cloudflare Access richiesta');
-          }
-          return res;
-        });
-      };
     })();
   </script>
   <meta charset="UTF-8">
@@ -60,7 +27,8 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="@@BASE@@css/app.css?v=organic-2">
+  <link rel="stylesheet" href="@@BASE@@css/app.css?v=561b9757">
+  <script src="@@BASE@@js/common.js?v=561b9757"></script>
 </head>
 <body class="app-shell">
   <div class="water-ambient" aria-hidden="true"><div class="water-glow"></div><div class="water-ripple water-ripple-one"></div><div class="water-ripple water-ripple-two"></div></div>
@@ -208,7 +176,7 @@
       <span class="font-mono text-purple-500 font-semibold" id="firmware-time">--</span>
     </div>
     <select id="tz-select" class="input w-full" aria-label="Fuso orario"></select>
-    <p class="text-xs text-gray-400 dark:text-gray-500 mt-2">L'ESP tiene l'ora da solo (NTP). Il fuso serve agli orari locali dei dispositivi WLED, ora legale compresa.</p>
+    <p class="text-xs text-gray-400 dark:text-gray-500 mt-2">L'ESP tiene l'ora da solo (NTP).</p>
   </div>
 
   <!-- Salva -->
@@ -250,121 +218,7 @@
   </div>
 </div>
 
-<script>
-async function loadSettings() {
-  try {
-    var data = await fetch('/api/settings').then(function(r){return r.json();});
-    if (data.device) {
-      document.getElementById('device-ip').value = data.device.ip || '';
-      document.getElementById('ui-url').value = data.device.uiUrl || '';
-    }
-    fillTimezones((data.device && data.device.timezone) || 'Europe/Rome');
-    if (data.weather) {
-      document.getElementById('weather-apikey').value = data.weather.apiKey || '';
-    }
-    var ps = data.powerScale !== undefined ? data.powerScale : 100;
-    document.getElementById('power-scale').value = ps;
-    document.getElementById('power-scale-val').textContent = ps + '%';
-    if (data.fanTarget !== undefined) {
-      document.getElementById('fan-target').value = data.fanTarget;
-      document.getElementById('fan-target-val').textContent = data.fanTarget + ' °C';
-      document.getElementById('fan-target-card').hidden = false;
-    }
-  } catch(e) {}
-}
-
-async function saveSettings() {
-  var btn = document.getElementById('btn-save');
-  btn.disabled = true;
-  btn.textContent = 'Caricamento...';
-  try {
-    var r = await fetch('/api/settings', {
-      method: 'POST', headers: {'Content-Type':'application/json'},
-      body: JSON.stringify({
-        device: {
-          ip: document.getElementById('device-ip').value,
-          uiUrl: document.getElementById('ui-url').value.trim(),
-          timezone: document.getElementById('tz-select').value
-        },
-        weather: {
-          apiKey: document.getElementById('weather-apikey').value
-        },
-        powerScale: parseInt(document.getElementById('power-scale').value),
-        fanTarget: document.getElementById('fan-target-card').hidden ? undefined : parseInt(document.getElementById('fan-target').value)
-      })
-    });
-    var d = await r.json();
-    if (d.ok) showToast('Impostazioni salvate', 'success');
-    else showToast(d.error || 'Errore salvataggio', 'error');
-  } catch(e) { showToast('Errore salvataggio', 'error'); }
-  finally {
-    btn.disabled = false;
-    btn.textContent = 'Salva Impostazioni';
-  }
-}
-
-async function testConnection() {
-  var btn = document.getElementById('btn-test');
-  var result = document.getElementById('test-result');
-  btn.disabled = true;
-  result.textContent = '...';
-  result.className = 'flex items-center text-sm font-medium px-3 text-gray-400';
-  try {
-    var data = await fetch('/api/settings/test-connection', { method: 'POST' }).then(function(r){return r.json();});
-    if (data.connected) {
-      result.textContent = '✓ Connesso';
-      result.className = 'flex items-center text-sm font-medium px-3 text-emerald-500';
-    } else {
-      result.textContent = '✗ Non raggiungibile';
-      result.className = 'flex items-center text-sm font-medium px-3 text-red-500';
-    }
-  } catch(e) {
-    result.textContent = '✗ Errore';
-    result.className = 'flex items-center text-sm font-medium px-3 text-red-500';
-  } finally { btn.disabled = false; }
-}
-
-async function loadFirmwareTime() {
-  try {
-    var data = await fetch('/api/home').then(function(r){return r.json();});
-    if (data.time) document.getElementById('firmware-time').textContent = data.time;
-  } catch(e) {}
-}
-
-function fillTimezones(current) {
-  var sel = document.getElementById('tz-select');
-  var zones = (Intl.supportedValuesOf && Intl.supportedValuesOf('timeZone')) || ['Europe/Rome'];
-  if (zones.indexOf(current) < 0) zones.unshift(current);
-  sel.innerHTML = zones.map(function (z) { return '<option>' + z + '</option>'; }).join('');
-  sel.value = current;
-}
-
-async function testWeather() {
-  var btn = document.getElementById('btn-weather-test');
-  var box = document.getElementById('weather-test-result');
-  var old = btn.textContent; btn.disabled = true; btn.textContent = 'Verifico...';
-  try {
-    var d = await fetch('/api/weather/test').then(function(r){ return r.json(); });
-    box.classList.remove('hidden');
-    if (d.ok) {
-      box.className = 'mt-3 text-sm rounded-xl p-3 bg-emerald-50 dark:bg-emerald-900/20 text-emerald-700 dark:text-emerald-300';
-      box.innerHTML = '✓ <b>' + d.resolved + '</b> · ' + (d.desc || d.condition) +
-        (d.tempC != null ? (' · ' + d.tempC + '°C') : '') +
-        '<div class="text-xs opacity-70 mt-1">condizione: ' + d.condition + ' · query: ' + d.query + '</div>';
-    } else {
-      box.className = 'mt-3 text-sm rounded-xl p-3 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300';
-      box.textContent = '✕ ' + (d.error || 'errore');
-    }
-  } catch (e) {
-    box.classList.remove('hidden');
-    box.className = 'mt-3 text-sm rounded-xl p-3 bg-red-50 dark:bg-red-900/20 text-red-700 dark:text-red-300';
-    box.textContent = '✕ ' + e.message;
-  } finally { btn.disabled = false; btn.textContent = old; }
-}
-
-loadSettings();
-loadFirmwareTime();
-</script>
+<script src="@@BASE@@js/settings.js?v=561b9757"></script>
 
     </div>
   </main>
@@ -413,69 +267,8 @@ loadFirmwareTime();
   <!-- Toast container -->
   <div id="toast-container" role="status" aria-live="polite"></div>
 
-  <script src="@@BASE@@js/ambient.js?v=organic-2"></script>
-  <script src="@@BASE@@js/main.js"></script>
-  <script>
-    (function() {
-      var dot  = document.getElementById('status-dot');
-      var text = document.getElementById('status-text');
-      var mdot = document.getElementById('status-dot-mobile');
-      if (!dot && !mdot) return;
-      function setStatus(color, label) {
-        if (dot) { dot.className = 'w-2 h-2 rounded-full ' + color + ' shrink-0'; }
-        if (mdot) { mdot.className = 'w-2 h-2 rounded-full ' + color + ' shrink-0'; }
-        if (text) { text.textContent = label; }
-      }
-      function checkStatus() {
-        var ctrl = new AbortController();
-        var timer = setTimeout(function() { ctrl.abort(); }, 5000);
-        fetch('/api/ping', { signal: ctrl.signal })
-          .then(function(r) { return r.json(); })
-          .then(function(data) {
-            clearTimeout(timer);
-            setStatus(data.online ? 'bg-emerald-400' : 'bg-red-400', data.online ? 'Connessa' : 'Non raggiungibile');
-          })
-          .catch(function(err) {
-            clearTimeout(timer);
-            setStatus(err.name === 'AbortError' ? 'bg-yellow-400' : 'bg-gray-400', err.name === 'AbortError' ? 'Timeout' : 'Non configurato');
-          });
-      }
-      setStatus('bg-gray-400', 'Connessione...');
-      checkStatus();
-      setInterval(checkStatus, 30000);
-    })();
-
-    // Power toggle — init + handler
-    (function() {
-      var dt = document.getElementById('power-toggle');
-      var mb = document.getElementById('power-toggle-mobile');
-      var ml = document.getElementById('power-label-mobile');
-      if (!dt) return;
-
-      // Init: leggi stato da API
-      fetch('/api/power').then(function(r){return r.json();}).then(function(d) {
-        var isOn = !d.lampOff;
-        dt.checked = isOn;
-        if (mb) { mb.checked = isOn; }
-        if (ml) { ml.textContent = isOn ? 'ON' : 'OFF'; ml.className = 'text-[9px] font-medium mt-0.5 ' + (isOn ? 'text-emerald-500' : 'text-gray-400 dark:text-gray-500'); }
-      }).catch(function(){});
-
-      // Handler globale
-      window.togglePower = function(isOn) {
-        dt.checked = isOn;
-        if (mb) mb.checked = isOn;
-        if (ml) { ml.textContent = isOn ? 'ON' : 'OFF'; ml.className = 'text-[9px] font-medium mt-0.5 ' + (isOn ? 'text-emerald-500' : 'text-gray-400 dark:text-gray-500'); }
-        fetch('/api/power', {
-          method: 'POST',
-          headers: {'Content-Type':'application/json'},
-          body: JSON.stringify({ on: isOn })
-        }).then(function(r){return r.json();}).then(function(d) {
-          if (d.ok) showToast(isOn ? 'Lampada accesa' : 'Lampada spenta', 'success');
-          else showToast('Errore', 'error');
-        }).catch(function(){ showToast('Errore di connessione', 'error'); });
-      };
-    })();
-  </script>
+  <script src="@@BASE@@js/ambient.js?v=561b9757"></script>
+  <script src="@@BASE@@js/main.js?v=561b9757"></script>
 </body>
 </html>
 

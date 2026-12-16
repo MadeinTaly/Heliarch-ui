@@ -1,38 +1,38 @@
 'use strict';
+// Barra di navigazione: stato della connessione e interruttore della lampada (desktop e mobile).
 
-function showToast(message, type = 'success') {
-  const container = document.getElementById('toast-container');
-  const toast = document.createElement('div');
-  const colors = {
-    success: 'bg-emerald-600',
-    error:   'bg-red-600',
-    info:    'bg-blue-600'
-  };
-  toast.className = `toast ${colors[type] || colors.info}`;
-  toast.textContent = message;
-  container.appendChild(toast);
-  setTimeout(() => {
-    toast.style.opacity = '0';
-    toast.style.transform = 'translateX(100%)';
-    setTimeout(() => toast.remove(), 300);
-  }, 3000);
-}
+(function () {
+  const all = (sel, fn) => document.querySelectorAll(sel).forEach(fn);
 
-// Indicatore stato device: poll /api/ping ~30s -> aggiorna i pallini .dev-dot
-function pollDeviceStatus() {
-  fetch('/api/ping').then((r) => r.json()).then((d) => {
-    const on = !!d.online;
-    document.querySelectorAll('.dev-dot').forEach((el) => {
+  let powerKnown = false;  // l'interruttore si legge una volta, alla prima risposta buona della lampada
+  async function pollStatus() {
+    let on = false;
+    try { on = !!(await fetchJson('/api/ping')).online; } catch (e) { /* offline */ }
+    all('.dev-dot', (el) => {
       el.classList.remove('bg-gray-400', 'bg-emerald-500', 'bg-red-500');
       el.classList.add(on ? 'bg-emerald-500' : 'bg-red-500');
       el.title = on ? 'Lampada online' : 'Lampada offline';
     });
-    document.querySelectorAll('.dev-dot-label').forEach((el) => { el.textContent = on ? 'online' : 'offline'; });
-  }).catch(() => {
-    document.querySelectorAll('.dev-dot').forEach((el) => {
-      el.classList.remove('bg-gray-400', 'bg-emerald-500'); el.classList.add('bg-red-500');
-    });
-  });
-}
-pollDeviceStatus();
-setInterval(pollDeviceStatus, 30000);
+    all('.dev-dot-label', (el) => { el.textContent = on ? 'online' : 'offline'; });
+    all('#status-dot, #status-dot-mobile', (el) => { el.className = 'w-2 h-2 rounded-full ' + (on ? 'bg-emerald-400' : 'bg-red-400') + ' shrink-0'; });
+    document.getElementById('status-text').textContent = on ? 'Connessa' : 'Non raggiungibile';
+    if (on && !powerKnown) fetchJson('/api/power').then((d) => { if (!powerKnown) showPower(!d.lampOff); }).catch(() => {});
+  }
+  function showPower(on) {
+    powerKnown = true;
+    all('#power-toggle, #power-toggle-mobile', (el) => { el.checked = on; });
+    const label = document.getElementById('power-label-mobile');
+    label.textContent = on ? 'ON' : 'OFF';
+    label.className = 'text-[9px] font-medium mt-0.5 ' + (on ? 'text-emerald-500' : 'text-gray-400 dark:text-gray-500');
+  }
+
+  window.togglePower = function (on) {
+    showPower(on);
+    postJson('/api/power', { on })
+      .then(() => showToast(on ? 'Lampada accesa' : 'Lampada spenta', 'success'))
+      .catch((e) => showToast('Errore: ' + e.message, 'error'));
+  };
+
+  pollStatus();
+  setInterval(pollStatus, 30000);
+})();

@@ -2,46 +2,13 @@
 <!DOCTYPE html>
 <html lang="it" id="html-root">
 <head>
-  <script src="@@BASE@@xa-compose.js"></script>
-  <script src="@@BASE@@esp-shim.js"></script>
+  <script src="@@BASE@@xa-compose.js?v=561b9757"></script>
+  <script src="@@BASE@@esp-shim.js?v=561b9757"></script>
   <script>
     (function() {
       if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
         document.documentElement.classList.add('dark');
       }
-    })();
-  </script>
-  <script>
-    // Dietro il tunnel Cloudflare l'app è protetta da Cloudflare Access: quando la
-    // sessione scade, le fetch AJAX seguono il redirect e ricevono l'HTML della pagina
-    // di login. Senza questo guard il JS fa response.json() su dell'HTML e l'interfaccia
-    // si rompe in silenzio con "Unexpected token '<'".
-    (function() {
-      var origFetch = window.fetch.bind(window);
-      var warned = false;
-      function sessionExpired() {
-        if (warned) return;
-        warned = true;
-        var bar = document.createElement('div');
-        bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:9999;padding:12px;'
-          + 'background:#b91c1c;color:#fff;font:600 14px system-ui;text-align:center;cursor:pointer';
-        bar.textContent = 'Sessione Cloudflare Access scaduta — tocca qui per rientrare';
-        bar.onclick = function() { window.location.reload(); };
-        (document.body || document.documentElement).appendChild(bar);
-      }
-      window.fetch = function(input, init) {
-        return origFetch(input, init).then(function(res) {
-          var url = res.url || '';
-          var isApi = typeof input === 'string' && input.indexOf('/api') === 0;
-          var ct = res.headers.get('content-type') || '';
-          if (isApi && (url.indexOf('cloudflareaccess.com') !== -1
-              || (res.ok && ct.indexOf('text/html') !== -1))) {
-            sessionExpired();
-            throw new Error('Sessione scaduta: autenticazione Cloudflare Access richiesta');
-          }
-          return res;
-        });
-      };
     })();
   </script>
   <meta charset="UTF-8">
@@ -60,7 +27,8 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="@@BASE@@css/app.css?v=organic-2">
+  <link rel="stylesheet" href="@@BASE@@css/app.css?v=561b9757">
+  <script src="@@BASE@@js/common.js?v=561b9757"></script>
 </head>
 <body class="app-shell">
   <div class="water-ambient" aria-hidden="true"><div class="water-glow"></div><div class="water-ripple water-ripple-one"></div><div class="water-ripple water-ripple-two"></div></div>
@@ -129,7 +97,7 @@
   <main id="main-content" class="app-main" tabindex="-1">
     <div class="app-content">
       
-<link rel="stylesheet" href="@@BASE@@css/schedule.css?v=901fb229">
+<link rel="stylesheet" href="@@BASE@@css/schedule.css?v=561b9757">
 <div class="sm-studio max-w-5xl mx-auto pb-40 lg:pb-28">
   <header class="sm-heading">
     <div><h1>La tua giornata di luce</h1><p>Dall’alba alla luna, ogni fascia ha il suo carattere.</p></div>
@@ -162,13 +130,13 @@
 <script>
   window.__SM__ = {
     fasce:    [{"key":"alba","label":"Alba","defTime":"10:00"},{"key":"mattina","label":"Mattina","defTime":"11:00"},{"key":"picco","label":"Picco","defTime":"13:00"},{"key":"pomeriggio","label":"Pomeriggio","defTime":"17:00"},{"key":"tramonto","label":"Tramonto","defTime":"19:00"},{"key":"sera","label":"Sera","defTime":"20:00"},{"key":"notturna","label":"Notte","defTime":"22:00"},{"key":"notte","label":"Notte fonda","defTime":"00:00"}],
-    models:   [{"id":"alba","label":"Alba","emoji":"🌅","band":"sunrise","condition":"clear","color":{"A":0,"B":100,"W":0}},{"id":"alba-nuvoloso","label":"Alba nuvoloso","emoji":"🌅⛅","band":"sunrise","condition":"cloudy","color":{"A":0,"B":80,"W":0}},{"id":"mattina","label":"Mattina","emoji":"🌤️","band":"morning","condition":"clear","color":{"A":0,"B":100,"W":20}},{"id":"mattina-nuvoloso","label":"Mattina nuvoloso","emoji":"🌤️⛅","band":"morning","condition":"cloudy","color":{"A":0,"B":80,"W":16}},{"id":"picco","label":"Picco","emoji":"☀️","band":"day","condition":"clear","color":{"A":100,"B":100,"W":80}},{"id":"picco-nuvoloso","label":"Picco nuvoloso","emoji":"☀️⛅","band":"day","condition":"cloudy","color":{"A":80,"B":80,"W":64}},{"id":"pomeriggio","label":"Pomeriggio","emoji":"🌞","band":"afternoon","condition":"clear","color":{"A":50,"B":100,"W":20}},{"id":"pomeriggio-nuvoloso","label":"Pomeriggio nuvoloso","emoji":"🌞⛅","band":"afternoon","condition":"cloudy","color":{"A":40,"B":80,"W":16}},{"id":"tramonto","label":"Tramonto","emoji":"🌇","band":"sunset","condition":"clear","color":{"A":5,"B":25,"W":3}},{"id":"tramonto-nuvoloso","label":"Tramonto nuvoloso","emoji":"🌇⛅","band":"sunset","condition":"cloudy","color":{"A":4,"B":20,"W":2}},{"id":"spento","label":"Spento","emoji":"⚫","off":true,"hold":true},{"id":"fx-nuvole-lente","label":"Nuvole lente","emoji":"☁️","band":"day","group":"Effetti","color":{"A":48,"B":80,"W":56},"hold":false,"fx":{"name":"clouds","intensity":45,"speed":20}},{"id":"fx-nuvole-veloci","label":"Nuvole veloci","emoji":"🌬️","band":"day","group":"Effetti","color":{"A":48,"B":80,"W":56},"hold":false,"fx":{"name":"clouds","intensity":50,"speed":85}},{"id":"fx-pioggia","label":"Pioggia","emoji":"🌧️","band":"day","group":"Effetti","color":{"A":9,"B":45,"W":23},"hold":false,"fx":{"name":"rain","intensity":50,"speed":50}},{"id":"fx-fulmini","label":"Fulmini","emoji":"⚡","band":"day","group":"Effetti","color":{"A":4,"B":35,"W":11},"hold":false,"fx":{"name":"lightning","intensity":50,"speed":50}},{"id":"fx-temporale","label":"Temporale","emoji":"⛈️","band":"day","group":"Effetti","color":{"A":3,"B":30,"W":6},"hold":false,"fx":{"name":"storm","intensity":60,"speed":50}},{"id":"fx-riflessi","label":"Riflessi","emoji":"〰️","band":"day","group":"Effetti","color":{"A":36,"B":90,"W":81},"hold":false,"fx":{"name":"ripple","intensity":35,"speed":50}},{"id":"fx-nebbia","label":"Nebbia","emoji":"🌫️","band":"day","group":"Effetti","color":{"A":12,"B":36,"W":24},"hold":false,"fx":{"name":"fog","intensity":40,"speed":30}},{"id":"optimal-alba","label":"Optimal alba","emoji":"🌅","band":"day","group":"Optimal","color":{"A":0,"B":60,"W":20},"hold":false},{"id":"optimal-mattina","label":"Optimal mattina","emoji":"🌤️","band":"day","group":"Optimal","color":{"A":10,"B":100,"W":50},"hold":false},{"id":"optimal-picco","label":"Optimal picco","emoji":"☀️","band":"day","group":"Optimal","color":{"A":60,"B":100,"W":80},"hold":false},{"id":"optimal-pomeriggio","label":"Optimal pomeriggio","emoji":"🌞","band":"day","group":"Optimal","color":{"A":30,"B":100,"W":50},"hold":false},{"id":"moonlight-sfumata","label":"Moonlight (sfumata)","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.3,"W":0},"fade":{"I":30,"O":30}},{"id":"fase-lunare","label":"Fase lunare","emoji":"🌗","band":"night","group":"Notte","color":{"A":0,"B":0.3,"W":0},"fade":{"I":30,"O":30},"fx":{"name":"moon"}},{"id":"moonlight-02","label":"Moonlight 0,2%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.2,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-04","label":"Moonlight 0,4%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.4,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-06","label":"Moonlight 0,6%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.6,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-08","label":"Moonlight 0,8%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.8,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-1","label":"Moonlight 1%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":1,"W":0},"fade":{"I":30,"O":30}},{"id":"custom","label":"Custom","emoji":"🎨","band":"day","custom":true}],
+    models:   [{"id":"alba","label":"Alba","emoji":"🌅","band":"sunrise","condition":"clear","color":{"A":0,"B":100,"W":0}},{"id":"alba-nuvoloso","label":"Alba nuvoloso","emoji":"🌅⛅","band":"sunrise","condition":"cloudy","color":{"A":0,"B":80,"W":0}},{"id":"mattina","label":"Mattina","emoji":"🌤️","band":"morning","condition":"clear","color":{"A":0,"B":100,"W":20}},{"id":"mattina-nuvoloso","label":"Mattina nuvoloso","emoji":"🌤️⛅","band":"morning","condition":"cloudy","color":{"A":0,"B":80,"W":16}},{"id":"picco","label":"Picco","emoji":"☀️","band":"day","condition":"clear","color":{"A":100,"B":100,"W":80}},{"id":"picco-nuvoloso","label":"Picco nuvoloso","emoji":"☀️⛅","band":"day","condition":"cloudy","color":{"A":80,"B":80,"W":64}},{"id":"pomeriggio","label":"Pomeriggio","emoji":"🌞","band":"afternoon","condition":"clear","color":{"A":50,"B":100,"W":20}},{"id":"pomeriggio-nuvoloso","label":"Pomeriggio nuvoloso","emoji":"🌞⛅","band":"afternoon","condition":"cloudy","color":{"A":40,"B":80,"W":16}},{"id":"tramonto","label":"Tramonto","emoji":"🌇","band":"sunset","condition":"clear","color":{"A":5,"B":25,"W":3}},{"id":"tramonto-nuvoloso","label":"Tramonto nuvoloso","emoji":"🌇⛅","band":"sunset","condition":"cloudy","color":{"A":4,"B":20,"W":2}},{"id":"spento","label":"Spento","emoji":"⚫","off":true,"hold":true},{"id":"fx-nuvole-lente","label":"Nuvole lente","emoji":"☁️","band":"day","group":"Effetti","color":{"A":48,"B":80,"W":56},"fx":{"name":"clouds","intensity":45,"speed":20}},{"id":"fx-nuvole-veloci","label":"Nuvole veloci","emoji":"🌬️","band":"day","group":"Effetti","color":{"A":48,"B":80,"W":56},"fx":{"name":"clouds","intensity":50,"speed":85}},{"id":"fx-pioggia","label":"Pioggia","emoji":"🌧️","band":"day","group":"Effetti","color":{"A":9,"B":45,"W":23},"fx":{"name":"rain","intensity":50,"speed":50}},{"id":"fx-fulmini","label":"Fulmini","emoji":"⚡","band":"day","group":"Effetti","color":{"A":4,"B":35,"W":11},"fx":{"name":"lightning","intensity":50,"speed":50}},{"id":"fx-temporale","label":"Temporale","emoji":"⛈️","band":"day","group":"Effetti","color":{"A":3,"B":30,"W":6},"fx":{"name":"storm","intensity":60,"speed":50}},{"id":"fx-riflessi","label":"Riflessi","emoji":"〰️","band":"day","group":"Effetti","color":{"A":36,"B":90,"W":81},"fx":{"name":"ripple","intensity":35,"speed":50}},{"id":"fx-nebbia","label":"Nebbia","emoji":"🌫️","band":"day","group":"Effetti","color":{"A":12,"B":36,"W":24},"fx":{"name":"fog","intensity":40,"speed":30}},{"id":"optimal-alba","label":"Optimal alba","emoji":"🌅","band":"day","group":"Optimal","color":{"A":0,"B":60,"W":20}},{"id":"optimal-mattina","label":"Optimal mattina","emoji":"🌤️","band":"day","group":"Optimal","color":{"A":10,"B":100,"W":50}},{"id":"optimal-picco","label":"Optimal picco","emoji":"☀️","band":"day","group":"Optimal","color":{"A":60,"B":100,"W":80}},{"id":"optimal-pomeriggio","label":"Optimal pomeriggio","emoji":"🌞","band":"day","group":"Optimal","color":{"A":30,"B":100,"W":50}},{"id":"moonlight-sfumata","label":"Moonlight (sfumata)","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.3,"W":0},"fade":{"I":30,"O":30}},{"id":"fase-lunare","label":"Fase lunare","emoji":"🌗","band":"night","group":"Notte","color":{"A":0,"B":0.3,"W":0},"fade":{"I":30,"O":30},"fx":{"name":"moon"}},{"id":"moonlight-02","label":"Moonlight 0,2%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.2,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-04","label":"Moonlight 0,4%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.4,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-06","label":"Moonlight 0,6%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.6,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-08","label":"Moonlight 0,8%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.8,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-1","label":"Moonlight 1%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":1,"W":0},"fade":{"I":30,"O":30}},{"id":"custom","label":"Custom","emoji":"🎨","band":"day","custom":true}],
     presets:  [{"id":"intermedia","name":"Barriera intermedia","emoji":"🪸","sel":{"alba":"alba","mattina":"mattina","picco":"picco","pomeriggio":"pomeriggio","tramonto":"tramonto","notte":"fase-lunare"},"times":{"alba":"10:00","mattina":"11:00","picco":"13:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}},{"id":"profonda","name":"Barriera profonda","emoji":"🐚","sel":{"alba":"alba-nuvoloso","mattina":"mattina-nuvoloso","picco":"picco-nuvoloso","pomeriggio":"pomeriggio-nuvoloso","tramonto":"tramonto-nuvoloso","notte":"fase-lunare"},"times":{"alba":"10:00","mattina":"11:00","picco":"13:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}},{"id":"soleggiata","name":"Giornata soleggiata","emoji":"☀️","sel":{"alba":"alba","mattina":"mattina","picco":"picco","pomeriggio":"pomeriggio","tramonto":"tramonto","notte":"fase-lunare"},"times":{"alba":"10:00","mattina":"11:00","picco":"13:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}},{"id":"nuvolosa","name":"Giornata nuvolosa","emoji":"⛅","sel":{"alba":"alba-nuvoloso","mattina":"mattina-nuvoloso","picco":"picco-nuvoloso","pomeriggio":"pomeriggio-nuvoloso","tramonto":"tramonto-nuvoloso","notte":"fase-lunare"},"times":{"alba":"10:00","mattina":"11:00","picco":"13:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}},{"id":"plenilunio","name":"Notte di plenilunio","emoji":"🌕","sel":{"alba":"alba","mattina":"mattina","picco":"picco","pomeriggio":"pomeriggio-nuvoloso","tramonto":"tramonto","notte":"fase-lunare"},"times":{"alba":"10:00","mattina":"11:00","picco":"13:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}},{"id":"molli","name":"Coralli molli (bio)","emoji":"🐠","sel":{"alba":"alba","mattina":"mattina","picco":"picco","pomeriggio":"pomeriggio","tramonto":"tramonto","notte":"fase-lunare"},"times":{"alba":"10:00","mattina":"11:00","picco":"13:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}},{"id":"optimal","name":"Optimal","emoji":"🎯","sel":{"alba":"optimal-alba","mattina":"optimal-mattina","picco":"optimal-picco","pomeriggio":"optimal-pomeriggio","tramonto":"tramonto","notte":"fase-lunare"},"times":{"alba":"09:00","mattina":"10:00","picco":"12:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}}]
   };
 </script>
-<script src="@@BASE@@js/vendor/dayrhythm.min.js?v=901fb229"></script>
-<script src="@@BASE@@js/fine-range.js?v=901fb229"></script>
-<script src="@@BASE@@js/schedule-page.js?v=901fb229"></script>
+<script src="@@BASE@@js/vendor/dayrhythm.min.js?v=561b9757"></script>
+<script src="@@BASE@@js/fine-range.js?v=561b9757"></script>
+<script src="@@BASE@@js/schedule-page.js?v=561b9757"></script>
 
     </div>
   </main>
@@ -217,69 +185,8 @@
   <!-- Toast container -->
   <div id="toast-container" role="status" aria-live="polite"></div>
 
-  <script src="@@BASE@@js/ambient.js?v=organic-2"></script>
-  <script src="@@BASE@@js/main.js"></script>
-  <script>
-    (function() {
-      var dot  = document.getElementById('status-dot');
-      var text = document.getElementById('status-text');
-      var mdot = document.getElementById('status-dot-mobile');
-      if (!dot && !mdot) return;
-      function setStatus(color, label) {
-        if (dot) { dot.className = 'w-2 h-2 rounded-full ' + color + ' shrink-0'; }
-        if (mdot) { mdot.className = 'w-2 h-2 rounded-full ' + color + ' shrink-0'; }
-        if (text) { text.textContent = label; }
-      }
-      function checkStatus() {
-        var ctrl = new AbortController();
-        var timer = setTimeout(function() { ctrl.abort(); }, 5000);
-        fetch('/api/ping', { signal: ctrl.signal })
-          .then(function(r) { return r.json(); })
-          .then(function(data) {
-            clearTimeout(timer);
-            setStatus(data.online ? 'bg-emerald-400' : 'bg-red-400', data.online ? 'Connessa' : 'Non raggiungibile');
-          })
-          .catch(function(err) {
-            clearTimeout(timer);
-            setStatus(err.name === 'AbortError' ? 'bg-yellow-400' : 'bg-gray-400', err.name === 'AbortError' ? 'Timeout' : 'Non configurato');
-          });
-      }
-      setStatus('bg-gray-400', 'Connessione...');
-      checkStatus();
-      setInterval(checkStatus, 30000);
-    })();
-
-    // Power toggle — init + handler
-    (function() {
-      var dt = document.getElementById('power-toggle');
-      var mb = document.getElementById('power-toggle-mobile');
-      var ml = document.getElementById('power-label-mobile');
-      if (!dt) return;
-
-      // Init: leggi stato da API
-      fetch('/api/power').then(function(r){return r.json();}).then(function(d) {
-        var isOn = !d.lampOff;
-        dt.checked = isOn;
-        if (mb) { mb.checked = isOn; }
-        if (ml) { ml.textContent = isOn ? 'ON' : 'OFF'; ml.className = 'text-[9px] font-medium mt-0.5 ' + (isOn ? 'text-emerald-500' : 'text-gray-400 dark:text-gray-500'); }
-      }).catch(function(){});
-
-      // Handler globale
-      window.togglePower = function(isOn) {
-        dt.checked = isOn;
-        if (mb) mb.checked = isOn;
-        if (ml) { ml.textContent = isOn ? 'ON' : 'OFF'; ml.className = 'text-[9px] font-medium mt-0.5 ' + (isOn ? 'text-emerald-500' : 'text-gray-400 dark:text-gray-500'); }
-        fetch('/api/power', {
-          method: 'POST',
-          headers: {'Content-Type':'application/json'},
-          body: JSON.stringify({ on: isOn })
-        }).then(function(r){return r.json();}).then(function(d) {
-          if (d.ok) showToast(isOn ? 'Lampada accesa' : 'Lampada spenta', 'success');
-          else showToast('Errore', 'error');
-        }).catch(function(){ showToast('Errore di connessione', 'error'); });
-      };
-    })();
-  </script>
+  <script src="@@BASE@@js/ambient.js?v=561b9757"></script>
+  <script src="@@BASE@@js/main.js?v=561b9757"></script>
 </body>
 </html>
 

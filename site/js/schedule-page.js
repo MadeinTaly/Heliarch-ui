@@ -1,5 +1,5 @@
 'use strict';
-// Pagina Schedule: colla tra <day-rhythm> (libreria dayrhythm) e il server xaqua.
+// Pagina Schedule: colla tra <day-rhythm> (libreria dayrhythm) e le API della lampada.
 // Ogni slot ha un ASSET = colore fisso (tabelle dell'app originale), che non dipende dall'ora.
 // Ritoccando i cursori di uno slot diventa 'custom': il colore viaggia nello slot (values -> color).
 // Il bottone Applica e' della pagina: change -> dirty, click -> POST /api/schedule/compose.
@@ -8,9 +8,8 @@
   var ASSETS = SM.models || [];
   var el = document.getElementById('sm-timeline');
   var $ = function (id) { return document.getElementById(id); };
-  var state = { dirty: false, lastApply: null };
 
-  var assetOf = function (id) { return ASSETS.filter(function (a) { return a.id === id; })[0]; };
+  var assetOf = function (id) { return ASSETS.find(function (a) { return a.id === id; }); };
   var toSlot = function (t, mid, id, label, values) { return { id: id, time: t, model: mid, label: label || undefined, values: values || undefined }; };
   var KEYS = [['A', 'Ambra', '#f59e0b'], ['B', 'Blu', '#3b82f6'], ['W', 'Bianco', '#9ca3af']];
   var FIELDS = KEYS.map(function (k) {
@@ -147,9 +146,9 @@
     return !!c && !!v.F === c.F && !v.T && KEYS.every(function (k) { return Number(v[k[0]]) === c[k[0]]; }) &&
       (v.X || '') === c.X && (!c.X || (Number(v.XI) === c.XI && Number(v.XS) === c.XS));
   };
-  // Custom che torna uguale a un tipo esistente (colore + fade) = quel tipo. I dinamici cambiano colore: esclusi.
+  // Custom che torna uguale a un tipo esistente (colore + fade) = quel tipo.
   var assetMatching = function (v) {
-    return ASSETS.filter(function (a) { return !a.custom && !a.off && !a.dynamic && sameColor(v, assetColor(a)); })[0];
+    return ASSETS.find(function (a) { return !a.custom && !a.off && sameColor(v, assetColor(a)); });
   };
   var styles = ':host{--dr-tint-opacity:1}.dr-slot{color:var(--dr-slot-ink,inherit)}' +
     '.sm-divider{grid-column:1/-1;margin-top:.8rem;padding-bottom:.25rem;border-bottom:1px solid currentColor;' +
@@ -177,13 +176,11 @@
       b.parentNode.insertBefore(d, b);
     });
   }
-  var json = function (url, init) { return fetch(url, init).then(function (r) { return r.json(); }); };
-  var post = function (url, body) { return json(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }); };
 
   // ---- conversioni fasce/selection <-> slot ----
   var fasciaLabel = {}; (SM.fasce || []).forEach(function (f) { fasciaLabel[f.key] = f.label; });
   var customColor = function (s) { return s.model === 'custom' ? s.values : undefined; };
-  // Custom salvati prima del Fade: il server li fa sfumare, tranne l'ultimo slot che tiene.
+  // Custom salvati prima del Fade: la composizione li fa sfumare, tranne l'ultimo slot che tiene.
   function withFade(slots) {
     var last = slots.reduce(function (m, s) { return !m || s.time > m.time ? s : m; }, null);
     slots.forEach(function (s) { if (s.values && typeof s.values.F !== 'boolean') s.values.F = s !== last; });
@@ -195,13 +192,13 @@
     return toSlot((p.times && p.times[f.key]) || f.defTime, p.sel[f.key], f.key, f.label); }); }; };
   var toDay = function (d) { return { id: d.id, name: d.name, slots: withFade(d.fasce.map(function (f, i) { return toSlot(f.time, f.modelId, 'd' + i, f.label, f.color); })) }; };
   var storage = {
-    list: function () { return json('/api/schedule/daypresets').then(function (d) { return (d.presets || []).map(toDay); }); },
+    list: function () { return fetchJson('/api/schedule/daypresets').then(function (d) { return (d.presets || []).map(toDay); }); },
     save: function (day) {
       var fasce = day.slots.map(function (s) { return { label: s.label || '', time: s.time, modelId: s.model, color: customColor(s) }; });
-      return post('/api/schedule/daypresets', { name: day.name, fasce: fasce }).then(function (d) {
-        if (!d.ok) throw new Error(d.error || 'Errore'); return { id: d.id, name: day.name, slots: day.slots }; });
+      return postJson('/api/schedule/daypresets', { name: day.name, fasce: fasce }).then(function (d) {
+        return { id: d.id, name: day.name, slots: day.slots }; });
     },
-    remove: function (id) { return json('/api/schedule/daypresets/' + encodeURIComponent(id), { method: 'DELETE' }); }
+    remove: function (id) { return fetchJson('/api/schedule/daypresets/' + encodeURIComponent(id), { method: 'DELETE' }); }
   };
 
   var cfg = {
@@ -213,7 +210,7 @@
   };
   el.config = cfg;
 
-  if (el.shadowRoot) new MutationObserver(function () { addDividers(el.shadowRoot); var sp = el.shadowRoot.querySelector('.dr-spectrum'); if (sp && sp.style.display !== 'none' && window.XA) redrawCurve(); }).observe(el.shadowRoot, { childList: true, subtree: true });
+  if (el.shadowRoot) new MutationObserver(function () { addDividers(el.shadowRoot); var sp = el.shadowRoot.querySelector('.dr-spectrum'); if (sp && sp.style.display !== 'none') redrawCurve(); }).observe(el.shadowRoot, { childList: true, subtree: true });
 
   el.addEventListener('change', function (e) {
     setDirty(true);
@@ -231,22 +228,7 @@
     queueMicrotask(function () { el.updateSlot(d.id, { model: 'custom', values: v }); });
   });
   // ---- anteprima a curve (barra colore + Ambra/Blu/Bianco, cursore sull'ora della lampada) ----
-  // Solo dove la composizione gira nel browser (window.XA, interfaccia servita all'ESP).
   var curve = $('sm-curve');
-  function colorAt(list, sec) {
-    var steps = list.map(function (s) { var t = String(s.Time).split(' ').pop().split(':').map(Number); return { st: t[0] * 3600 + t[1] * 60 + (t[2] || 0), d: s.DeltaSeconds, f: s.From, t: s.To }; });
-    var best = null, bestOff = 1e9, last = null, since = 1e9;
-    steps.forEach(function (x) {
-      var off = (sec - x.st + 86400) % 86400;
-      if (x.d && (off < x.d || x.d >= 86400) && off < bestOff) { best = x; bestOff = off; }
-      var e = (sec - (x.st + x.d) % 86400 + 86400) % 86400;
-      if (e < since) { since = e; last = x; }
-    });
-    if (!best) return last ? last.t : { Amber: 0, Blue: 0, White: 0 };
-    var k = bestOff / Math.min(best.d, 86400), c = {};
-    ['Amber', 'Blue', 'White'].forEach(function (n) { c[n] = best.f[n] + (best.t[n] - best.f[n]) * k; });
-    return c;
-  }
   function rgb(c) { return 'rgb(' + Math.round(c.Amber * 2 + c.White * 1.6) + ',' + Math.round(c.Amber * .7 + c.White * 1.9 + c.Blue * .3) + ',' + Math.round(c.Blue * 2.4 + c.White * 1.5) + ')'; }
   // Ora della lampada (da /api/home) che avanza col clock locale; senza, quella del browser.
   var lampClock = null;
@@ -256,7 +238,7 @@
   }
   var hoverX = null;
   function drawCurve() {
-    if (!curve || !window.XA || !el.getValue) return;
+    if (!el.getValue) return;
     var list;
     try { list = window.XA.composeSchedule(toSelection()).ColorTransitionList; } catch (e) { return; }
     // al posto della striscia colori di dayrhythm (.dr-spectrum, nello shadow DOM)
@@ -270,7 +252,7 @@
     var dpr = window.devicePixelRatio || 1, w = curve.width = curve.clientWidth * dpr, h = curve.height = 130 * dpr, g = curve.getContext('2d');
     g.clearRect(0, 0, w, h);
     var cols = [];
-    for (var x = 0; x < w; x++) { cols[x] = colorAt(list, x / w * 86400); g.fillStyle = rgb(cols[x]); g.fillRect(x, 0, 1, h * .32); }
+    for (var x = 0; x < w; x++) { cols[x] = window.XA.colorAt(list, x / w * 86400); g.fillStyle = rgb(cols[x]); g.fillRect(x, 0, 1, h * .32); }
     [['Amber', '#efc775'], ['Blue', '#73bdeb'], ['White', '#e8f4f0']].forEach(function (ch) {
       g.strokeStyle = ch[1]; g.lineWidth = 2 * dpr; g.beginPath();
       for (var x = 0; x < w; x += 2) { var c = cols[x], y = h - 4 - c[ch[0]] / 100 * h * .6; x ? g.lineTo(x, y) : g.moveTo(x, y); }
@@ -292,11 +274,9 @@
     }
   }
   var onHover = function (e) { var r = curve.getBoundingClientRect(); hoverX = e.clientX - r.left; drawCurve(); };
-  if (curve) {
-    curve.addEventListener('pointermove', onHover);
-    curve.addEventListener('pointerdown', onHover);
-    curve.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hoverX = null; drawCurve(); } });
-  }
+  curve.addEventListener('pointermove', onHover);
+  curve.addEventListener('pointerdown', onHover);
+  curve.addEventListener('pointerleave', function (e) { if (e.pointerType === 'mouse') { hoverX = null; drawCurve(); } });
   var curveT = null;
   var redrawCurve = function () { clearTimeout(curveT); curveT = setTimeout(drawCurve, 120); };
   el.addEventListener('change', redrawCurve);
@@ -307,52 +287,35 @@
   el.addEventListener('error', function (e) { $('sm-status').textContent = '✕ ' + ((e.detail.error && e.detail.error.message) || e.detail.source); });
 
   // ---- apply bar ----
-  var hhmmss = function (iso) { var d = new Date(iso); return [d.getHours(), d.getMinutes(), d.getSeconds()].map(function (n) { return (n < 10 ? '0' : '') + n; }).join(':'); };
-  function updateApplyStatus() {
-    var b = $('sm-apply-status'), la = state.lastApply, text = '';
-    $('sm-dirty').classList.toggle('hidden', !state.dirty);
-    if (la) {
-      text = la.ok ? '✓ Ultimo invio: ' + hhmmss(la.at) + ' · ' + la.steps + ' step' : '✕ Ultimo invio FALLITO: ' + hhmmss(la.at);
-      if (state.dirty) text += ' · modifiche non applicate';
-      b.className = 'text-xs ' + (la.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400');
-    }
-    b.textContent = text;
+  var lastApply = null;  // { time, steps } dell'ultimo invio da questa pagina
+  function setDirty(dirty) {
+    $('sm-dirty').classList.toggle('hidden', !dirty);
+    if (!lastApply) return;
+    var b = $('sm-apply-status');
+    b.textContent = '✓ Ultimo invio: ' + lastApply.time + ' · ' + lastApply.steps + ' step' + (dirty ? ' · modifiche non applicate' : '');
+    b.className = 'text-xs text-green-600 dark:text-green-400';
   }
-  function setDirty(v) { state.dirty = v; updateApplyStatus(); }
-  // Una giornata nuova ferma il ciclo experimental della lampada: si chiede prima.
-  function expGuard() {
-    return fetch('/api/home').then(function (r) { return r.json(); }).then(function (h) {
-      return !(h.status && h.status.exp && h.status.exp.active) || confirm('C’è un ciclo experimental attivo (acclimatazione o trattamento): applicare la giornata lo ferma. Continuare?');
-    }, function () { return true; });
-  }
-  $('sm-apply').onclick = function () {
+  $('sm-apply').onclick = async function () {
     var btn = $('sm-apply'), st = $('sm-status');
-    expGuard().then(function (go) {
-    if (!go) return;
+    if (!(await confirmStopsExperimental('applicare la giornata'))) return;
     btn.disabled = true; st.textContent = 'Invio...';
-    post('/api/schedule/compose', { selection: toSelection() }).then(function (d) {
-      btn.disabled = false;
-      if (!d.ok) { st.textContent = '✕ ' + (d.error || 'errore'); return; }
+    try {
+      var d = await postJson('/api/schedule/compose', { selection: toSelection() });
       st.textContent = '✓ Applicato — ' + d.steps + ' step' + (d.warning ? ' ⚠ ' + d.warning : '');
-      state.lastApply = { at: new Date().toISOString(), source: 'compose', steps: d.steps, ok: true };
+      lastApply = { time: new Date().toTimeString().slice(0, 8), steps: d.steps };
       setDirty(false);
-    }).catch(function (e) { btn.disabled = false; st.textContent = '✕ ' + e.message; });
-    });
+    } catch (e) { st.textContent = '✕ ' + e.message; }
+    btn.disabled = false;
   };
 
   // ---- avvio ----
-  var init = function () { return SM.presets && SM.presets[0] ? presetSlots(SM.presets[0])() : []; };
-  el.value = init();
-  json('/api/schedule/reels').then(function (d) {
-    if (d && Array.isArray(d.selection) && d.selection.length) {
-      el.setValue(selToSlots(d.selection));
-    }
+  el.value = SM.presets && SM.presets[0] ? presetSlots(SM.presets[0])() : [];
+  fetchJson('/api/schedule/reels').then(function (d) {
+    el.setValue(selToSlots(d.selection));
     redrawCurve();
-    state.lastApply = (d && d.lastApply) || null; updateApplyStatus();
   }).catch(function () {});
-  // Orologio dalla cache del server (/api/home): ora dell'ESP, nessuna chiamata all'apertura.
-  json('/api/home').then(function (d) {
-    if (!d || !d.time) return;
+  fetchJson('/api/home').then(function (d) {
+    if (!d.time) return;
     el.syncClock(d.time);
     var m = /(\d{2}):(\d{2}):(\d{2})/.exec(d.time);
     if (m) { lampClock = { sec: +m[1] * 3600 + +m[2] * 60 + +m[3], at: Date.now() }; redrawCurve(); }

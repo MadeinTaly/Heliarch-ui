@@ -2,46 +2,13 @@
 <!DOCTYPE html>
 <html lang="it" id="html-root">
 <head>
-  <script src="@@BASE@@xa-compose.js"></script>
-  <script src="@@BASE@@esp-shim.js"></script>
+  <script src="@@BASE@@xa-compose.js?v=561b9757"></script>
+  <script src="@@BASE@@esp-shim.js?v=561b9757"></script>
   <script>
     (function() {
       if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
         document.documentElement.classList.add('dark');
       }
-    })();
-  </script>
-  <script>
-    // Dietro il tunnel Cloudflare l'app è protetta da Cloudflare Access: quando la
-    // sessione scade, le fetch AJAX seguono il redirect e ricevono l'HTML della pagina
-    // di login. Senza questo guard il JS fa response.json() su dell'HTML e l'interfaccia
-    // si rompe in silenzio con "Unexpected token '<'".
-    (function() {
-      var origFetch = window.fetch.bind(window);
-      var warned = false;
-      function sessionExpired() {
-        if (warned) return;
-        warned = true;
-        var bar = document.createElement('div');
-        bar.style.cssText = 'position:fixed;left:0;right:0;top:0;z-index:9999;padding:12px;'
-          + 'background:#b91c1c;color:#fff;font:600 14px system-ui;text-align:center;cursor:pointer';
-        bar.textContent = 'Sessione Cloudflare Access scaduta — tocca qui per rientrare';
-        bar.onclick = function() { window.location.reload(); };
-        (document.body || document.documentElement).appendChild(bar);
-      }
-      window.fetch = function(input, init) {
-        return origFetch(input, init).then(function(res) {
-          var url = res.url || '';
-          var isApi = typeof input === 'string' && input.indexOf('/api') === 0;
-          var ct = res.headers.get('content-type') || '';
-          if (isApi && (url.indexOf('cloudflareaccess.com') !== -1
-              || (res.ok && ct.indexOf('text/html') !== -1))) {
-            sessionExpired();
-            throw new Error('Sessione scaduta: autenticazione Cloudflare Access richiesta');
-          }
-          return res;
-        });
-      };
     })();
   </script>
   <meta charset="UTF-8">
@@ -60,7 +27,8 @@
       }
     }
   </script>
-  <link rel="stylesheet" href="@@BASE@@css/app.css?v=organic-2">
+  <link rel="stylesheet" href="@@BASE@@css/app.css?v=561b9757">
+  <script src="@@BASE@@js/common.js?v=561b9757"></script>
 </head>
 <body class="app-shell">
   <div class="water-ambient" aria-hidden="true"><div class="water-glow"></div><div class="water-ripple water-ripple-one"></div><div class="water-ripple water-ripple-two"></div></div>
@@ -137,7 +105,7 @@
   <p class="text-xs text-amber-500 mb-5">⚗️ Funzioni sperimentali. Un ciclo, una volta attivato, lavora da solo: dura settimane e progredisce ogni giorno. Il pallino sotto il nome (vicino ad Applica) imposta/riprende il giorno di trattamento.</p>
   <div id="exp-cycles"></div>
 </div>
-<script src="@@BASE@@js/experimental.js?v=901fb229"></script>
+<script src="@@BASE@@js/experimental.js?v=561b9757"></script>
 
     </div>
   </main>
@@ -186,69 +154,8 @@
   <!-- Toast container -->
   <div id="toast-container" role="status" aria-live="polite"></div>
 
-  <script src="@@BASE@@js/ambient.js?v=organic-2"></script>
-  <script src="@@BASE@@js/main.js"></script>
-  <script>
-    (function() {
-      var dot  = document.getElementById('status-dot');
-      var text = document.getElementById('status-text');
-      var mdot = document.getElementById('status-dot-mobile');
-      if (!dot && !mdot) return;
-      function setStatus(color, label) {
-        if (dot) { dot.className = 'w-2 h-2 rounded-full ' + color + ' shrink-0'; }
-        if (mdot) { mdot.className = 'w-2 h-2 rounded-full ' + color + ' shrink-0'; }
-        if (text) { text.textContent = label; }
-      }
-      function checkStatus() {
-        var ctrl = new AbortController();
-        var timer = setTimeout(function() { ctrl.abort(); }, 5000);
-        fetch('/api/ping', { signal: ctrl.signal })
-          .then(function(r) { return r.json(); })
-          .then(function(data) {
-            clearTimeout(timer);
-            setStatus(data.online ? 'bg-emerald-400' : 'bg-red-400', data.online ? 'Connessa' : 'Non raggiungibile');
-          })
-          .catch(function(err) {
-            clearTimeout(timer);
-            setStatus(err.name === 'AbortError' ? 'bg-yellow-400' : 'bg-gray-400', err.name === 'AbortError' ? 'Timeout' : 'Non configurato');
-          });
-      }
-      setStatus('bg-gray-400', 'Connessione...');
-      checkStatus();
-      setInterval(checkStatus, 30000);
-    })();
-
-    // Power toggle — init + handler
-    (function() {
-      var dt = document.getElementById('power-toggle');
-      var mb = document.getElementById('power-toggle-mobile');
-      var ml = document.getElementById('power-label-mobile');
-      if (!dt) return;
-
-      // Init: leggi stato da API
-      fetch('/api/power').then(function(r){return r.json();}).then(function(d) {
-        var isOn = !d.lampOff;
-        dt.checked = isOn;
-        if (mb) { mb.checked = isOn; }
-        if (ml) { ml.textContent = isOn ? 'ON' : 'OFF'; ml.className = 'text-[9px] font-medium mt-0.5 ' + (isOn ? 'text-emerald-500' : 'text-gray-400 dark:text-gray-500'); }
-      }).catch(function(){});
-
-      // Handler globale
-      window.togglePower = function(isOn) {
-        dt.checked = isOn;
-        if (mb) mb.checked = isOn;
-        if (ml) { ml.textContent = isOn ? 'ON' : 'OFF'; ml.className = 'text-[9px] font-medium mt-0.5 ' + (isOn ? 'text-emerald-500' : 'text-gray-400 dark:text-gray-500'); }
-        fetch('/api/power', {
-          method: 'POST',
-          headers: {'Content-Type':'application/json'},
-          body: JSON.stringify({ on: isOn })
-        }).then(function(r){return r.json();}).then(function(d) {
-          if (d.ok) showToast(isOn ? 'Lampada accesa' : 'Lampada spenta', 'success');
-          else showToast('Errore', 'error');
-        }).catch(function(){ showToast('Errore di connessione', 'error'); });
-      };
-    })();
-  </script>
+  <script src="@@BASE@@js/ambient.js?v=561b9757"></script>
+  <script src="@@BASE@@js/main.js?v=561b9757"></script>
 </body>
 </html>
 
