@@ -3,11 +3,9 @@
 // Ogni slot ha un ASSET = colore fisso (tabelle dell'app originale), che non dipende dall'ora.
 // Ritoccando i cursori di uno slot diventa 'custom': il colore viaggia nello slot (values -> color).
 // Il bottone Applica e' della pagina: change -> dirty, click -> POST /api/schedule/compose.
-(function () {
-  var SM = window.__SM__ || {};
-  var ASSETS = SM.models || [];
-  var el = document.getElementById('sm-timeline');
-  var $ = function (id) { return document.getElementById(id); };
+Pages.schedule = function (ctx) {
+  var SM = window.PAGE_DATA.sm, ASSETS = SM.models;
+  var $ = ctx.byId, el = $('sm-timeline');
 
   var assetOf = function (id) { return ASSETS.find(function (a) { return a.id === id; }); };
   var toSlot = function (t, mid, id, label, values) { return { id: id, time: t, model: mid, label: label || undefined, values: values || undefined }; };
@@ -178,7 +176,7 @@
   }
 
   // ---- conversioni fasce/selection <-> slot ----
-  var fasciaLabel = {}; (SM.fasce || []).forEach(function (f) { fasciaLabel[f.key] = f.label; });
+  var fasciaLabel = {}; SM.fasce.forEach(function (f) { fasciaLabel[f.key] = f.label; });
   var customColor = function (s) { return s.model === 'custom' ? s.values : undefined; };
   // Custom salvati prima del Fade: la composizione li fa sfumare, tranne l'ultimo slot che tiene.
   function withFade(slots) {
@@ -188,7 +186,7 @@
   }
   function selToSlots(sel) { return withFade(sel.map(function (s, i) { return toSlot(s.time, s.modelId, s.fascia || 's' + i, fasciaLabel[s.fascia], s.color); })); }
   var toSelection = function () { return el.getValue().map(function (s) { return { fascia: s.id, modelId: s.model, time: s.time, color: customColor(s) }; }); };
-  var presetSlots = function (p) { return function () { return (SM.fasce || []).filter(function (f) { return p.sel[f.key]; }).map(function (f) {
+  var presetSlots = function (p) { return function () { return SM.fasce.filter(function (f) { return p.sel[f.key]; }).map(function (f) {
     return toSlot((p.times && p.times[f.key]) || f.defTime, p.sel[f.key], f.key, f.label); }); }; };
   var toDay = function (d) { return { id: d.id, name: d.name, slots: withFade(d.fasce.map(function (f, i) { return toSlot(f.time, f.modelId, 'd' + i, f.label, f.color); })) }; };
   var storage = {
@@ -206,7 +204,7 @@
     origin: 'midnight', styles: styles, renderers: { field: fadeField },
     messages: { nowLabel: 'Ora lampada', title: 'Il ritmo della luce', presetsLabel: 'Preset', daysLabel: 'Le mie giornate' },
     models: buildModels(), storage: storage,
-    presets: (SM.presets || []).map(function (p) { return { id: p.id, label: p.name, icon: p.emoji, group: p.group || 'Base', slots: presetSlots(p) }; })
+    presets: SM.presets.map(function (p) { return { id: p.id, label: p.name, icon: p.emoji, group: p.group || 'Base', slots: presetSlots(p) }; })
   };
   el.config = cfg;
 
@@ -280,15 +278,18 @@
   var curveT = null;
   var redrawCurve = function () { clearTimeout(curveT); curveT = setTimeout(drawCurve, 120); };
   el.addEventListener('change', redrawCurve);
-  window.addEventListener('resize', redrawCurve);
-  setInterval(drawCurve, 60000);
+  window.addEventListener('resize', redrawCurve, { signal: ctx.signal });
+  ctx.every(drawCurve, 60000);
   setTimeout(drawCurve, 800);
 
   el.addEventListener('error', function (e) { $('sm-status').textContent = '✕ ' + ((e.detail.error && e.detail.error.message) || e.detail.source); });
 
   // ---- apply bar ----
+  var dirty = false;
+  ctx.unsaved = function () { return dirty; };
   var lastApply = null;  // { time, steps } dell'ultimo invio da questa pagina
-  function setDirty(dirty) {
+  function setDirty(v) {
+    dirty = v;
     $('sm-dirty').classList.toggle('hidden', !dirty);
     if (!lastApply) return;
     var b = $('sm-apply-status');
@@ -300,16 +301,16 @@
     if (!(await confirmStopsExperimental('applicare la giornata'))) return;
     btn.disabled = true; st.textContent = 'Invio...';
     try {
-      var d = await postJson('/api/schedule/compose', { selection: toSelection() });
+      var sent = toSelection(), d = await postJson('/api/schedule/compose', { selection: sent });
       st.textContent = '✓ Applicato — ' + d.steps + ' step' + (d.warning ? ' ⚠ ' + d.warning : '');
       lastApply = { time: new Date().toTimeString().slice(0, 8), steps: d.steps };
-      setDirty(false);
+      setDirty(JSON.stringify(toSelection()) !== JSON.stringify(sent));  // modifiche fatte durante l'invio
     } catch (e) { st.textContent = '✕ ' + e.message; }
     btn.disabled = false;
   };
 
   // ---- avvio ----
-  el.value = SM.presets && SM.presets[0] ? presetSlots(SM.presets[0])() : [];
+  el.value = presetSlots(SM.presets[0])();
   fetchJson('/api/schedule/reels').then(function (d) {
     el.setValue(selToSlots(d.selection));
     redrawCurve();
@@ -320,4 +321,4 @@
     var m = /(\d{2}):(\d{2}):(\d{2})/.exec(d.time);
     if (m) { lampClock = { sec: +m[1] * 3600 + +m[2] * 60 + +m[3], at: Date.now() }; redrawCurve(); }
   }).catch(function () {});
-})();
+};

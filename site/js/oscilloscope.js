@@ -1,9 +1,7 @@
 'use strict';
 // Oscilloscopio: colore della lampada vs valore atteso dalla schedule. Un campione al minuto, grafico con gli ultimi 40.
 
-(function () {
-  function $(id) { return document.getElementById(id); }
-
+Pages.oscilloscope = function ({ byId: $, every, signal }) {
   const HISTORY_SIZE = 40;
   const POLL_INTERVAL = 60000;
   const CHANNEL_COLORS = {
@@ -13,12 +11,9 @@
   };
 
   let history = [];
-  let timer = null;
-  let canvas = $('osc-canvas');
-  let ctx = canvas ? canvas.getContext('2d') : null;
+  const canvas = $('osc-canvas'), ctx = canvas.getContext('2d');
 
   function resizeCanvas() {
-    if (!canvas) return;
     const rect = canvas.getBoundingClientRect();
     canvas.width = rect.width * (window.devicePixelRatio || 1);
     canvas.height = rect.height * (window.devicePixelRatio || 1);
@@ -26,7 +21,8 @@
   }
 
   function drawGraph() {
-    if (!canvas || !ctx || history.length < 2) return;
+    if (history.length < 2) return;
+    resizeCanvas();  // gli stili di Tailwind possono arrivare dopo l'apertura della pagina
     const w = canvas.width / (window.devicePixelRatio || 1);
     const h = canvas.height / (window.devicePixelRatio || 1);
     const padding = { top: 30, bottom: 50, left: 50, right: 20 };
@@ -162,36 +158,9 @@
     }
   }
 
-  function toggleRunning() {
-    const running = $('osc-running').checked;
-    if (running && !timer) {
-      sample(); // campiona subito
-      timer = setInterval(sample, POLL_INTERVAL);
-    } else if (!running && timer) {
-      clearInterval(timer);
-      timer = null;
-    }
-  }
-
-  function boot() {
-    resizeCanvas();
-    window.addEventListener('resize', () => {
-      resizeCanvas();
-      if (history.length > 0) drawGraph();
-    });
-
-    $('osc-running').onchange = toggleRunning;
-    $('osc-tol').onchange = sample;
-
-    // Avvia il polling se la checkbox è checked
-    if ($('osc-running').checked) {
-      toggleRunning();
-    }
-  }
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', boot);
-  } else {
-    boot();
-  }
-})();
+  window.addEventListener('resize', drawGraph, { signal });
+  $('osc-running').onchange = sample;
+  $('osc-tol').onchange = sample;
+  sample();
+  every(sample, POLL_INTERVAL);
+};

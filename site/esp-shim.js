@@ -90,8 +90,6 @@
       await send('POST', '/api/days', JSON.parse(body));
     }
 
-    const weatherCfg = () => ({ city: store.get('city', 'Roma'), apiKey: store.get('apiKey', '') });
-
     const home = async (fresh) => {
       try {
         const st = await getState(fresh);
@@ -147,19 +145,6 @@
       return { lampTime: st.time, current: L(cur), expected: expected && L(expected), deviation, ok: !expected || deviation <= tol };
     }
 
-    async function weatherTest() {
-      const { city, apiKey } = weatherCfg();
-      if (!apiKey) return { ok: false, error: 'API key non impostata (Impostazioni)' };
-      try {
-        const ow = await XA.fetchCurrentWeather(city, apiKey), code = ow.weather && ow.weather[0] && ow.weather[0].id;
-        return {
-          ok: true, query: city, resolved: ow.name + (ow.sys && ow.sys.country ? ', ' + ow.sys.country : ''),
-          condition: XA.weatherCodeToCondition(code), desc: ow.weather && ow.weather[0] && ow.weather[0].description,
-          tempC: ow.main && typeof ow.main.temp === 'number' ? Math.round(ow.main.temp - 273.15) : null
-        };
-      } catch (e) { return { ok: false, error: e.message }; }
-    }
-
     function postFan({ mode, margin }) {
       const out = {};
       if (mode !== undefined) {
@@ -187,17 +172,16 @@
     }
 
     async function getSettings() {
-      let powerScale = 100, uiUrl = '', fanTarget;
-      try { const cfg = await call('GET', '/api/config'); powerScale = Math.round(cfg.masterPower); uiUrl = cfg.ui_url || ''; } catch (e) { /* ESP giu': mostra 100 */ }
+      let powerScale = 100, uiUrl = '', timezone, fanTarget;
+      try { const cfg = await call('GET', '/api/config'); powerScale = Math.round(cfg.masterPower); uiUrl = cfg.ui_url || ''; timezone = cfg.tz_name; } catch (e) { /* ESP giu': mostra 100 */ }
       try { const t = (await getState(true)).cooling; if (t && Number.isFinite(t.target)) fanTarget = Math.round(t.target); } catch (e) { /* senza valore la pagina nasconde il campo */ }
-      const { city, apiKey } = weatherCfg();
-      return { device: { ip: host, uiUrl, timezone: store.get('tz', 'Europe/Rome') }, weather: { city, apiKeySet: !!apiKey }, powerScale, fanTarget };
+      return { device: { ip: host, uiUrl, timezone }, powerScale, fanTarget };
     }
-    async function postSettings({ device = {}, weather = {}, powerScale, fanTarget }) {
-      if (device.timezone) store.set('tz', device.timezone);
-      if (weather.apiKey) store.set('apiKey', weather.apiKey);
+    async function postSettings({ device = {}, powerScale, fanTarget }) {
+      const tz = device.timezone && { tz: XA.posixTz(device.timezone), tz_name: device.timezone };  // prima degli invii: puo' lanciare
       // L'ESP valida (http(s)://.../) e rifiuta con 400: l'errore arriva alla pagina.
       if (device.uiUrl) await send('POST', '/api/config', { ui_url: device.uiUrl });
+      if (tz) await send('POST', '/api/config', tz);
       if (powerScale !== undefined) {
         const ps = Number(powerScale);
         await send('POST', '/api/config', { masterPower: Number.isFinite(ps) ? clampInt(ps, 0, 100) : 100 });
@@ -249,7 +233,6 @@
       'GET /api/settings': getSettings,
       'POST /api/settings': postSettings,
       'POST /api/settings/test-connection': () => getState(true).then(() => ({ ok: true, connected: true }), (e) => ({ ok: false, connected: false, error: e.message })),
-      'GET /api/weather/test': weatherTest,
 
       'GET /api/logs': async (b, q) => {
         const r = await call('GET', '/api/log?since=' + store.get('logSince', 0));
@@ -314,5 +297,4 @@
     const reply = (status, j) => new Response(JSON.stringify(j), { status, headers: { 'Content-Type': 'application/json' } });
     return shim.handle(method, url, body).then((j) => reply(200, j), (e) => reply(e.status || 500, { error: e.message }));
   };
-  root.addEventListener('hashchange', () => root.location.reload());
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -2,9 +2,9 @@
 // Sezione Experimental: acclimatazione coralli e trattamenti alghe. Il ciclo lo conta e lo applica l'ESP.
 // Il pallino sotto il nome imposta/riprende il giorno di trattamento.
 
-(function () {
+Pages.experimental = function ({ byId }) {
   const BLACKOUT_DAYS = 3;  // cianobatteri e dinoflagellati
-  const box = document.getElementById('exp-cycles');
+  const box = byId('exp-cycles');
   let cycles = {};          // { acclimation, treatment }: riassunti dell'ESP
   const dayEdit = {};       // editor del giorno aperto, per ciclo
   const notes = {};         // esito dell'ultimo comando, per ciclo
@@ -142,4 +142,4 @@
   }
 
   load();
-})();
+};

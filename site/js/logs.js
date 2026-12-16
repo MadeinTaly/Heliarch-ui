@@ -1,8 +1,7 @@
 'use strict';
 // Log dell'ESP: righe colorate per livello, filtro, svuota, auto-refresh.
 
-(function () {
-  function $(id) { return document.getElementById(id); }
+Pages.logs = function ({ byId: $, every }) {
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
 
   var FILTERS = [
@@ -12,7 +11,6 @@
     { key: 'error', label: 'Solo errori' }
   ];
   var active = '';
-  var timer = null;
 
   // stile per livello: [classe riga, classe badge, testo badge]
   var STYLE = {
@@ -58,16 +56,10 @@
     });
   }
 
-  function boot() {
-    renderFilters(); load();
-    $('log-clear').onclick = function () {
-      postJson('/api/logs/clear').then(load, function (e) { showToast('Errore: ' + e.message, 'error'); });
-    };
-    $('log-auto').onchange = function () {
-      if (this.checked) { timer = setInterval(load, 4000); } else { clearInterval(timer); timer = null; }
-    };
-  }
-
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
-  else boot();
-})();
+  renderFilters();
+  load();
+  $('log-clear').onclick = function () {
+    postJson('/api/logs/clear').then(load, function (e) { showToast('Errore: ' + e.message, 'error'); });
+  };
+  every(function () { if ($('log-auto').checked) load(); }, 4000);
+};

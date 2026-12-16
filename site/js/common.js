@@ -1,5 +1,8 @@
 'use strict';
-// Helper condivisi da tutte le pagine: caricato nel <head>, prima degli script di pagina.
+// Helper condivisi da tutte le pagine.
+
+// Registro delle pagine: ogni file fa Pages.<nome> = (ctx) => {...}, avviata da router.js (li' e' descritto ctx).
+const Pages = {};
 
 function showToast(message, type = 'success') {
   const colors = { success: 'bg-emerald-600', error: 'bg-red-600', info: 'bg-blue-600' };

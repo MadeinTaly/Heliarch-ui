@@ -1,7 +1,6 @@
 'use strict';
 
-(function () {
-  const byId = id => document.getElementById(id);
+Pages.home = function ({ byId, every }) {
   let statusLoading = false;
   const channels = ['amber', 'blue', 'white'];
   const numeric = value => value !== null && value !== undefined && value !== '' && Number.isFinite(Number(value));
@@ -49,5 +48,5 @@
 
   byId('home-refresh').addEventListener('click', () => loadStatus(true));
   loadStatus();
-  setInterval(loadStatus, 30000);
-})();
+  every(loadStatus, 30000);
+};

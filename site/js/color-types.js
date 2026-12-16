@@ -1,10 +1,8 @@
 'use strict';
 // Pagina Colore: popup "Scegli un tipo" -> carica i valori del tipo negli slider (poi Applica).
-(function () {
-  var TYPES = (window.__COLOR__ || {}).types || [];
-  var $ = function (id) { return document.getElementById(id); };
+function initTypePicker($, setSlider) {
+  var TYPES = window.PAGE_DATA.types;
   var dlg = $('type-dialog'), grid = $('type-grid'), loaded = $('color-loaded'), opener = $('btn-types');
-  if (!TYPES.length || !dlg) { if (opener) opener.hidden = true; return; }
 
   function rgbOf(c) {
     var a = (c.Amber || 0) / 100, b = (c.Blue || 0) / 100, w = (c.White || 0) / 100;
@@ -44,4 +42,4 @@
     dlg.close();
   });
   ['amber', 'blue', 'white'].forEach(function (k) { $('slider-' + k).addEventListener('input', function () { loaded.textContent = ''; }); });
-})();
+}

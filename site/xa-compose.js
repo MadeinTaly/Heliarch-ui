@@ -91,27 +91,68 @@ function expBase(st) {
 module.exports = { colorAt, expectedAt, expBase };
 
 },
-weatherService: function (module, exports, require) {
+timezone: function (module, exports, require) {
 'use strict';
 
-// Mappatura codici OpenWeatherMap → condizione
-function weatherCodeToCondition(code) {
-  if (code === 800) return 'clear';
-  if (code >= 801 && code <= 804) return 'cloudy';
-  if (code >= 200 && code <= 622) return 'rainy';  // temporali, pioviggine, pioggia, neve
-  if (code >= 700 && code <= 781) return 'cloudy';
-  return 'clear';
+// L'ESP non ha il database dei fusi: vuole la regola POSIX (es. "<+01>-1<+02>,M3.5.0/2,M10.5.0/3"),
+// che qui si ricava dai dati del browser.
+
+const DAY_MS = 86400e3, YEARS = 5;
+
+// Scostamento da UTC in minuti, a un dato istante.
+function offsetReader(timeZone) {
+  const fmt = new Intl.DateTimeFormat('en-US', { timeZone, hourCycle: 'h23', year: 'numeric', month: 'numeric', day: 'numeric', hour: 'numeric', minute: 'numeric' });
+  return (ms) => {
+    const p = Object.fromEntries(fmt.formatToParts(ms).map((x) => [x.type, +x.value]));
+    return Math.round((Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute) - ms) / 60e3);
+  };
 }
 
-// Meteo corrente (non forecast)
-async function fetchCurrentWeather(city, apiKey) {
-  const url = `https://api.openweathermap.org/data/2.5/weather?q=${encodeURIComponent(city)}&appid=${apiKey}`;
-  const r = await fetch(url, { signal: AbortSignal.timeout(10000) });
-  if (!r.ok) throw new Error('HTTP ' + r.status);
-  return r.json();
+// Cambi d'ora di un anno: { from, to, wall } con wall = ora locale (prima del cambio) letta come UTC.
+function transitions(offsetAt, year) {
+  const out = [], end = Date.UTC(year + 1, 0, 1);
+  for (let t = Date.UTC(year, 0, 1), from = offsetAt(t); t < end; t += DAY_MS) {
+    const to = offsetAt(t + DAY_MS);
+    if (to === from) continue;
+    let lo = t, hi = t + DAY_MS;
+    while (hi - lo > 60e3) { const mid = lo + Math.floor((hi - lo) / 120e3) * 60e3; if (offsetAt(mid) === from) lo = mid; else hi = mid; }
+    out.push({ from, to, wall: new Date(hi + from * 60e3) });
+    from = to;
+  }
+  return out;
 }
 
-module.exports = { fetchCurrentWeather, weatherCodeToCondition };
+const hm = (min) => Math.floor(min / 60) + (min % 60 ? ':' + String(min % 60).padStart(2, '0') : '');
+const zoneName = (off) => `<${off < 0 ? '-' : '+'}${String(Math.floor(Math.abs(off) / 60)).padStart(2, '0')}${Math.abs(off) % 60 ? String(Math.abs(off) % 60).padStart(2, '0') : ''}>`;
+
+// "Mm.s.g/ora" valida per tutti gli anni osservati; null se il cambio non segue una regola fissa.
+function rule(walls) {
+  const key = (d) => [d.getUTCMonth() + 1, d.getUTCDay(), d.getUTCHours() * 60 + d.getUTCMinutes()].join();
+  if (new Set(walls.map(key)).size !== 1) return null;
+  const isLast = (d) => new Date(+d + 7 * DAY_MS).getUTCMonth() !== d.getUTCMonth();
+  const weeks = new Set(walls.map((d) => Math.ceil(d.getUTCDate() / 7)));
+  const week = walls.every(isLast) ? 5 : weeks.size === 1 ? [...weeks][0] : null;
+  const d = walls[0];
+  return week && `M${d.getUTCMonth() + 1}.${week}.${d.getUTCDay()}/${hm(d.getUTCHours() * 60 + d.getUTCMinutes())}`;
+}
+
+/** Regola POSIX di un fuso IANA. Lancia se il fuso non esiste o se la sua ora legale non segue una regola fissa. */
+function posixTz(timeZone, year = new Date().getFullYear()) {
+  const offsetAt = offsetReader(timeZone), changes = [];
+  for (let y = year; y < year + YEARS; y++) changes.push(...transitions(offsetAt, y));
+  // Il segno POSIX e' rovesciato: est di Greenwich = negativo.
+  const std = changes.length ? Math.min(...changes.map((c) => c.to)) : offsetAt(Date.UTC(year, 0, 1));
+  const base = zoneName(std) + (std > 0 ? '-' : '') + hm(Math.abs(std));
+  if (!changes.length) return base;
+
+  const dst = Math.max(...changes.map((c) => c.to));
+  const on = changes.filter((c) => c.to === dst), off = changes.filter((c) => c.to === std);
+  const start = on.length === YEARS && rule(on.map((c) => c.wall)), stop = off.length === YEARS && rule(off.map((c) => c.wall));
+  if (!start || !stop || changes.length !== 2 * YEARS) throw new Error('Ora legale di ' + timeZone + ' irregolare: fuso non supportato dalla lampada');
+  return `${base}${zoneName(dst)}${dst - std === 60 ? '' : (dst > 0 ? '-' : '') + hm(Math.abs(dst))},${start},${stop}`;
+}
+
+module.exports = { posixTz };
 
 },
 slotModels: function (module, exports, require) {
@@ -197,10 +238,7 @@ const preset = (id, name, emoji, sel, times) => ({ id, name, emoji,
 const PRESETS = [
   preset('intermedia', 'Barriera intermedia', '🪸', CLEAR),
   preset('profonda', 'Barriera profonda', '🐚', CLOUDY),
-  preset('soleggiata', 'Giornata soleggiata', '☀️', CLEAR),
-  preset('nuvolosa', 'Giornata nuvolosa', '⛅', CLOUDY),
   preset('plenilunio', 'Notte di plenilunio', '🌕', { ...CLEAR, pomeriggio: 'pomeriggio-nuvoloso' }),
-  preset('molli', 'Coralli molli (bio)', '🐠', CLEAR),
   // ~12 h di luce (08:30-20:30), 9 h utili, 5 h di picco: Acropora cresce di piu' con fotoperiodi lunghi, Stylophora soffre sotto le 8 h.
   preset('optimal', 'Optimal', '🎯',
     { alba: 'optimal-alba', mattina: 'optimal-mattina', picco: 'optimal-picco', pomeriggio: 'optimal-pomeriggio', tramonto: 'tramonto' },
@@ -363,10 +401,9 @@ function req(name) {
   if (!cache[k]) { if (!defs[k]) throw new Error('modulo non incluso: ' + name); const m = cache[k] = { exports: {} }; defs[k](m, m.exports, req); }
   return cache[k].exports;
 }
-const sm = req('slotModels'), osc = req('oscilloscopeHelper'), ws = req('weatherService');
+const sm = req('slotModels'), osc = req('oscilloscopeHelper');
 window.XA = {
   composeSchedule: sm.composeSchedule, normalizeSelection: sm.normalizeSelection, defaultSelection: sm.defaultSelection,
-  colorAt: osc.colorAt, expectedAt: osc.expectedAt, expBase: osc.expBase,
-  fetchCurrentWeather: ws.fetchCurrentWeather, weatherCodeToCondition: ws.weatherCodeToCondition
+  colorAt: osc.colorAt, expectedAt: osc.expectedAt, expBase: osc.expBase, posixTz: req('timezone').posixTz
 };
 })();

@@ -65,7 +65,7 @@
   };
 
   async function refresh() {
-    if (pending || document.hidden || Date.now() - lastRead < 25000) return;
+    if (pending || document.hidden || document.getElementById('home-refresh') || Date.now() - lastRead < 25000) return;
     pending = true;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 6000);
@@ -79,13 +79,11 @@
     finally { clearTimeout(timeout); pending = false; }
   }
 
-  // The home already polls the same cached snapshot; don't duplicate it there.
-  if (!document.getElementById('home-refresh')) {
-    setTimeout(refresh, 1500);
-    setInterval(refresh, 30000);
-  }
+  // The home already polls the same cached snapshot: refresh() skips while it is open.
+  setTimeout(refresh, 1500);
+  setInterval(refresh, 30000);
   document.addEventListener('visibilitychange', () => {
     root.classList.toggle('water-paused', document.hidden);
-    if (!document.hidden && !document.getElementById('home-refresh')) refresh();
+    refresh();
   });
 })();
