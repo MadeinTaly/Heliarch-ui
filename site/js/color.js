@@ -11,12 +11,10 @@ Pages.color = function ({ byId, signal }) {
     const b = +byId('slider-blue').value;
     const w = +byId('slider-white').value;
 
-    byId('val-amber').textContent = a;
-    byId('val-blue').textContent = b;
-    byId('val-white').textContent = w;
+    Object.entries({ amber: a, blue: b, white: w }).forEach(([k, v]) => { byId('val-' + k).textContent = String(v).replace('.', ',') + '%'; });
 
-    const rgb = lightRgb(a, b, w);
-    byId('color-preview').style.background = `radial-gradient(ellipse at 50% -20%, rgb(${rgb}) 0%, rgb(${rgb} / .55) 55%, rgb(8 24 22) 100%)`;
+    const tank = byId('cl-tank'), light = lightTint({ Amber: a, Blue: b, White: w });
+    if (light) { tank.style.setProperty('--hm-light', light); delete tank.dataset.off; } else tank.dataset.off = '';
     if (byId('live-mode').checked && userMoved) queueLive();
   }
 
@@ -37,30 +35,30 @@ Pages.color = function ({ byId, signal }) {
     if (!(await confirmStopsExperimental('un colore fisso'))) return;
     const btn = byId('btn-apply'), label = btn.textContent;
     btn.disabled = true;
-    btn.textContent = 'Caricamento...';
+    btn.textContent = 'Invio…';
     try {
       await postJson('/api/color', {
         Amber: +byId('slider-amber').value,
         Blue:  +byId('slider-blue').value,
         White: +byId('slider-white').value
       });
-      showToast('Colore impostato con successo', 'success');
+      showToast('Colore applicato', 'success');
     } catch(e) {
-      showToast('Errore impostazione colore', 'error');
+      showToast('Colore non applicato: ' + e.message, 'error');
     } finally {
       btn.disabled = false;
       btn.textContent = label;
     }
   }
 
-  // Meno blu e piu' bianco/ambra: la fotocamera bilancia il bianco senza dominante blu. Poi la lampada torna da sola alla schedule.
+  // Meno blu e piu' bianco/ambra: la fotocamera bilancia il bianco senza dominante blu. Poi la lampada torna da sola alla giornata.
   const PHOTO = { Amber: 60, Blue: 30, White: 100, holdMin: 3 };
   async function photoLight() {
-    try { await postJson('/api/color', PHOTO); showToast('Luce foto per 3 minuti, poi torna la schedule', 'success'); }
+    try { await postJson('/api/color', PHOTO); showToast('Luce foto per 3 minuti, poi torna la giornata', 'success'); }
     catch (e) { showToast('Errore: ' + e.message, 'error'); }
   }
   async function backToSchedule() {
-    try { await postJson('/api/color/auto'); showToast('Torna alla schedule', 'success'); }
+    try { await postJson('/api/color/auto'); showToast('Torna alla giornata', 'success'); }
     catch (e) { showToast('Errore: ' + e.message, 'error'); }
   }
   byId('fx-buttons').addEventListener('click', async (ev) => {
@@ -100,10 +98,17 @@ Pages.color = function ({ byId, signal }) {
   function showFx(st) {
     const fx = st && st.effect && !st.effect.stopping ? st.effect : null;
     byId('fx-buttons').querySelectorAll('[data-fx]').forEach((b) => b.setAttribute('aria-pressed', !!fx && fx.name === b.dataset.fx));
-    byId('btn-fx-stop').disabled = !fx || fx.source !== 'manual';
+    byId('btn-fx-stop').hidden = !fx || fx.source !== 'manual';
     byId('fx-status').textContent = !fx ? 'Nessun effetto attivo' : `Attivo: ${FXL[fx.name] || fx.name}` + (fx.source === 'schedule' ? ' (dalla giornata: si ferma da solo a fine fascia)' : '');
   }
-  window.addEventListener('xa:state', (e) => showFx(e.detail.status), { signal });
-  if (window.liveState && window.liveState()) showFx(window.liveState().status);
+  function showState(d) {
+    const st = d.status, manual = !!st && st.mode === 'MANUAL';
+    showFx(st);
+    byId('btn-auto').hidden = !manual;
+    byId('cl-mode').textContent = !st ? 'Lampada non raggiungibile' : d.lampOff ? 'La lampada è spenta'
+      : !manual ? 'La lampada segue la giornata' : st.manualLeftS > 0 ? `Colore fisso ancora per ${Math.ceil(st.manualLeftS / 60)} min` : 'Colore fisso attivo';
+  }
+  window.addEventListener('xa:state', (e) => showState(e.detail), { signal });
+  if (window.liveState && window.liveState()) showState(window.liveState());
   initTypePicker(byId, (k, v) => { userMoved = true; setSlider(k, v); });
 };

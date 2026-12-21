@@ -4,22 +4,18 @@ function initTypePicker($, setSlider) {
   var TYPES = window.PAGE_DATA.types;
   var dlg = $('type-dialog'), grid = $('type-grid'), loaded = $('color-loaded'), opener = $('btn-types');
 
-  function rgbOf(c) {
-    var a = (c.Amber || 0) / 100, b = (c.Blue || 0) / 100, w = (c.White || 0) / 100;
-    return 'rgb(' + Math.round(a * 200) + ',' + Math.round(w * 150 + a * 50) + ',' + Math.round(b * 255 + w * 100) + ')';
-  }
   function tile(t) {
     var b = document.createElement('button');
     b.type = 'button'; b.dataset.id = t.id;
-    b.className = 'flex items-center gap-2 p-2 rounded-xl border border-gray-200 dark:border-ocean-700 hover:bg-gray-50 dark:hover:bg-ocean-700 text-left text-sm';
+    b.className = 'cl-tile';
     var sw = document.createElement('span');
-    sw.className = 'w-6 h-6 rounded-lg shrink-0 border border-black/10'; sw.style.background = rgbOf(t.color || {});
-    var name = document.createElement('span'); name.textContent = (t.emoji ? t.emoji + ' ' : '') + t.label;
+    sw.style.background = lightTint(t.color || {}) || '#071a1c';
+    var name = document.createElement('span'); name.textContent = t.label;
     b.append(sw, name);
     return b;
   }
   function list(items) {
-    var g = document.createElement('div'); g.className = 'grid grid-cols-2 sm:grid-cols-3 gap-2';
+    var g = document.createElement('div'); g.className = 'cl-tiles';
     items.forEach(function (t) { g.appendChild(tile(t)); });
     return g;
   }
@@ -27,7 +23,7 @@ function initTypePicker($, setSlider) {
   TYPES.forEach(function (t) { if (t.group && !by[t.group]) { by[t.group] = []; order.push(t.group); } if (t.group) by[t.group].push(t); });
   grid.appendChild(list(TYPES.filter(function (t) { return !t.group; })));
   order.forEach(function (g) {
-    var h = document.createElement('h3'); h.className = 'mt-4 mb-2 pb-1 text-xs font-semibold text-gray-500 border-b border-gray-200 dark:border-ocean-700'; h.textContent = g;
+    var h = document.createElement('h3'); h.textContent = g;
     grid.append(h, list(by[g]));
   });
 
@@ -38,7 +34,7 @@ function initTypePicker($, setSlider) {
     var b = e.target.closest('button[data-id]'); if (!b) return;
     var t = TYPES.find(function (x) { return x.id === b.dataset.id; }), c = t.color || {};
     setSlider('amber', c.Amber); setSlider('blue', c.Blue); setSlider('white', c.White);
-    loaded.textContent = 'Caricato: ' + t.label + ' · premi Applica';
+    loaded.textContent = t.label + ($('live-mode').checked ? ' inviato alla lampada' : ' pronto: premi Applica colore');
     dlg.close();
   });
   ['amber', 'blue', 'white'].forEach(function (k) { $('slider-' + k).addEventListener('input', function () { loaded.textContent = ''; }); });

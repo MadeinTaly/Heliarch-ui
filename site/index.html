@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="it" id="html-root">
 <head>
-  <script src="@@BASE@@xa-compose.js?v=774bea14"></script>
-  <script src="@@BASE@@esp-shim.js?v=774bea14"></script>
+  <script src="@@BASE@@xa-compose.js?v=da259023"></script>
+  <script src="@@BASE@@esp-shim.js?v=da259023"></script>
   <script>
     (function() {
       if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -19,10 +19,11 @@
   <meta name="apple-mobile-web-app-title" content="Xaqua">
   <link rel="icon" href="@@BASE@@icons/icon-192.png">
   <link rel="apple-touch-icon" href="@@BASE@@icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="@@BASE@@css/tw.css?v=774bea14">
-  <link rel="stylesheet" href="@@BASE@@css/app.css?v=774bea14">
-  <link rel="stylesheet" href="@@BASE@@css/home.css?v=774bea14">
-  <link rel="stylesheet" href="@@BASE@@css/schedule.css?v=774bea14">
+  <link rel="stylesheet" href="@@BASE@@css/tw.css?v=da259023">
+  <link rel="stylesheet" href="@@BASE@@css/app.css?v=da259023">
+  <link rel="stylesheet" href="@@BASE@@css/home.css?v=da259023">
+  <link rel="stylesheet" href="@@BASE@@css/pages.css?v=da259023">
+  <link rel="stylesheet" href="@@BASE@@css/schedule.css?v=da259023">
 </head>
 <body class="app-shell">
   <div class="water-ambient" aria-hidden="true"><div class="water-glow"></div><div class="water-ripple water-ripple-one"></div><div class="water-ripple water-ripple-two"></div></div>
@@ -176,102 +177,91 @@
   </template>
   
   <template id="page-color">
-<div class="max-w-2xl mx-auto">
-  <h1 class="text-2xl font-bold mb-2">Controllo Colore</h1>
-  <p class="text-gray-500 dark:text-gray-400 text-sm mb-8">Imposta il colore istantaneo della plafoniera</p>
-
-  <div class="card">
-    <!-- Preview colore -->
-    <div id="color-preview" class="color-preview w-full h-24 rounded-2xl mb-4" aria-hidden="true"></div>
-    <div class="flex items-center gap-3 mb-8">
-      <button type="button" id="btn-types" class="btn-secondary" aria-haspopup="dialog">Scegli un tipo</button>
-      <span id="color-loaded" class="text-xs text-gray-500 dark:text-gray-400" role="status"></span>
-      <label class="live-toggle" title="Ogni movimento delle barre arriva subito alla lampada"><input type="checkbox" id="live-mode"> In tempo reale</label>
-    </div>
-
-    <!-- Slider Amber -->
-    <div class="mb-6">
-      <div class="flex justify-between items-center mb-2">
-        <label class="label mb-0 flex items-center gap-2">
-          <span class="w-3 h-3 rounded-full bg-amber-400 inline-block"></span>
-          Ambra
-        </label>
-        <span class="flex items-center gap-2"><span class="text-sm font-bold text-amber-500" id="val-amber">0</span> <button class="fine-btn" id="fine-amber"></button></span>
+<div class="hm pg">
+  <section class="hm-tank cl-tank" id="cl-tank" aria-labelledby="cl-title" data-off>
+    <div class="hm-light" aria-hidden="true"></div>
+    <div class="hm-head">
+      <div>
+        <h1 id="cl-title">Colore</h1>
+        <p class="hm-since" id="cl-mode"></p>
       </div>
-      <input type="range" min="0" max="100" step="0.1" value="0" class="w-full h-2 slider-amber" id="slider-amber">
+      <button type="button" id="btn-types" class="cl-types" aria-haspopup="dialog">Scegli un tipo</button>
     </div>
-
-    <!-- Slider Blue -->
-    <div class="mb-6">
-      <div class="flex justify-between items-center mb-2">
-        <label class="label mb-0 flex items-center gap-2">
-          <span class="w-3 h-3 rounded-full bg-blue-500 inline-block"></span>
-          Blu
-        </label>
-        <span class="flex items-center gap-2"><span class="text-sm font-bold text-blue-500" id="val-blue">0</span> <button class="fine-btn" id="fine-blue"></button></span>
+    <div class="cl-rows">
+      <div class="cl-row hm-ch-a">
+        <label for="slider-amber">Ambra</label>
+        <button class="fine-btn" id="fine-amber" aria-label="Ambra: regola i decimali"></button>
+        <output id="val-amber" for="slider-amber">0</output>
+        <input type="range" min="0" max="100" step="0.1" value="0" id="slider-amber">
       </div>
-      <input type="range" min="0" max="100" step="0.1" value="0" class="w-full h-2 slider-blue" id="slider-blue">
-    </div>
-
-    <!-- Slider White -->
-    <div class="mb-8">
-      <div class="flex justify-between items-center mb-2">
-        <label class="label mb-0 flex items-center gap-2">
-          <span class="w-3 h-3 rounded-full bg-gray-300 inline-block"></span>
-          Bianco
-        </label>
-        <span class="flex items-center gap-2"><span class="text-sm font-bold text-gray-400" id="val-white">0</span> <button class="fine-btn" id="fine-white"></button></span>
+      <div class="cl-row hm-ch-b">
+        <label for="slider-blue">Blu</label>
+        <button class="fine-btn" id="fine-blue" aria-label="Blu: regola i decimali"></button>
+        <output id="val-blue" for="slider-blue">0</output>
+        <input type="range" min="0" max="100" step="0.1" value="0" id="slider-blue">
       </div>
-      <input type="range" min="0" max="100" step="0.1" value="0" class="w-full h-2 slider-white" id="slider-white">
+      <div class="cl-row hm-ch-w">
+        <label for="slider-white">Bianco</label>
+        <button class="fine-btn" id="fine-white" aria-label="Bianco: regola i decimali"></button>
+        <output id="val-white" for="slider-white">0</output>
+        <input type="range" min="0" max="100" step="0.1" value="0" id="slider-white">
+      </div>
     </div>
+  </section>
 
-    <button class="btn-primary w-full" id="btn-apply">
-      Applica Colore
-    </button>
-    <button id="btn-photo" class="btn-secondary w-full mt-3">📷 Luce per foto (3 min)</button>
-    <button id="btn-auto" class="btn-secondary w-full mt-3">Torna alla schedule</button>
+  <div class="cl-send">
+    <p id="color-loaded" class="pg-note" role="status"></p>
+    <button type="button" class="pg-main" id="btn-apply">Applica colore</button>
+    <label class="pg-check"><input type="checkbox" id="live-mode"><span>In tempo reale<small>Ogni movimento arriva subito alla lampada</small></span></label>
   </div>
 
-  <div class="card mt-6">
-    <h2 class="text-lg font-bold mb-1">Effetti</h2>
-    <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">Sopra il colore attuale, con dissolvenza. Niente lampi di notte.</p>
-    <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-6" id="fx-buttons">
-      <button type="button" class="btn-secondary fx-btn" aria-pressed="false" data-fx="clouds">☁️ Nuvole</button>
-      <button type="button" class="btn-secondary fx-btn" aria-pressed="false" data-fx="rain">🌧️ Pioggia</button>
-      <button type="button" class="btn-secondary fx-btn" aria-pressed="false" data-fx="lightning">⚡ Fulmini</button>
-      <button type="button" class="btn-secondary fx-btn" aria-pressed="false" data-fx="storm">⛈️ Temporale</button>
-      <button type="button" class="btn-secondary fx-btn" aria-pressed="false" data-fx="ripple">🌊 Riflessi</button>
-      <button type="button" class="btn-secondary fx-btn" aria-pressed="false" data-fx="fog">🌫️ Nebbia</button>
+  <div class="pg-chips">
+    <button type="button" id="btn-auto" class="pg-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Torna alla giornata</button>
+    <button type="button" id="btn-photo" class="pg-chip"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l1.5-2.5h7L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>Luce per foto <small>3 min</small></button>
+  </div>
+
+  <section class="pg-sec" aria-labelledby="fx-title">
+    <h2 id="fx-title">Effetti</h2>
+    <p class="pg-note">Si aggiungono al colore attuale, con dissolvenza. Di notte niente lampi.</p>
+    <div class="pg-chips" id="fx-buttons">
+      <button type="button" class="pg-chip" aria-pressed="false" data-fx="clouds"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z"/></svg>Nuvole</button>
+      <button type="button" class="pg-chip" aria-pressed="false" data-fx="rain"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15h10a3.6 3.6 0 0 0 .5-7.2 5.6 5.6 0 0 0-10.7 1.5A3 3 0 0 0 7 15z"/><path d="M8.5 18l-1 2.5M12.5 18l-1 2.5M16.5 18l-1 2.5"/></svg>Pioggia</button>
+      <button type="button" class="pg-chip" aria-pressed="false" data-fx="lightning"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5.5 13.5H11L10 21l8-11h-5.5z"/></svg>Fulmini</button>
+      <button type="button" class="pg-chip" aria-pressed="false" data-fx="storm"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15h10a3.6 3.6 0 0 0 .5-7.2 5.6 5.6 0 0 0-10.7 1.5A3 3 0 0 0 7 15z"/><path d="M12.5 15l-2 3.5h3l-1.5 3"/></svg>Temporale</button>
+      <button type="button" class="pg-chip" aria-pressed="false" data-fx="ripple"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8c3-2.5 6 2.5 9 0s6-2.5 9 0M3 13c3-2.5 6 2.5 9 0s6-2.5 9 0M3 18c3-2.5 6 2.5 9 0s6-2.5 9 0"/></svg>Riflessi</button>
+      <button type="button" class="pg-chip" aria-pressed="false" data-fx="fog"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12M8 11h12M4 15h13M9 19h9"/></svg>Nebbia</button>
     </div>
-    <div class="mb-4">
-      <div class="flex justify-between mb-2"><label class="label mb-0" for="fx-intensity">Intensità</label><span class="text-sm font-bold" id="fx-intensity-val">50</span></div>
-      <input type="range" min="0" max="100" value="50" class="w-full h-2" id="fx-intensity" oninput="document.getElementById('fx-intensity-val').textContent=this.value">
+    <p id="fx-status" class="pg-note" role="status"></p>
+    <button type="button" id="btn-fx-stop" class="pg-chip" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>Ferma effetto</button>
+    <div class="pg-field">
+      <label for="fx-intensity">Intensità</label>
+      <input type="range" min="0" max="100" value="50" id="fx-intensity" oninput="document.getElementById('fx-intensity-val').textContent=this.value+'%'">
+      <output id="fx-intensity-val" for="fx-intensity">50%</output>
     </div>
-    <div class="mb-4">
-      <div class="flex justify-between mb-2"><label class="label mb-0" for="fx-speed">Velocità (lente → veloci)</label><span class="text-sm font-bold" id="fx-speed-val">50</span></div>
-      <input type="range" min="0" max="100" value="50" class="w-full h-2" id="fx-speed" oninput="document.getElementById('fx-speed-val').textContent=this.value">
+    <div class="pg-field">
+      <label for="fx-speed">Velocità</label>
+      <input type="range" min="0" max="100" value="50" id="fx-speed" oninput="document.getElementById('fx-speed-val').textContent=this.value+'%'">
+      <output id="fx-speed-val" for="fx-speed">50%</output>
     </div>
-    <div class="mb-6">
-      <label class="label" for="fx-duration">Durata</label>
-      <select id="fx-duration" class="input w-full">
-        <option value="0">Senza fine (finché non fermi)</option>
+    <div class="pg-field">
+      <label for="fx-duration">Durata</label>
+      <select id="fx-duration" class="input">
+        <option value="0">Finché non lo fermi</option>
         <option value="30">30 minuti</option>
         <option value="60">1 ora</option>
         <option value="180">3 ore</option>
         <option value="480">8 ore</option>
       </select>
     </div>
-    <button type="button" id="btn-fx-stop" class="btn-secondary w-full">Ferma effetto</button>
-    <p id="fx-status" class="text-xs text-gray-500 dark:text-gray-400 mt-3" role="status"></p>
-  </div>
+  </section>
 </div>
 
-<dialog id="type-dialog" class="w-full max-w-2xl rounded-2xl p-0 bg-white dark:bg-ocean-800 text-gray-900 dark:text-gray-100 backdrop:bg-black/50" aria-labelledby="type-dialog-title">
-  <div class="flex items-center justify-between px-5 pt-4 pb-2">
-    <h2 id="type-dialog-title" class="text-lg font-bold">Scegli un tipo</h2>
-    <button type="button" id="type-close" class="text-2xl leading-none px-2" aria-label="Chiudi">×</button>
+<dialog id="type-dialog" class="cl-dialog" aria-labelledby="type-dialog-title">
+  <div class="cl-dialog-head">
+    <h2 id="type-dialog-title">Scegli un tipo</h2>
+    <button type="button" id="type-close" aria-label="Chiudi"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
   </div>
-  <div id="type-grid" class="px-5 pb-5 max-h-[70vh] overflow-y-auto"></div>
+  <div id="type-grid"></div>
 </dialog>
 
   </template>
@@ -309,161 +299,74 @@
   </template>
   
   <template id="page-lampinfo">
-<div class="max-w-4xl mx-auto">
-  <h1 class="text-2xl font-bold mb-8">Informazioni Lampada</h1>
+<div class="hm pg">
+  <h1>Lampada</h1>
 
-  <!-- Controller ESP -->
-  <div class="card mb-6">
-    <div class="flex items-center justify-between mb-4">
-      <h2 class="font-semibold">Controller ESP</h2>
-      <div class="flex gap-3 text-sm">
-        <a id="esp-link" href="#" target="_blank" rel="noopener" class="text-blue-500 hover:underline">Pagina ESP &rarr;</a>
-        <a id="esp-log-link" href="#" target="_blank" rel="noopener" class="text-blue-500 hover:underline">Log ESP &rarr;</a>
-      </div>
+  <section class="lp-thermal" id="lp-thermal" aria-label="Protezione termica">
+    <div>
+      <strong id="thermal-state">Lettura della lampada…</strong>
+      <p id="thermal-limits"></p>
     </div>
-    <div class="grid grid-cols-2 gap-6">
-      <div>
-        <label class="label">Firmware</label>
-        <div class="font-mono text-sm" id="esp-fw">--</div>
-      </div>
-      <div>
-        <label class="label">Modo</label>
-        <div class="text-sm" id="esp-mode">--</div>
-      </div>
-      <div>
-        <label class="label">Effetto in corso</label>
-        <div class="text-sm" id="esp-effect">--</div>
-      </div>
-      <div>
-        <label class="label">Schedule</label>
-        <div class="text-sm" id="esp-schedule">--</div>
-      </div>
-      <div>
-        <label class="label">Uptime</label>
-        <div class="text-sm" id="esp-uptime">--</div>
-      </div>
-      <div>
-        <label class="label">Wi-Fi (RSSI)</label>
-        <div class="text-sm" id="esp-rssi">--</div>
-      </div>
-      <div>
-        <label class="label">Ultimo riavvio</label>
-        <div class="text-sm" id="esp-reset">--</div>
-      </div>
-    </div>
-  </div>
+    <button type="button" class="pg-main" id="btn-unlock" hidden>Sblocca</button>
+  </section>
 
-  <!-- Status -->
-  <div class="card mb-6">
-    <h2 class="font-semibold mb-4">Stato</h2>
-    <div class="grid grid-cols-3 gap-4">
-      <div class="text-center p-4 rounded-xl bg-orange-50 dark:bg-orange-900/20">
-        <div class="text-2xl font-bold text-orange-500" id="stat-temp">--</div>
-        <div class="text-xs text-gray-500 mt-1">Temperatura (°C)</div>
-      </div>
-      <div class="text-center p-4 rounded-xl bg-blue-50 dark:bg-blue-900/20">
-        <div class="text-2xl font-bold text-blue-500" id="stat-fan">--</div>
-        <div class="text-xs text-gray-500 mt-1" id="stat-fan-rpm">Velocità Ventola</div>
-      </div>
-      <div class="text-center p-4 rounded-xl bg-purple-50 dark:bg-purple-900/20">
-        <div class="text-lg font-bold text-purple-500" id="stat-time">--</div>
-        <div class="text-xs text-gray-500 mt-1">Orario</div>
-      </div>
-    </div>
-  </div>
+  <section class="pg-sec" aria-labelledby="lp-temp-title">
+    <div class="lp-head"><h2 id="lp-temp-title">Temperatura</h2><strong class="lp-big" id="stat-temp">—</strong></div>
+    <div class="lp-chart"><canvas id="tempChart" role="img" aria-label="Andamento della temperatura"></canvas><p id="chart-no-data" hidden>Nessun dato su questo dispositivo: le letture si raccolgono mentre tieni aperta l’app.</p></div>
+    <dl class="lp-stats">
+      <div><dt>Minima</dt><dd id="stat-temp-min">—</dd></div>
+      <div><dt>Media</dt><dd id="stat-temp-avg">—</dd></div>
+      <div><dt>Massima</dt><dd id="stat-temp-max">—</dd></div>
+    </dl>
+    <p class="pg-note" id="chart-span"></p>
+  </section>
 
-  <!-- Ventola e raffreddamento -->
-  <div class="card mb-6">
-    <h2 class="font-semibold mb-4">Ventola e raffreddamento</h2>
-    <div class="flex flex-wrap items-end gap-3 mb-2">
-      <div>
-        <label class="label" for="fan-mode">Modo ventola</label>
-        <select id="fan-mode" class="input w-40">
-          <option value="auto">Auto</option>
-          <option value="margin">Margine</option>
-        </select>
-      </div>
-      <div id="fan-margin-box" class="hidden">
-        <label class="label" for="fan-margin">Margine sopra il minimo (<span id="fan-margin-val">0</span>%)</label>
-        <input type="range" id="fan-margin" class="w-48" min="0" max="60" step="5">
-      </div>
-    </div>
-    <div class="text-xs text-gray-500 mb-6" id="fan-need">--</div>
-    <div class="grid grid-cols-2 gap-6">
-      <div>
-        <label class="label">Taratura</label>
-        <div class="text-sm" id="cool-state">--</div>
-      </div>
-      <div>
-        <label class="label">Qualità raffreddamento</label>
-        <div class="text-sm" id="cool-quality">--</div>
-      </div>
-      <div>
-        <label class="label">Coefficienti k</label>
-        <div class="font-mono text-sm" id="cool-k">--</div>
-      </div>
-      <div>
-        <label class="label">Temperatura ambiente</label>
-        <div class="text-sm" id="cool-amb">--</div>
-      </div>
-    </div>
-  </div>
+  <section class="pg-sec" aria-labelledby="lp-light-title">
+    <div class="lp-head"><h2 id="lp-light-title">Luci</h2>
+      <p class="now-ch lp-legend"><i class="ch-a">Ambra</i><i class="ch-b">Blu</i><i class="ch-w">Bianco</i></p></div>
+    <div class="lp-chart"><canvas id="lightChart" role="img" aria-label="Andamento dei tre canali"></canvas><p id="light-no-data" hidden>Nessun dato su questo dispositivo: le letture si raccolgono mentre tieni aperta l’app.</p></div>
+    <p class="pg-note" id="light-drift"></p>
+    <p class="pg-note">Valori letti dalla lampada. Per confrontarli con la giornata apri l’<a href="#/oscilloscope">oscilloscopio</a>.</p>
+  </section>
 
-  <!-- Failsafe termico -->
-  <div class="card mb-6">
-    <h2 class="font-semibold mb-4">Failsafe termico</h2>
-    <div class="flex items-center justify-between gap-4">
-      <div>
-        <div class="text-sm font-semibold" id="thermal-state">--</div>
-        <div class="text-xs text-gray-500 mt-1" id="thermal-limits"></div>
-      </div>
-      <button class="btn-primary" id="btn-unlock" style="display: none;">Sblocca</button>
+  <section class="pg-sec" aria-labelledby="lp-fan-title">
+    <div class="lp-head"><h2 id="lp-fan-title">Ventola</h2><strong class="lp-big" id="stat-fan">—</strong></div>
+    <p class="pg-note" id="fan-need"></p>
+    <div class="pg-field">
+      <label for="fan-mode">Modo</label>
+      <select id="fan-mode" class="input">
+        <option value="auto">Automatico</option>
+        <option value="margin">Con margine</option>
+      </select>
     </div>
-  </div>
+    <div class="pg-field" id="fan-margin-box" hidden>
+      <label for="fan-margin">Margine sul minimo</label>
+      <input type="range" id="fan-margin" min="0" max="60" step="5">
+      <output id="fan-margin-val" for="fan-margin">0%</output>
+    </div>
+    <dl class="lp-rows">
+      <div><dt>Giri</dt><dd id="stat-fan-rpm">—</dd></div>
+      <div><dt>Taratura</dt><dd id="cool-state">—</dd></div>
+      <div><dt>Qualità del raffreddamento</dt><dd id="cool-quality">—</dd></div>
+      <div><dt>Coefficienti k</dt><dd id="cool-k">—</dd></div>
+      <div><dt>Temperatura ambiente</dt><dd id="cool-amb">—</dd></div>
+    </dl>
+  </section>
 
-  <!-- Temperature History Chart -->
-  <div class="card mb-6">
-    <h2 class="font-semibold mb-4">Storico temperatura</h2>
-    <div class="relative" style="height: 300px; position: relative;">
-      <canvas id="tempChart" style="width: 100%; height: 100%;"></canvas>
-      <div id="chart-no-data" class="absolute inset-0 flex items-center justify-center text-gray-400 text-sm" style="display: none;">
-        Nessun dato disponibile
-      </div>
-    </div>
-    <div class="grid grid-cols-3 gap-4 mt-6">
-      <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-        <div class="text-xs text-gray-500 mb-1">Min</div>
-        <div class="text-lg font-semibold text-orange-600" id="stat-temp-min">--</div>
-      </div>
-      <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-        <div class="text-xs text-gray-500 mb-1">Media</div>
-        <div class="text-lg font-semibold text-orange-600" id="stat-temp-avg">--</div>
-      </div>
-      <div class="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg">
-        <div class="text-xs text-gray-500 mb-1">Max</div>
-        <div class="text-lg font-semibold text-red-600" id="stat-temp-max">--</div>
-      </div>
-    </div>
-    <div class="mt-4 text-xs text-gray-500" id="chart-span">Periodo: --</div>
-  </div>
-
-  <!-- Light History Chart -->
-  <div class="card mb-6">
-    <h2 class="font-semibold mb-1">Storico luci</h2>
-    <p class="text-xs text-gray-500 mb-4">Valori letti dalla lampada. Il confronto con la schedule è nell’oscilloscopio.</p>
-    <div class="relative" style="height: 300px; position: relative;">
-      <canvas id="lightChart" style="width: 100%; height: 100%;"></canvas>
-      <div id="light-no-data" class="absolute inset-0 flex items-center justify-center text-gray-400 text-sm" style="display: none;">
-        Nessun dato disponibile
-      </div>
-    </div>
-    <div class="flex flex-wrap gap-4 mt-4 text-xs">
-      <span class="flex items-center gap-2"><span style="display:inline-block;width:14px;height:3px;background:#ff9500"></span>Amber</span>
-      <span class="flex items-center gap-2"><span style="display:inline-block;width:14px;height:3px;background:#3b82f6"></span>Blue</span>
-      <span class="flex items-center gap-2"><span style="display:inline-block;width:14px;height:3px;background:#9ca3af"></span>White</span>
-    </div>
-    <div class="mt-4 text-xs text-gray-500" id="light-drift"></div>
-  </div>
+  <section class="pg-sec" aria-labelledby="lp-esp-title">
+    <h2 id="lp-esp-title">Controller</h2>
+    <dl class="lp-rows">
+      <div><dt>Orario</dt><dd id="stat-time">—</dd></div>
+      <div><dt>Modo</dt><dd id="esp-mode">—</dd></div>
+      <div><dt>Effetto in corso</dt><dd id="esp-effect">—</dd></div>
+      <div><dt>Giornata caricata</dt><dd id="esp-schedule">—</dd></div>
+      <div><dt>Acceso da</dt><dd id="esp-uptime">—</dd></div>
+      <div><dt>Segnale Wi-Fi</dt><dd id="esp-rssi">—</dd></div>
+      <div><dt>Ultimo riavvio</dt><dd id="esp-reset">—</dd></div>
+      <div><dt>Firmware</dt><dd id="esp-fw">—</dd></div>
+    </dl>
+    <p class="lp-links"><a id="esp-link" href="#" target="_blank" rel="noopener">Pagina del controller</a><a id="esp-log-link" href="#" target="_blank" rel="noopener">Log del controller</a></p>
+  </section>
 </div>
 
   </template>
@@ -697,31 +600,31 @@
   
 
   <script>window.PAGE_DATA = {"types":[{"id":"alba","label":"Alba","emoji":"🌅","group":null,"color":{"Amber":0,"Blue":100,"White":0}},{"id":"alba-nuvoloso","label":"Alba nuvoloso","emoji":"🌅⛅","group":null,"color":{"Amber":0,"Blue":80,"White":0}},{"id":"mattina","label":"Mattina","emoji":"🌤️","group":null,"color":{"Amber":0,"Blue":100,"White":20}},{"id":"mattina-nuvoloso","label":"Mattina nuvoloso","emoji":"🌤️⛅","group":null,"color":{"Amber":0,"Blue":80,"White":16}},{"id":"picco","label":"Picco","emoji":"☀️","group":null,"color":{"Amber":100,"Blue":100,"White":80}},{"id":"picco-nuvoloso","label":"Picco nuvoloso","emoji":"☀️⛅","group":null,"color":{"Amber":80,"Blue":80,"White":64}},{"id":"pomeriggio","label":"Pomeriggio","emoji":"🌞","group":null,"color":{"Amber":50,"Blue":100,"White":20}},{"id":"pomeriggio-nuvoloso","label":"Pomeriggio nuvoloso","emoji":"🌞⛅","group":null,"color":{"Amber":40,"Blue":80,"White":16}},{"id":"tramonto","label":"Tramonto","emoji":"🌇","group":null,"color":{"Amber":5,"Blue":25,"White":3}},{"id":"tramonto-nuvoloso","label":"Tramonto nuvoloso","emoji":"🌇⛅","group":null,"color":{"Amber":4,"Blue":20,"White":2}},{"id":"spento","label":"Spento","emoji":"⚫","group":null,"color":{"Amber":0,"Blue":0,"White":0}},{"id":"fx-nuvole-lente","label":"Nuvole lente","emoji":"☁️","group":"Effetti","color":{"Amber":48,"Blue":80,"White":56}},{"id":"fx-nuvole-veloci","label":"Nuvole veloci","emoji":"🌬️","group":"Effetti","color":{"Amber":48,"Blue":80,"White":56}},{"id":"fx-pioggia","label":"Pioggia","emoji":"🌧️","group":"Effetti","color":{"Amber":9,"Blue":45,"White":23}},{"id":"fx-fulmini","label":"Fulmini","emoji":"⚡","group":"Effetti","color":{"Amber":4,"Blue":35,"White":11}},{"id":"fx-temporale","label":"Temporale","emoji":"⛈️","group":"Effetti","color":{"Amber":3,"Blue":30,"White":6}},{"id":"fx-riflessi","label":"Riflessi","emoji":"〰️","group":"Effetti","color":{"Amber":36,"Blue":90,"White":81}},{"id":"fx-nebbia","label":"Nebbia","emoji":"🌫️","group":"Effetti","color":{"Amber":12,"Blue":36,"White":24}},{"id":"optimal-alba","label":"Optimal alba","emoji":"🌅","group":"Optimal","color":{"Amber":0,"Blue":60,"White":20}},{"id":"optimal-mattina","label":"Optimal mattina","emoji":"🌤️","group":"Optimal","color":{"Amber":10,"Blue":100,"White":50}},{"id":"optimal-picco","label":"Optimal picco","emoji":"☀️","group":"Optimal","color":{"Amber":60,"Blue":100,"White":80}},{"id":"optimal-pomeriggio","label":"Optimal pomeriggio","emoji":"🌞","group":"Optimal","color":{"Amber":30,"Blue":100,"White":50}},{"id":"moonlight-sfumata","label":"Moonlight (sfumata)","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.3,"White":0}},{"id":"fase-lunare","label":"Fase lunare","emoji":"🌗","group":"Notte","color":{"Amber":0,"Blue":0.3,"White":0}},{"id":"moonlight-02","label":"Moonlight 0,2%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.2,"White":0}},{"id":"moonlight-04","label":"Moonlight 0,4%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.4,"White":0}},{"id":"moonlight-06","label":"Moonlight 0,6%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.6,"White":0}},{"id":"moonlight-08","label":"Moonlight 0,8%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.8,"White":0}},{"id":"moonlight-1","label":"Moonlight 1%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":1,"White":0}}],"sm":{"fasce":[{"key":"alba","label":"Alba","defTime":"10:00"},{"key":"mattina","label":"Mattina","defTime":"11:00"},{"key":"picco","label":"Picco","defTime":"13:00"},{"key":"pomeriggio","label":"Pomeriggio","defTime":"17:00"},{"key":"tramonto","label":"Tramonto","defTime":"19:00"},{"key":"sera","label":"Sera","defTime":"20:00"},{"key":"notturna","label":"Notte","defTime":"22:00"},{"key":"notte","label":"Notte fonda","defTime":"00:00"}],"models":[{"id":"alba","label":"Alba","emoji":"🌅","band":"sunrise","condition":"clear","color":{"A":0,"B":100,"W":0}},{"id":"alba-nuvoloso","label":"Alba nuvoloso","emoji":"🌅⛅","band":"sunrise","condition":"cloudy","color":{"A":0,"B":80,"W":0}},{"id":"mattina","label":"Mattina","emoji":"🌤️","band":"morning","condition":"clear","color":{"A":0,"B":100,"W":20}},{"id":"mattina-nuvoloso","label":"Mattina nuvoloso","emoji":"🌤️⛅","band":"morning","condition":"cloudy","color":{"A":0,"B":80,"W":16}},{"id":"picco","label":"Picco","emoji":"☀️","band":"day","condition":"clear","color":{"A":100,"B":100,"W":80}},{"id":"picco-nuvoloso","label":"Picco nuvoloso","emoji":"☀️⛅","band":"day","condition":"cloudy","color":{"A":80,"B":80,"W":64}},{"id":"pomeriggio","label":"Pomeriggio","emoji":"🌞","band":"afternoon","condition":"clear","color":{"A":50,"B":100,"W":20}},{"id":"pomeriggio-nuvoloso","label":"Pomeriggio nuvoloso","emoji":"🌞⛅","band":"afternoon","condition":"cloudy","color":{"A":40,"B":80,"W":16}},{"id":"tramonto","label":"Tramonto","emoji":"🌇","band":"sunset","condition":"clear","color":{"A":5,"B":25,"W":3}},{"id":"tramonto-nuvoloso","label":"Tramonto nuvoloso","emoji":"🌇⛅","band":"sunset","condition":"cloudy","color":{"A":4,"B":20,"W":2}},{"id":"spento","label":"Spento","emoji":"⚫","off":true,"hold":true},{"id":"fx-nuvole-lente","label":"Nuvole lente","emoji":"☁️","band":"day","group":"Effetti","color":{"A":48,"B":80,"W":56},"fx":{"name":"clouds","intensity":45,"speed":20}},{"id":"fx-nuvole-veloci","label":"Nuvole veloci","emoji":"🌬️","band":"day","group":"Effetti","color":{"A":48,"B":80,"W":56},"fx":{"name":"clouds","intensity":50,"speed":85}},{"id":"fx-pioggia","label":"Pioggia","emoji":"🌧️","band":"day","group":"Effetti","color":{"A":9,"B":45,"W":23},"fx":{"name":"rain","intensity":50,"speed":50}},{"id":"fx-fulmini","label":"Fulmini","emoji":"⚡","band":"day","group":"Effetti","color":{"A":4,"B":35,"W":11},"fx":{"name":"lightning","intensity":50,"speed":50}},{"id":"fx-temporale","label":"Temporale","emoji":"⛈️","band":"day","group":"Effetti","color":{"A":3,"B":30,"W":6},"fx":{"name":"storm","intensity":60,"speed":50}},{"id":"fx-riflessi","label":"Riflessi","emoji":"〰️","band":"day","group":"Effetti","color":{"A":36,"B":90,"W":81},"fx":{"name":"ripple","intensity":35,"speed":50}},{"id":"fx-nebbia","label":"Nebbia","emoji":"🌫️","band":"day","group":"Effetti","color":{"A":12,"B":36,"W":24},"fx":{"name":"fog","intensity":40,"speed":30}},{"id":"optimal-alba","label":"Optimal alba","emoji":"🌅","band":"day","group":"Optimal","color":{"A":0,"B":60,"W":20}},{"id":"optimal-mattina","label":"Optimal mattina","emoji":"🌤️","band":"day","group":"Optimal","color":{"A":10,"B":100,"W":50}},{"id":"optimal-picco","label":"Optimal picco","emoji":"☀️","band":"day","group":"Optimal","color":{"A":60,"B":100,"W":80}},{"id":"optimal-pomeriggio","label":"Optimal pomeriggio","emoji":"🌞","band":"day","group":"Optimal","color":{"A":30,"B":100,"W":50}},{"id":"moonlight-sfumata","label":"Moonlight (sfumata)","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.3,"W":0},"fade":{"I":30,"O":30}},{"id":"fase-lunare","label":"Fase lunare","emoji":"🌗","band":"night","group":"Notte","color":{"A":0,"B":0.3,"W":0},"fade":{"I":30,"O":30},"fx":{"name":"moon"}},{"id":"moonlight-02","label":"Moonlight 0,2%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.2,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-04","label":"Moonlight 0,4%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.4,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-06","label":"Moonlight 0,6%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.6,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-08","label":"Moonlight 0,8%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.8,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-1","label":"Moonlight 1%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":1,"W":0},"fade":{"I":30,"O":30}},{"id":"custom","label":"Custom","emoji":"🎨","band":"day","custom":true}],"presets":[{"id":"intermedia","name":"Barriera intermedia","emoji":"🪸","sel":{"alba":"alba","mattina":"mattina","picco":"picco","pomeriggio":"pomeriggio","tramonto":"tramonto","notte":"fase-lunare"},"times":{"alba":"10:00","mattina":"11:00","picco":"13:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}},{"id":"profonda","name":"Barriera profonda","emoji":"🐚","sel":{"alba":"alba-nuvoloso","mattina":"mattina-nuvoloso","picco":"picco-nuvoloso","pomeriggio":"pomeriggio-nuvoloso","tramonto":"tramonto-nuvoloso","notte":"fase-lunare"},"times":{"alba":"10:00","mattina":"11:00","picco":"13:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}},{"id":"plenilunio","name":"Notte di plenilunio","emoji":"🌕","sel":{"alba":"alba","mattina":"mattina","picco":"picco","pomeriggio":"pomeriggio-nuvoloso","tramonto":"tramonto","notte":"fase-lunare"},"times":{"alba":"10:00","mattina":"11:00","picco":"13:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}},{"id":"optimal","name":"Optimal","emoji":"🎯","sel":{"alba":"optimal-alba","mattina":"optimal-mattina","picco":"optimal-picco","pomeriggio":"optimal-pomeriggio","tramonto":"tramonto","notte":"fase-lunare"},"times":{"alba":"09:00","mattina":"10:00","picco":"12:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}}]}};</script>
-  <script src="@@BASE@@js/install.js?v=774bea14"></script>
-  <script src="@@BASE@@js/common.js?v=774bea14"></script>
-  <script src="@@BASE@@js/ambient.js?v=774bea14"></script>
-  <script src="@@BASE@@js/main.js?v=774bea14"></script>
-  <script src="@@BASE@@js/livebar.js?v=774bea14"></script>
-  <script src="@@BASE@@js/vendor/dayrhythm.min.js?v=774bea14"></script>
-  <script src="@@BASE@@js/fine-range.js?v=774bea14"></script>
-  <script src="@@BASE@@js/color-types.js?v=774bea14"></script>
+  <script src="@@BASE@@js/install.js?v=da259023"></script>
+  <script src="@@BASE@@js/common.js?v=da259023"></script>
+  <script src="@@BASE@@js/ambient.js?v=da259023"></script>
+  <script src="@@BASE@@js/main.js?v=da259023"></script>
+  <script src="@@BASE@@js/livebar.js?v=da259023"></script>
+  <script src="@@BASE@@js/vendor/dayrhythm.min.js?v=da259023"></script>
+  <script src="@@BASE@@js/fine-range.js?v=da259023"></script>
+  <script src="@@BASE@@js/color-types.js?v=da259023"></script>
   
-  <script src="@@BASE@@js/home.js?v=774bea14"></script>
+  <script src="@@BASE@@js/home.js?v=da259023"></script>
   
-  <script src="@@BASE@@js/color.js?v=774bea14"></script>
+  <script src="@@BASE@@js/color.js?v=da259023"></script>
   
-  <script src="@@BASE@@js/schedule.js?v=774bea14"></script>
+  <script src="@@BASE@@js/schedule.js?v=da259023"></script>
   
-  <script src="@@BASE@@js/lampinfo.js?v=774bea14"></script>
+  <script src="@@BASE@@js/lampinfo.js?v=da259023"></script>
   
-  <script src="@@BASE@@js/settings.js?v=774bea14"></script>
+  <script src="@@BASE@@js/settings.js?v=da259023"></script>
   
-  <script src="@@BASE@@js/logs.js?v=774bea14"></script>
+  <script src="@@BASE@@js/logs.js?v=da259023"></script>
   
-  <script src="@@BASE@@js/oscilloscope.js?v=774bea14"></script>
+  <script src="@@BASE@@js/oscilloscope.js?v=da259023"></script>
   
-  <script src="@@BASE@@js/experimental.js?v=774bea14"></script>
+  <script src="@@BASE@@js/experimental.js?v=da259023"></script>
   
-  <script src="@@BASE@@js/router.js?v=774bea14"></script>
+  <script src="@@BASE@@js/router.js?v=da259023"></script>
 </body>
 </html>
