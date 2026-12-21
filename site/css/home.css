@@ -26,7 +26,7 @@
 .hm-ch dt::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--c); }
 .hm-ch dd { font-size: 1.45rem; font-weight: 650; font-variant-numeric: tabular-nums; }
 .hm-ch dd::after { content: "%"; font-size: .8rem; font-weight: 500; opacity: .6; margin-left: .1rem; }
-.hm-ch-a { --c: #f4b860; } .hm-ch-b { --c: #6aa8ff; } .hm-ch-w { --c: #f2f6f8; }
+.hm-ch-a { --c: #f4b860; } .hm-ch-b { --c: #8d80ff; } .hm-ch-w { --c: #f2f6f8; }
 
 .hm-day { position: relative; display: block; height: 2.6rem; margin: 0 -.25rem; border-radius: .9rem; }
 .hm-day-bar { position: absolute; inset: 0; border-radius: inherit; background: #02090a; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 12%); }

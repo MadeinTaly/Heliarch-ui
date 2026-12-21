@@ -9,7 +9,7 @@ Pages.schedule = function (ctx) {
 
   var assetOf = function (id) { return ASSETS.find(function (a) { return a.id === id; }); };
   var toSlot = function (t, mid, id, label, values) { return { id: id, time: t, model: mid, label: label || undefined, values: values || undefined }; };
-  var KEYS = [['A', 'Ambra', '#f59e0b'], ['B', 'Blu', '#3b82f6'], ['W', 'Bianco', '#9ca3af']];
+  var KEYS = [['A', 'Ambra', '#f59e0b'], ['B', 'Indaco', '#6f5fe8'], ['W', 'Bianco', '#9ca3af']];
   var FIELDS = KEYS.map(function (k) {
     return { key: k[0], type: 'range', label: k[1], min: 0, max: 100, step: 0.1, unit: '%', default: 0, accent: k[2] };
   }).concat([{ key: 'F', type: 'toggle', label: 'Fade', default: true },
@@ -225,7 +225,7 @@ Pages.schedule = function (ctx) {
     if (sameColor(v, assetColor(assetOf(s.model)))) return;
     queueMicrotask(function () { el.updateSlot(d.id, { model: 'custom', values: v }); });
   });
-  // ---- anteprima a curve (barra colore + Ambra/Blu/Bianco, cursore sull'ora della lampada) ----
+  // ---- anteprima a curve (barra colore + Ambra/Indaco/Bianco, cursore sull'ora della lampada) ----
   var curve = $('sm-curve');
   function rgb(c) { return 'rgb(' + lightRgb(c.Amber, c.Blue, c.White) + ')'; }
   // Ora della lampada (da /api/home) che avanza col clock locale; senza, quella del browser.
@@ -251,7 +251,7 @@ Pages.schedule = function (ctx) {
     g.clearRect(0, 0, w, h);
     var cols = [];
     for (var x = 0; x < w; x++) { cols[x] = window.XA.colorAt(list, x / w * 86400); g.fillStyle = rgb(cols[x]); g.fillRect(x, 0, 1, h * .32); }
-    [['Amber', '#efc775'], ['Blue', '#73bdeb'], ['White', '#e8f4f0']].forEach(function (ch) {
+    [['Amber', '#efc775'], ['Blue', '#9a8fff'], ['White', '#e8f4f0']].forEach(function (ch) {
       g.strokeStyle = ch[1]; g.lineWidth = 2 * dpr; g.beginPath();
       for (var x = 0; x < w; x += 2) { var c = cols[x], y = h - 4 - c[ch[0]] / 100 * h * .6; x ? g.lineTo(x, y) : g.moveTo(x, y); }
       g.stroke();
@@ -263,7 +263,7 @@ Pages.schedule = function (ctx) {
     if (hoverX != null) {
       var hx = Math.max(0, Math.min(w - 1, Math.round(hoverX * dpr))), hc = cols[hx], min = Math.floor(hx / w * 1440);
       var label = String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0') +
-        '  Ambra ' + Math.round(hc.Amber) + '  Blu ' + Math.round(hc.Blue) + '  Bianco ' + Math.round(hc.White);
+        '  Ambra ' + Math.round(hc.Amber) + '  Indaco ' + Math.round(hc.Blue) + '  Bianco ' + Math.round(hc.White);
       g.fillStyle = '#ffffffaa'; g.fillRect(hx, 0, 1 * dpr, h);
       g.font = (12 * dpr) + 'px system-ui,sans-serif';
       var tw = g.measureText(label).width + 12 * dpr, tx = Math.min(Math.max(hx - tw / 2, 0), w - tw), ty = h * .36;

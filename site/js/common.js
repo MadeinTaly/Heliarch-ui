@@ -17,9 +17,9 @@ function showToast(message, type = 'success') {
   setTimeout(close, type === 'error' ? 7000 : 3000);
 }
 
-// Colore visto della somma dei tre LED (ambra, blu royal, bianco freddo): tinta normalizzata, luminosita' in radice (si vede anche il 5%).
+// Colore visto della somma dei tre LED (ambra, indaco, bianco freddo): tinta normalizzata, luminosita' in radice (si vede anche il 5%).
 function lightRgb(a, b, w) {
-  const mix = [0, 1, 2].map((i) => a / 100 * [255, 170, 40][i] + b / 100 * [30, 80, 255][i] + w / 100 * [235, 245, 255][i]);
+  const mix = [0, 1, 2].map((i) => a / 100 * [255, 170, 40][i] + b / 100 * [75, 45, 255][i] + w / 100 * [235, 245, 255][i]);
   const peak = Math.max(...mix, 1), lum = Math.sqrt(Math.max(a, b, w, 0) / 100);
   return mix.map((v) => Math.round(v / peak * 255 * lum)).join(' ');
 }
