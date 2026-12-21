@@ -24,6 +24,14 @@ function lightRgb(a, b, w) {
   return mix.map((v) => Math.round(v / peak * 255 * lum)).join(' ');
 }
 
+// Tinta da anteprima: colore reale dei canali, mai sotto un quarto di luminosita' (se no la luce lunare e' nero). null = spenta.
+function lightTint(c) {
+  const a = c.Amber || 0, b = c.Blue || 0, w = c.White || 0, peak = Math.max(a, b, w);
+  if (peak <= 0) return null;
+  const rgb = lightRgb(a / peak * 100, b / peak * 100, w / peak * 100).split(' ').map(Number), f = .25 + .75 * Math.sqrt(peak / 100);
+  return `rgb(${rgb.map((v) => Math.round(v * f)).join(' ')})`;
+}
+
 const escapeHtml = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
 // JSON della risposta; lancia con il messaggio dell'ESP per stato d'errore, `error` o `ok: false`.

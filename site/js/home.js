@@ -50,14 +50,6 @@ Pages.home = function ({ byId, signal, every }) {
     if (st && st.mode === 'AUTO' && !state.lampOff) { set('hm-now', cur.m.label || 'Giornata'); set('hm-since', `Dalle ${cur.time}`); }
   }
 
-  // Anteprima: tinta reale dei canali, ma mai sotto un quarto di luminosita', se no la luna e' nero.
-  function tint(c) {
-    const a = c.Amber || 0, b = c.Blue || 0, w = c.White || 0, peak = Math.max(a, b, w);
-    if (peak <= 0) return null;
-    const rgb = lightRgb(a / peak * 100, b / peak * 100, w / peak * 100).split(' ').map(Number), f = .25 + .75 * Math.sqrt(peak / 100);
-    return `rgb(${rgb.map((v) => Math.round(v * f)).join(' ')})`;
-  }
-
   function render(d) {
     state = d;
     const st = d.status, tank = byId('hm-tank');
@@ -75,7 +67,7 @@ Pages.home = function ({ byId, signal, every }) {
       const v = Math.max(0, Math.min(100, c[K] || 0));
       set('hm-' + k, v >= 10 ? Math.round(v) : String(v).replace('.', ','));
     });
-    const light = d.lampOff ? null : tint(c);
+    const light = d.lampOff ? null : lightTint(c);
     if (light) { tank.style.setProperty('--hm-light', light); delete tank.dataset.off; } else tank.dataset.off = '';
     if (!masterBusy && st.master != null) { byId('hm-master').value = st.master; set('hm-master-val', Math.round(st.master) + '%'); }
 

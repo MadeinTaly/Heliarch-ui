@@ -18,9 +18,6 @@
     document.querySelectorAll('nav a').forEach((a) => {
       const on = a.getAttribute('href') === href;
       if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
-      if (a.classList.contains('nav-link')) return a.classList.toggle('active', on);
-      ['text-blue-600', 'dark:text-blue-400'].forEach((c) => a.classList.toggle(c, on));
-      ['text-gray-400', 'dark:text-gray-500'].forEach((c) => a.classList.toggle(c, !on));
     });
   }
 
