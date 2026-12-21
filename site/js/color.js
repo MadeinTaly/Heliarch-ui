@@ -1,7 +1,7 @@
 'use strict';
 // Pagina Colore: canali, luce per foto, effetti.
 
-Pages.color = function ({ byId }) {
+Pages.color = function ({ byId, signal }) {
   // Barre con zoom sui decimali: setSlider(k, v) e' l'unico modo di cambiarle da codice.
   const fineSet = {};
   ['amber', 'blue', 'white'].forEach(k => { fineSet[k] = fineRange(byId('slider-' + k), byId('fine-' + k)); });
@@ -15,10 +15,22 @@ Pages.color = function ({ byId }) {
     byId('val-blue').textContent = b;
     byId('val-white').textContent = w;
 
-    const r = Math.round((a / 100) * 200);
-    const g = Math.round((w / 100) * 150 + (a / 100) * 50);
-    const bl = Math.round((b / 100) * 255 + (w / 100) * 100);
-    byId('color-preview').style.background = `rgb(${r},${g},${bl})`;
+    const rgb = lightRgb(a, b, w);
+    byId('color-preview').style.background = `radial-gradient(ellipse at 50% -20%, rgb(${rgb}) 0%, rgb(${rgb} / .55) 55%, rgb(8 24 22) 100%)`;
+    if (byId('live-mode').checked && userMoved) queueLive();
+  }
+
+  // In tempo reale: un invio alla volta, sempre l'ultimo valore; il primo chiede se fermare l'experimental.
+  let userMoved = false, sending = false, again = false, liveOk = null;
+  async function queueLive() {
+    if (sending) { again = true; return; }
+    if (liveOk === null) liveOk = await confirmStopsExperimental('un colore fisso');
+    if (!liveOk) { byId('live-mode').checked = false; liveOk = null; return; }
+    sending = true;
+    try { await postJson('/api/color', { Amber: +byId('slider-amber').value, Blue: +byId('slider-blue').value, White: +byId('slider-white').value, fadeMs: 250 }); }
+    catch (e) { showToast('Errore: ' + e.message, 'error'); }
+    sending = false;
+    if (again) { again = false; queueLive(); }
   }
 
   async function applyColor() {
@@ -61,12 +73,11 @@ Pages.color = function ({ byId }) {
         speed: +byId('fx-speed').value,
         durationMin: +byId('fx-duration').value
       });
-      byId('fx-status').textContent = 'Attivo: ' + btn.textContent.trim();
       showToast('Effetto avviato', 'success');
     } catch (e) { showToast('Errore: ' + e.message, 'error'); }
   });
   async function stopEffect() {
-    try { await postJson('/api/effect/stop'); byId('fx-status').textContent = 'Effetto in uscita (5 s)'; }
+    try { await postJson('/api/effect/stop'); }
     catch (e) { showToast('Errore: ' + e.message, 'error'); }
   }
 
@@ -79,6 +90,20 @@ Pages.color = function ({ byId }) {
   byId('btn-photo').onclick = photoLight;
   byId('btn-auto').onclick = backToSchedule;
   byId('btn-fx-stop').onclick = stopEffect;
-  ['amber', 'blue', 'white'].forEach((k) => byId('slider-' + k).addEventListener('input', updatePreview));
-  initTypePicker(byId, setSlider);
+  ['amber', 'blue', 'white'].forEach((k) => byId('slider-' + k).addEventListener('input', () => { userMoved = true; updatePreview(); }));
+  const live = byId('live-mode');
+  live.checked = localStorage.getItem('xaqua.liveColor') === '1';
+  const syncLive = () => { byId('btn-apply').hidden = live.checked; };
+  live.onchange = () => { localStorage.setItem('xaqua.liveColor', live.checked ? '1' : '0'); syncLive(); };
+  syncLive();
+  const FXL = { clouds: 'Nuvole', rain: 'Pioggia', lightning: 'Fulmini', storm: 'Temporale', ripple: 'Riflessi', fog: 'Nebbia' };
+  function showFx(st) {
+    const fx = st && st.effect && !st.effect.stopping ? st.effect : null;
+    byId('fx-buttons').querySelectorAll('[data-fx]').forEach((b) => b.setAttribute('aria-pressed', !!fx && fx.name === b.dataset.fx));
+    byId('btn-fx-stop').disabled = !fx || fx.source !== 'manual';
+    byId('fx-status').textContent = !fx ? 'Nessun effetto attivo' : `Attivo: ${FXL[fx.name] || fx.name}` + (fx.source === 'schedule' ? ' (dalla giornata: si ferma da solo a fine fascia)' : '');
+  }
+  window.addEventListener('xa:state', (e) => showFx(e.detail.status), { signal });
+  if (window.liveState && window.liveState()) showFx(window.liveState().status);
+  initTypePicker(byId, (k, v) => { userMoved = true; setSlider(k, v); });
 };

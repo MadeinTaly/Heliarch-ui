@@ -113,3 +113,30 @@
 @media (prefers-reduced-motion: reduce) {
   .app-shell *, .app-shell *::before, .app-shell *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
+.live-bar { display: flex; flex-wrap: wrap; gap: .5rem; margin: 0 0 1.25rem; }
+.live-bar[hidden] { display: none; }
+.live-chip { display: inline-flex; align-items: center; gap: .6rem; min-height: 2.25rem; padding: .35rem .5rem .35rem .9rem; border-radius: 1.2rem 1.2rem 1.2rem .4rem; border: 1px solid var(--app-border); background: var(--app-surface); font-size: .8rem; font-weight: 600; }
+.live-chip::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; flex-shrink: 0; }
+.live-chip > span { padding-right: .4rem; }
+.live-ok { color: var(--app-accent); }
+.live-info { color: #2f6f9f; }
+.live-accent { color: #7c4dbb; }
+.live-muted { color: var(--app-muted); }
+.live-warn { color: #9a5b00; background: #fff4dc; border-color: #f2cf86; }
+.live-danger { color: #a12a2a; background: #fde8e6; border-color: #f0aaa3; }
+.dark .live-info { color: #8cc3ee; } .dark .live-accent { color: #c7a6f2; }
+.dark .live-warn { color: #ffd58a; background: #3b2c12; border-color: #7a5a1c; }
+.dark .live-danger { color: #ffb4aa; background: #3d1c1a; border-color: #7d332c; }
+.live-action { padding: .3rem .75rem; border-radius: 1rem; background: currentColor; font-size: .75rem; font-weight: 700; cursor: pointer; }
+.live-action { color: inherit; background: color-mix(in srgb, currentColor 14%, transparent); }
+.live-action:hover { background: color-mix(in srgb, currentColor 24%, transparent); }
+.live-action:disabled { opacity: .5; cursor: wait; }
+.toast { cursor: pointer; transition: opacity .3s, transform .3s; }
+#toast-container .toast:nth-last-child(2) { bottom: calc(9rem + env(safe-area-inset-bottom)); }
+#toast-container .toast:nth-last-child(3) { bottom: calc(12.5rem + env(safe-area-inset-bottom)); }
+@media (min-width: 1024px) { .live-bar { position: sticky; top: .75rem; z-index: 20; } #toast-container .toast:nth-last-child(2) { bottom: 5rem; } #toast-container .toast:nth-last-child(3) { bottom: 8.5rem; } }
+.fx-btn[aria-pressed=true] { background: var(--app-accent); color: var(--app-surface); border-color: var(--app-accent); }
+.live-toggle { display: inline-flex; align-items: center; gap: .5rem; font-size: .8rem; font-weight: 600; color: var(--app-muted); cursor: pointer; margin-left: auto; }
+.live-toggle input { width: 1.1rem; height: 1.1rem; accent-color: var(--app-accent); }
+.app-shell input[type="range"]:not([class*="slider-"]) { accent-color: var(--app-accent); }
+.color-preview { border: 1px solid var(--app-border); transition: background .25s ease; background: rgb(8 24 22); }

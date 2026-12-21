@@ -65,7 +65,7 @@
   };
 
   async function refresh() {
-    if (pending || document.hidden || document.getElementById('home-refresh') || Date.now() - lastRead < 25000) return;
+    if (pending || document.hidden || window.liveState || Date.now() - lastRead < 25000) return;
     pending = true;
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 6000);

@@ -21,7 +21,7 @@
       Temperature: num(st.temp), FanSpeed: fan.rpm >= 0 ? fan.rpm : null, FanPct: fan.pct >= 0 ? fan.pct : null,
       thermal: st.thermal || null, effect: st.effect || null, cooling: st.cooling || null, fan: st.fan || null,
       fw: st.fw, mode: st.mode, uptime: st.uptime, rssi: st.rssi, resetReason: st.reset_reason,
-      manualLeftS: st.manual_left_s, schedule: st.schedule || null, time: st.time || null, timeOk: !!st.time_ok, exp: st.exp || null
+      manualLeftS: st.manual_left_s, master: num(st.masterPower), schedule: st.schedule || null, time: st.time || null, timeOk: !!st.time_ok, exp: st.exp || null
     };
   }
 
@@ -86,7 +86,7 @@
     const loadDays = async () => { const d = await call('GET', '/api/days'); return { days: Array.isArray(d && d.days) ? d.days : [], reel: d && d.reel }; };
     async function saveDays(doc) {
       const body = JSON.stringify({ days: doc.days, ...(doc.reel && { reel: doc.reel }) });
-      if (body.length > DAYS_MAX) throw new HttpError(400, 'Spazio esaurito sull\'ESP (max ~3,8 KB tra giornate salvate e ultima selezione): elimina una giornata');
+      if (new TextEncoder().encode(body).length > DAYS_MAX) throw new HttpError(400, 'Spazio esaurito sull\'ESP (max ~3,8 KB tra giornate salvate e ultima selezione): elimina una giornata');
       await send('POST', '/api/days', JSON.parse(body));
     }
 
@@ -106,6 +106,7 @@
       if (!schedule.ColorTransitionList.length) return { ok: false, error: 'Composizione vuota' };
       const st = await getState(true);
       await send('POST', '/api/schedule', { ColorTransitionList: schedule.ColorTransitionList });
+      todayCache = null;
       // Applicare una giornata annulla il colore manuale.
       if (st.mode === 'MANUAL') await send('POST', '/api/auto', {});
       const out = { ok: true, steps: schedule.Steps, selection };
@@ -139,10 +140,23 @@
       const eb = XA.expBase(st), k = eb ? 1 : (num(st.masterPower) ?? 100) / 100;
       const e = eb || XA.expectedAt(schedCache.list, +m[1] * 3600 + +m[2] * 60 + +m[3]);
       const cur = toColor(st.out || {});
+      if (st.effect) return { lampTime: st.time, current: { A: cur.Amber, B: cur.Blue, W: cur.White }, expected: null, deviation: 0, ok: true, effect: st.effect.name };
       const expected = e && { Amber: r1(e.Amber * k), Blue: r1(e.Blue * k), White: r1(e.White * k) };
       const deviation = expected ? Math.max(...['Amber', 'Blue', 'White'].map((k) => Math.abs(cur[k] - expected[k]))) : 0;
       const L = (c) => ({ A: c.Amber, B: c.Blue, W: c.White });
       return { lampTime: st.time, current: L(cur), expected: expected && L(expected), deviation, ok: !expected || deviation <= tol };
+    }
+
+    // Giornata di oggi per la home: lista dell'ESP + fasce dell'editor (nomi), letti al massimo ogni minuto.
+    let todayCache = null;
+    async function today() {
+      if (!todayCache || now() - todayCache.at > 60000) {
+        const list = (await call('GET', '/api/schedule')).ColorTransitionList || [];
+        let selection = [];
+        try { const { reel } = await loadDays(); selection = (reel && Array.isArray(reel.selection)) ? XA.normalizeSelection(reel.selection) : []; } catch (e) { /* solo colori */ }
+        todayCache = { at: now(), list, selection };
+      }
+      return { list: todayCache.list, selection: todayCache.selection };
     }
 
     function postFan({ mode, margin }) {
@@ -201,12 +215,13 @@
       'GET /api/ping': () => getState().then(() => ({ online: true, at: now(), error: null }), (e) => ({ online: false, at: null, error: e.message })),
       'GET /api/home': (b, q) => home(q.has('fresh')),
       'GET /api/lampinfo': () => home(true),
+      'GET /api/today': today,
       'GET /api/lampstatus/history': () => history(),
 
       'GET /api/color': async () => { const st = await getState(); return toColor(st.base || st.out || {}); },
       'POST /api/color': async (b) => {
-        const hold = Math.round(Number(b.holdMin));
-        await send('POST', '/api/color', { A: clamp1(b.Amber), B: clamp1(b.Blue), W: clamp1(b.White), ...(hold > 0 && { hold_min: Math.min(hold, 1440) }) });
+        const hold = Math.round(Number(b.holdMin)), fade = Number(b.fadeMs);
+        await send('POST', '/api/color', { A: clamp1(b.Amber), B: clamp1(b.Blue), W: clamp1(b.White), ...(hold > 0 && { hold_min: Math.min(hold, 1440) }), ...(Number.isFinite(fade) && fade >= 0 && { fade_ms: clampInt(fade, 0, 600000) }) });
         return OK;
       },
       'POST /api/color/auto': async () => { await send('POST', '/api/auto', {}); return OK; },
@@ -219,7 +234,7 @@
       'POST /api/effect': (b) => {
         if (!EFFECTS.includes(b.name)) throw new HttpError(400, 'effetto sconosciuto');
         const pct = (v) => Number.isFinite(Number(v)) ? clampInt(v, 0, 100) : 50;
-        return send('POST', '/api/effect', { name: b.name, intensity: pct(b.intensity), speed: pct(b.speed), duration_s: clampInt(b.durationMin, 0, 10080) * 60 });
+        return send('POST', '/api/effect', { name: b.name, intensity: pct(b.intensity), speed: pct(b.speed), ...(Number(b.durationMin) > 0 || b.name !== 'storm' ? { duration_s: clampInt(b.durationMin, 0, 10080) * 60 } : {}) });
       },
       'POST /api/effect/stop': async () => { await send('POST', '/api/effect/stop', {}); return OK; },
       'POST /api/fan': postFan,
@@ -235,7 +250,8 @@
       'POST /api/settings/test-connection': () => getState(true).then(() => ({ ok: true, connected: true }), (e) => ({ ok: false, connected: false, error: e.message })),
 
       'GET /api/logs': async (b, q) => {
-        const r = await call('GET', '/api/log?since=' + store.get('logSince', 0));
+        let since = store.get('logSince', 0), r = await call('GET', '/api/log?since=' + since);
+        if (since && r.seq < since) { store.set('logSince', 0); r = await call('GET', '/api/log?since=0'); }
         return { logs: mapLogs(r.lines || [], q.get('level') || '', now()) };
       },
       'POST /api/logs/clear': async () => { store.set('logSince', (await call('GET', '/api/log?since=999999999')).seq); return OK; },

@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="it" id="html-root">
 <head>
-  <script src="@@BASE@@xa-compose.js?v=194cf0a4"></script>
-  <script src="@@BASE@@esp-shim.js?v=194cf0a4"></script>
+  <script src="@@BASE@@xa-compose.js?v=074fa74c"></script>
+  <script src="@@BASE@@esp-shim.js?v=074fa74c"></script>
   <script>
     (function() {
       if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -12,23 +12,17 @@
   </script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Xaqua Web Controller</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          colors: {
-            ocean: { 900: '#102824', 800: '#193730', 700: '#23453c', 600: '#38574b' }
-          }
-        }
-      }
-    }
-  </script>
-  <link rel="stylesheet" href="@@BASE@@css/app.css?v=194cf0a4">
-  <link rel="stylesheet" href="@@BASE@@css/home.css?v=194cf0a4">
-  <link rel="stylesheet" href="@@BASE@@css/schedule.css?v=194cf0a4">
+  <title>Xaqua</title>
+  <meta name="theme-color" content="#071a1c">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Xaqua">
+  <link rel="icon" href="@@BASE@@icons/icon-192.png">
+  <link rel="apple-touch-icon" href="@@BASE@@icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="@@BASE@@css/tw.css?v=074fa74c">
+  <link rel="stylesheet" href="@@BASE@@css/app.css?v=074fa74c">
+  <link rel="stylesheet" href="@@BASE@@css/home.css?v=074fa74c">
+  <link rel="stylesheet" href="@@BASE@@css/schedule.css?v=074fa74c">
 </head>
 <body class="app-shell">
   <div class="water-ambient" aria-hidden="true"><div class="water-glow"></div><div class="water-ripple water-ripple-one"></div><div class="water-ripple water-ripple-two"></div></div>
@@ -95,7 +89,10 @@
 
   <!-- Main content -->
   <main id="main-content" class="app-main" tabindex="-1">
-    <div class="app-content" id="page-content"></div>
+    <div class="app-content">
+      <div id="live-bar" class="live-bar" role="status" aria-live="polite" hidden></div>
+      <div id="page-content"></div>
+    </div>
   </main>
 
   <!-- Navigazione mobile con etichette sempre visibili -->
@@ -144,67 +141,91 @@
 
   
   <template id="page-home">
-<div class="home-dashboard">
-  <header class="home-heading">
-    <div>
-      <h1>Stato Plafoniera</h1>
-      <p id="device-name">Connessione alla plafoniera…</p>
+<div class="hm">
+  <section class="hm-tank" id="hm-tank" aria-labelledby="hm-now">
+    <div class="hm-light" aria-hidden="true"></div>
+    <div class="hm-head">
+      <div>
+        <p class="hm-mode" id="hm-mode">Connessione…</p>
+        <h1 id="hm-now">Plafoniera</h1>
+        <p class="hm-since" id="hm-since"></p>
+      </div>
+      <button type="button" class="hm-power" id="hm-power" aria-pressed="false" aria-label="Accendi o spegni la lampada">
+        <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v8"/><path d="M6.3 7.3a8 8 0 1 0 11.4 0"/></svg>
+      </button>
     </div>
-    <button id="home-refresh" class="btn-secondary home-refresh" type="button">
-      <svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" d="M4 4v5h5m11 11v-5h-5M4.5 9a8 8 0 0113-4M19.5 15a8 8 0 01-13 4"/></svg>
-      Aggiorna
+    <dl class="hm-ch">
+      <div class="hm-ch-a"><dt>Ambra</dt><dd id="hm-a">—</dd></div>
+      <div class="hm-ch-b"><dt>Blu</dt><dd id="hm-b">—</dd></div>
+      <div class="hm-ch-w"><dt>Bianco</dt><dd id="hm-w">—</dd></div>
+    </dl>
+    <a class="hm-day" href="#/schedule" aria-label="Giornata di oggi: apri l'editor">
+      <span class="hm-day-bar" id="hm-day-bar"></span>
+      <span class="hm-day-slots" id="hm-day-slots"></span>
+      <span class="hm-day-now" id="hm-day-now"><span id="hm-day-clock"></span></span>
+    </a>
+    <div class="hm-hours" aria-hidden="true"><span>0</span><span>6</span><span>12</span><span>18</span><span>24</span></div>
+  </section>
+
+  <p class="hm-next" id="hm-next">Lettura della giornata…</p>
+
+  <label class="hm-master">
+    <span>Intensità</span>
+    <input type="range" min="0" max="100" step="1" id="hm-master" aria-label="Intensità generale">
+    <output id="hm-master-val">—</output>
+  </label>
+
+  <section aria-label="Azioni rapide" class="hm-quick" id="hm-quick">
+    <button type="button" data-q="auto" id="hm-q-auto" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>Torna alla giornata
     </button>
-  </header>
-
-  <section class="light-instrument" aria-labelledby="light-title" aria-busy="true" id="light-instrument">
-    <div class="light-instrument-heading">
-      <h2 id="light-title">Colore Attuale</h2>
-      <span id="home-live-status" class="home-status" data-state="loading" role="status">Connessione…</span>
-    </div>
-    <div class="light-field" aria-hidden="true">
-      <div class="light-fixture"><span></span><span></span><span></span></div>
-      <div class="light-beam light-beam-amber"></div>
-      <div class="light-beam light-beam-blue"></div>
-      <div class="light-beam light-beam-white"></div>
-      <div class="light-waterline"></div>
-      <span class="light-field-caption">Anteprima dei canali</span>
-    </div>
-    <div class="light-channels">
-      <div class="light-channel" style="--channel-color:#ffba62">
-        <span class="light-channel-name"><i></i>Ambra</span>
-        <div class="light-channel-reading"><span id="color-amber-preview">—</span><small>%</small></div>
-        <div class="light-channel-track"><span id="channel-amber-fill"></span></div>
-      </div>
-      <div class="light-channel" style="--channel-color:#70aaff">
-        <span class="light-channel-name"><i></i>Blu</span>
-        <div class="light-channel-reading"><span id="color-blue-preview">—</span><small>%</small></div>
-        <div class="light-channel-track"><span id="channel-blue-fill"></span></div>
-      </div>
-      <div class="light-channel" style="--channel-color:#e9f5ff">
-        <span class="light-channel-name"><i></i>Bianco</span>
-        <div class="light-channel-reading"><span id="color-white-preview">—</span><small>%</small></div>
-        <div class="light-channel-track"><span id="channel-white-fill"></span></div>
-      </div>
-    </div>
-    <div class="light-instrument-footer"><p id="home-update-status">Lettura dei valori in corso</p><a href="#/color">Regola la luce <span aria-hidden="true">↗</span></a></div>
+    <button type="button" data-q="fxstop" id="hm-q-fxstop" hidden>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span id="hm-q-fxname">Ferma effetto</span>
+    </button>
+    <button type="button" data-q="clouds">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 18h10a4 4 0 0 0 .5-8 6 6 0 0 0-11.4 1.6A3.3 3.3 0 0 0 7 18z"/></svg>Nuvole <small>30 min</small>
+    </button>
+    <button type="button" data-q="storm">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 15a4 4 0 0 1-.9-7.9 6 6 0 0 1 11.4 1A3.5 3.5 0 0 1 17 15"/><path d="m12 12-2 4h4l-2 4"/></svg>Temporale <small>20 min</small>
+    </button>
+    <button type="button" data-q="photo">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h3l2-2.5h6L17 8h3v11H4z"/><circle cx="12" cy="13" r="3.2"/></svg>Luce per foto <small>3 min</small>
+    </button>
   </section>
 
-  <section class="home-telemetry" aria-label="Telemetria della plafoniera">
-    <div class="home-metric"><span>Temperatura</span><div><strong id="stat-temp">—</strong><small>°C</small></div><span class="home-metric-note">Temperatura della lampada</span></div>
-    <div class="home-metric"><span>Velocità Ventola</span><div><strong id="stat-fan">—</strong><small>RPM</small></div><span class="home-metric-note" id="stat-cooling">Raffreddamento</span></div>
-    <div class="home-metric"><span>Orario Lampada</span><div><strong id="stat-time">—</strong></div><a href="#/lampinfo" class="home-metric-note">Dettagli della plafoniera ↗</a></div>
+  <section class="hm-vitals" aria-label="Salute della lampada">
+    <a href="#/lampinfo" id="hm-v-temp"><span>Temperatura</span><strong id="hm-temp">—</strong><small id="hm-temp-note"></small></a>
+    <a href="#/lampinfo"><span>Ventola</span><strong id="hm-fan">—</strong><small id="hm-fan-note"></small></a>
+    <a href="#/lampinfo"><span>Wi-Fi</span><strong id="hm-wifi">—</strong><small id="hm-wifi-note"></small></a>
+    <a href="#/lampinfo"><span>Ora lampada</span><strong id="hm-time">—</strong><small id="hm-uptime"></small></a>
   </section>
 
-  <div class="home-shortcuts">
-    <a href="#/schedule" class="home-shortcut">
-      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M5 35h38M6 29c9 0 7-19 18-19s9 19 18 19" stroke="currentColor" stroke-width="2"/><path d="M15 39v3m18-3v3" stroke="currentColor" stroke-width="2"/></svg>
-      <div><h2>La tua giornata di luce</h2><p>Fasce orarie, colori e atmosfere.</p></div><span aria-hidden="true">↗</span>
-    </a>
-    <a href="#/color" class="home-shortcut">
-      <svg viewBox="0 0 48 48" fill="none" aria-hidden="true"><path d="M12 7v34M24 7v34M36 7v34" stroke="currentColor" stroke-width="1.5"/><path d="M8 17h8v7H8zm12 10h8v7h-8zm12-16h8v7h-8z" fill="currentColor"/></svg>
-      <div><h2>Controllo manuale</h2><p>Imposta ogni canale, in tempo reale.</p></div><span aria-hidden="true">↗</span>
-    </a>
-  </div>
+  <section class="hm-install" id="hm-install" hidden aria-labelledby="hm-install-title">
+    <img src="@@BASE@@icons/icon-192.png" width="44" height="44" alt="">
+    <div>
+      <h2 id="hm-install-title">Xaqua nella schermata Home</h2>
+      <p>Un'icona sul telefono per aprire la lampada al volo.</p>
+    </div>
+    <button type="button" id="hm-install-go">Aggiungi</button>
+    <button type="button" class="hm-install-x" id="hm-install-x" aria-label="Non mostrare più">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </section>
+
+  <dialog class="hm-howto" id="hm-howto" aria-labelledby="hm-howto-title">
+    <h2 id="hm-howto-title">Aggiungi alla schermata Home</h2>
+    <ol id="hm-howto-android">
+      <li>Tocca <b>⋮</b> in alto a destra in Chrome.</li>
+      <li>Scegli <b>Aggiungi a schermata Home</b>.</li>
+      <li>Conferma con <b>Aggiungi</b>: l'icona Xaqua compare tra le app.</li>
+    </ol>
+    <ol id="hm-howto-ios" hidden>
+      <li>Tocca <b>Condividi</b> in Safari.</li>
+      <li>Scegli <b>Aggiungi alla schermata Home</b>.</li>
+      <li>Conferma con <b>Aggiungi</b>.</li>
+    </ol>
+    <form method="dialog"><button>Ho capito</button></form>
+  </dialog>
 </div>
 
   </template>
@@ -216,10 +237,11 @@
 
   <div class="card">
     <!-- Preview colore -->
-    <div id="color-preview" class="w-full h-20 rounded-xl mb-4 transition-all duration-300" style="background: rgb(0,0,80)"></div>
+    <div id="color-preview" class="color-preview w-full h-24 rounded-2xl mb-4" aria-hidden="true"></div>
     <div class="flex items-center gap-3 mb-8">
       <button type="button" id="btn-types" class="btn-secondary" aria-haspopup="dialog">Scegli un tipo</button>
       <span id="color-loaded" class="text-xs text-gray-500 dark:text-gray-400" role="status"></span>
+      <label class="live-toggle" title="Ogni movimento delle barre arriva subito alla lampada"><input type="checkbox" id="live-mode"> In tempo reale</label>
     </div>
 
     <!-- Slider Amber -->
@@ -269,12 +291,12 @@
     <h2 class="text-lg font-bold mb-1">Effetti</h2>
     <p class="text-gray-500 dark:text-gray-400 text-sm mb-4">Sopra il colore attuale, con dissolvenza. Niente lampi di notte.</p>
     <div class="grid grid-cols-2 sm:grid-cols-3 gap-2 mb-6" id="fx-buttons">
-      <button type="button" class="btn-secondary" data-fx="clouds">☁️ Nuvole</button>
-      <button type="button" class="btn-secondary" data-fx="rain">🌧️ Pioggia</button>
-      <button type="button" class="btn-secondary" data-fx="lightning">⚡ Fulmini</button>
-      <button type="button" class="btn-secondary" data-fx="storm">⛈️ Temporale</button>
-      <button type="button" class="btn-secondary" data-fx="ripple">🌊 Riflessi</button>
-      <button type="button" class="btn-secondary" data-fx="fog">🌫️ Nebbia</button>
+      <button type="button" class="btn-secondary fx-btn" aria-pressed="false" data-fx="clouds">☁️ Nuvole</button>
+      <button type="button" class="btn-secondary fx-btn" aria-pressed="false" data-fx="rain">🌧️ Pioggia</button>
+      <button type="button" class="btn-secondary fx-btn" aria-pressed="false" data-fx="lightning">⚡ Fulmini</button>
+      <button type="button" class="btn-secondary fx-btn" aria-pressed="false" data-fx="storm">⛈️ Temporale</button>
+      <button type="button" class="btn-secondary fx-btn" aria-pressed="false" data-fx="ripple">🌊 Riflessi</button>
+      <button type="button" class="btn-secondary fx-btn" aria-pressed="false" data-fx="fog">🌫️ Nebbia</button>
     </div>
     <div class="mb-4">
       <div class="flex justify-between mb-2"><label class="label mb-0" for="fx-intensity">Intensità</label><span class="text-sm font-bold" id="fx-intensity-val">50</span></div>
@@ -730,29 +752,31 @@
   
 
   <script>window.PAGE_DATA = {"types":[{"id":"alba","label":"Alba","emoji":"🌅","group":null,"color":{"Amber":0,"Blue":100,"White":0}},{"id":"alba-nuvoloso","label":"Alba nuvoloso","emoji":"🌅⛅","group":null,"color":{"Amber":0,"Blue":80,"White":0}},{"id":"mattina","label":"Mattina","emoji":"🌤️","group":null,"color":{"Amber":0,"Blue":100,"White":20}},{"id":"mattina-nuvoloso","label":"Mattina nuvoloso","emoji":"🌤️⛅","group":null,"color":{"Amber":0,"Blue":80,"White":16}},{"id":"picco","label":"Picco","emoji":"☀️","group":null,"color":{"Amber":100,"Blue":100,"White":80}},{"id":"picco-nuvoloso","label":"Picco nuvoloso","emoji":"☀️⛅","group":null,"color":{"Amber":80,"Blue":80,"White":64}},{"id":"pomeriggio","label":"Pomeriggio","emoji":"🌞","group":null,"color":{"Amber":50,"Blue":100,"White":20}},{"id":"pomeriggio-nuvoloso","label":"Pomeriggio nuvoloso","emoji":"🌞⛅","group":null,"color":{"Amber":40,"Blue":80,"White":16}},{"id":"tramonto","label":"Tramonto","emoji":"🌇","group":null,"color":{"Amber":5,"Blue":25,"White":3}},{"id":"tramonto-nuvoloso","label":"Tramonto nuvoloso","emoji":"🌇⛅","group":null,"color":{"Amber":4,"Blue":20,"White":2}},{"id":"spento","label":"Spento","emoji":"⚫","group":null,"color":{"Amber":0,"Blue":0,"White":0}},{"id":"fx-nuvole-lente","label":"Nuvole lente","emoji":"☁️","group":"Effetti","color":{"Amber":48,"Blue":80,"White":56}},{"id":"fx-nuvole-veloci","label":"Nuvole veloci","emoji":"🌬️","group":"Effetti","color":{"Amber":48,"Blue":80,"White":56}},{"id":"fx-pioggia","label":"Pioggia","emoji":"🌧️","group":"Effetti","color":{"Amber":9,"Blue":45,"White":23}},{"id":"fx-fulmini","label":"Fulmini","emoji":"⚡","group":"Effetti","color":{"Amber":4,"Blue":35,"White":11}},{"id":"fx-temporale","label":"Temporale","emoji":"⛈️","group":"Effetti","color":{"Amber":3,"Blue":30,"White":6}},{"id":"fx-riflessi","label":"Riflessi","emoji":"〰️","group":"Effetti","color":{"Amber":36,"Blue":90,"White":81}},{"id":"fx-nebbia","label":"Nebbia","emoji":"🌫️","group":"Effetti","color":{"Amber":12,"Blue":36,"White":24}},{"id":"optimal-alba","label":"Optimal alba","emoji":"🌅","group":"Optimal","color":{"Amber":0,"Blue":60,"White":20}},{"id":"optimal-mattina","label":"Optimal mattina","emoji":"🌤️","group":"Optimal","color":{"Amber":10,"Blue":100,"White":50}},{"id":"optimal-picco","label":"Optimal picco","emoji":"☀️","group":"Optimal","color":{"Amber":60,"Blue":100,"White":80}},{"id":"optimal-pomeriggio","label":"Optimal pomeriggio","emoji":"🌞","group":"Optimal","color":{"Amber":30,"Blue":100,"White":50}},{"id":"moonlight-sfumata","label":"Moonlight (sfumata)","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.3,"White":0}},{"id":"fase-lunare","label":"Fase lunare","emoji":"🌗","group":"Notte","color":{"Amber":0,"Blue":0.3,"White":0}},{"id":"moonlight-02","label":"Moonlight 0,2%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.2,"White":0}},{"id":"moonlight-04","label":"Moonlight 0,4%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.4,"White":0}},{"id":"moonlight-06","label":"Moonlight 0,6%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.6,"White":0}},{"id":"moonlight-08","label":"Moonlight 0,8%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.8,"White":0}},{"id":"moonlight-1","label":"Moonlight 1%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":1,"White":0}}],"sm":{"fasce":[{"key":"alba","label":"Alba","defTime":"10:00"},{"key":"mattina","label":"Mattina","defTime":"11:00"},{"key":"picco","label":"Picco","defTime":"13:00"},{"key":"pomeriggio","label":"Pomeriggio","defTime":"17:00"},{"key":"tramonto","label":"Tramonto","defTime":"19:00"},{"key":"sera","label":"Sera","defTime":"20:00"},{"key":"notturna","label":"Notte","defTime":"22:00"},{"key":"notte","label":"Notte fonda","defTime":"00:00"}],"models":[{"id":"alba","label":"Alba","emoji":"🌅","band":"sunrise","condition":"clear","color":{"A":0,"B":100,"W":0}},{"id":"alba-nuvoloso","label":"Alba nuvoloso","emoji":"🌅⛅","band":"sunrise","condition":"cloudy","color":{"A":0,"B":80,"W":0}},{"id":"mattina","label":"Mattina","emoji":"🌤️","band":"morning","condition":"clear","color":{"A":0,"B":100,"W":20}},{"id":"mattina-nuvoloso","label":"Mattina nuvoloso","emoji":"🌤️⛅","band":"morning","condition":"cloudy","color":{"A":0,"B":80,"W":16}},{"id":"picco","label":"Picco","emoji":"☀️","band":"day","condition":"clear","color":{"A":100,"B":100,"W":80}},{"id":"picco-nuvoloso","label":"Picco nuvoloso","emoji":"☀️⛅","band":"day","condition":"cloudy","color":{"A":80,"B":80,"W":64}},{"id":"pomeriggio","label":"Pomeriggio","emoji":"🌞","band":"afternoon","condition":"clear","color":{"A":50,"B":100,"W":20}},{"id":"pomeriggio-nuvoloso","label":"Pomeriggio nuvoloso","emoji":"🌞⛅","band":"afternoon","condition":"cloudy","color":{"A":40,"B":80,"W":16}},{"id":"tramonto","label":"Tramonto","emoji":"🌇","band":"sunset","condition":"clear","color":{"A":5,"B":25,"W":3}},{"id":"tramonto-nuvoloso","label":"Tramonto nuvoloso","emoji":"🌇⛅","band":"sunset","condition":"cloudy","color":{"A":4,"B":20,"W":2}},{"id":"spento","label":"Spento","emoji":"⚫","off":true,"hold":true},{"id":"fx-nuvole-lente","label":"Nuvole lente","emoji":"☁️","band":"day","group":"Effetti","color":{"A":48,"B":80,"W":56},"fx":{"name":"clouds","intensity":45,"speed":20}},{"id":"fx-nuvole-veloci","label":"Nuvole veloci","emoji":"🌬️","band":"day","group":"Effetti","color":{"A":48,"B":80,"W":56},"fx":{"name":"clouds","intensity":50,"speed":85}},{"id":"fx-pioggia","label":"Pioggia","emoji":"🌧️","band":"day","group":"Effetti","color":{"A":9,"B":45,"W":23},"fx":{"name":"rain","intensity":50,"speed":50}},{"id":"fx-fulmini","label":"Fulmini","emoji":"⚡","band":"day","group":"Effetti","color":{"A":4,"B":35,"W":11},"fx":{"name":"lightning","intensity":50,"speed":50}},{"id":"fx-temporale","label":"Temporale","emoji":"⛈️","band":"day","group":"Effetti","color":{"A":3,"B":30,"W":6},"fx":{"name":"storm","intensity":60,"speed":50}},{"id":"fx-riflessi","label":"Riflessi","emoji":"〰️","band":"day","group":"Effetti","color":{"A":36,"B":90,"W":81},"fx":{"name":"ripple","intensity":35,"speed":50}},{"id":"fx-nebbia","label":"Nebbia","emoji":"🌫️","band":"day","group":"Effetti","color":{"A":12,"B":36,"W":24},"fx":{"name":"fog","intensity":40,"speed":30}},{"id":"optimal-alba","label":"Optimal alba","emoji":"🌅","band":"day","group":"Optimal","color":{"A":0,"B":60,"W":20}},{"id":"optimal-mattina","label":"Optimal mattina","emoji":"🌤️","band":"day","group":"Optimal","color":{"A":10,"B":100,"W":50}},{"id":"optimal-picco","label":"Optimal picco","emoji":"☀️","band":"day","group":"Optimal","color":{"A":60,"B":100,"W":80}},{"id":"optimal-pomeriggio","label":"Optimal pomeriggio","emoji":"🌞","band":"day","group":"Optimal","color":{"A":30,"B":100,"W":50}},{"id":"moonlight-sfumata","label":"Moonlight (sfumata)","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.3,"W":0},"fade":{"I":30,"O":30}},{"id":"fase-lunare","label":"Fase lunare","emoji":"🌗","band":"night","group":"Notte","color":{"A":0,"B":0.3,"W":0},"fade":{"I":30,"O":30},"fx":{"name":"moon"}},{"id":"moonlight-02","label":"Moonlight 0,2%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.2,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-04","label":"Moonlight 0,4%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.4,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-06","label":"Moonlight 0,6%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.6,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-08","label":"Moonlight 0,8%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.8,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-1","label":"Moonlight 1%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":1,"W":0},"fade":{"I":30,"O":30}},{"id":"custom","label":"Custom","emoji":"🎨","band":"day","custom":true}],"presets":[{"id":"intermedia","name":"Barriera intermedia","emoji":"🪸","sel":{"alba":"alba","mattina":"mattina","picco":"picco","pomeriggio":"pomeriggio","tramonto":"tramonto","notte":"fase-lunare"},"times":{"alba":"10:00","mattina":"11:00","picco":"13:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}},{"id":"profonda","name":"Barriera profonda","emoji":"🐚","sel":{"alba":"alba-nuvoloso","mattina":"mattina-nuvoloso","picco":"picco-nuvoloso","pomeriggio":"pomeriggio-nuvoloso","tramonto":"tramonto-nuvoloso","notte":"fase-lunare"},"times":{"alba":"10:00","mattina":"11:00","picco":"13:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}},{"id":"plenilunio","name":"Notte di plenilunio","emoji":"🌕","sel":{"alba":"alba","mattina":"mattina","picco":"picco","pomeriggio":"pomeriggio-nuvoloso","tramonto":"tramonto","notte":"fase-lunare"},"times":{"alba":"10:00","mattina":"11:00","picco":"13:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}},{"id":"optimal","name":"Optimal","emoji":"🎯","sel":{"alba":"optimal-alba","mattina":"optimal-mattina","picco":"optimal-picco","pomeriggio":"optimal-pomeriggio","tramonto":"tramonto","notte":"fase-lunare"},"times":{"alba":"09:00","mattina":"10:00","picco":"12:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}}]}};</script>
-  <script src="@@BASE@@js/common.js?v=194cf0a4"></script>
-  <script src="@@BASE@@js/ambient.js?v=194cf0a4"></script>
-  <script src="@@BASE@@js/main.js?v=194cf0a4"></script>
-  <script src="@@BASE@@js/vendor/dayrhythm.min.js?v=194cf0a4"></script>
-  <script src="@@BASE@@js/fine-range.js?v=194cf0a4"></script>
-  <script src="@@BASE@@js/color-types.js?v=194cf0a4"></script>
+  <script src="@@BASE@@js/install.js?v=074fa74c"></script>
+  <script src="@@BASE@@js/common.js?v=074fa74c"></script>
+  <script src="@@BASE@@js/ambient.js?v=074fa74c"></script>
+  <script src="@@BASE@@js/main.js?v=074fa74c"></script>
+  <script src="@@BASE@@js/livebar.js?v=074fa74c"></script>
+  <script src="@@BASE@@js/vendor/dayrhythm.min.js?v=074fa74c"></script>
+  <script src="@@BASE@@js/fine-range.js?v=074fa74c"></script>
+  <script src="@@BASE@@js/color-types.js?v=074fa74c"></script>
   
-  <script src="@@BASE@@js/home.js?v=194cf0a4"></script>
+  <script src="@@BASE@@js/home.js?v=074fa74c"></script>
   
-  <script src="@@BASE@@js/color.js?v=194cf0a4"></script>
+  <script src="@@BASE@@js/color.js?v=074fa74c"></script>
   
-  <script src="@@BASE@@js/schedule.js?v=194cf0a4"></script>
+  <script src="@@BASE@@js/schedule.js?v=074fa74c"></script>
   
-  <script src="@@BASE@@js/lampinfo.js?v=194cf0a4"></script>
+  <script src="@@BASE@@js/lampinfo.js?v=074fa74c"></script>
   
-  <script src="@@BASE@@js/settings.js?v=194cf0a4"></script>
+  <script src="@@BASE@@js/settings.js?v=074fa74c"></script>
   
-  <script src="@@BASE@@js/logs.js?v=194cf0a4"></script>
+  <script src="@@BASE@@js/logs.js?v=074fa74c"></script>
   
-  <script src="@@BASE@@js/oscilloscope.js?v=194cf0a4"></script>
+  <script src="@@BASE@@js/oscilloscope.js?v=074fa74c"></script>
   
-  <script src="@@BASE@@js/experimental.js?v=194cf0a4"></script>
+  <script src="@@BASE@@js/experimental.js?v=074fa74c"></script>
   
-  <script src="@@BASE@@js/router.js?v=194cf0a4"></script>
+  <script src="@@BASE@@js/router.js?v=074fa74c"></script>
 </body>
 </html>
