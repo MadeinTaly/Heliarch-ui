@@ -1,6 +1,5 @@
 'use strict';
 // Sezione Experimental: acclimatazione coralli e trattamenti alghe. Il ciclo lo conta e lo applica l'ESP.
-// Il pallino sotto il nome imposta/riprende il giorno di trattamento.
 
 Pages.experimental = function ({ byId }) {
   const BLACKOUT_DAYS = 3;  // cianobatteri e dinoflagellati
@@ -15,7 +14,7 @@ Pages.experimental = function ({ byId }) {
     if (html != null) e.innerHTML = html;
     return e;
   }
-  function showError(message) { box.replaceChildren(el('div', 'card text-sm text-red-500', escapeHtml(message))); }
+  function showError(message) { box.replaceChildren(el('p', 'pg-note', escapeHtml(message))); }
 
   async function load() {
     try { cycles = await fetchJson('/api/experimental'); } catch (e) { return showError(e.message); }
@@ -25,8 +24,8 @@ Pages.experimental = function ({ byId }) {
   async function save(kind, body) {
     try {
       const d = await postJson('/api/experimental/' + kind, body), c = cycles[kind] = d.summary || cycles[kind];
-      notes[kind] = d.applied ? `✓ Applicato al ${c.factorPct}% (${d.applied.steps} step) — ${c.phase ? c.phase + ' ' : ''}giorno ${c.currentDay}/${c.totalDays}` : '';
-    } catch (e) { notes[kind] = '✕ ' + e.message; }
+      notes[kind] = d.applied ? `Applicato: luce al ${c.factorPct}%, giorno ${c.currentDay} di ${c.totalDays}` : '';
+    } catch (e) { notes[kind] = 'Non applicato: ' + e.message; }
     render();
   }
 
@@ -35,108 +34,97 @@ Pages.experimental = function ({ byId }) {
     if (cycles.treatment) box.append(treatmentCard());
   }
 
-  // ---- pezzi comuni alle due card ----
-  const TINT = {
-    acclimation: { pill: 'border-emerald-400 text-emerald-600 dark:text-emerald-300', dot: 'bg-emerald-500', toggle: 'peer-checked:bg-emerald-600' },
-    treatment: { pill: 'border-violet-400 text-violet-600 dark:text-violet-300', dot: 'bg-violet-500', toggle: 'peer-checked:bg-violet-600' }
-  };
-
-  function cardHeader(kind, title, extra, pillSuffix) {
-    const c = cycles[kind], tint = TINT[kind];
-    const head = el('div', 'flex items-start justify-between gap-3'), left = el('div');
-    left.append(el('div', 'font-semibold flex items-center gap-2', title));
-    if (extra) left.append(extra);
-
-    const pill = el('button', 'mt-1 inline-flex items-center gap-2 text-xs px-2 py-1 rounded-full border ' + (c.active ? tint.pill : 'border-gray-300 dark:border-ocean-600 text-gray-500'),
-      `<span class="w-2.5 h-2.5 rounded-full ${c.active ? tint.dot : 'bg-gray-400'}"></span> Giorno ${c.currentDay} / ${c.totalDays}${pillSuffix}`);
-    pill.onclick = () => { dayEdit[kind] = !dayEdit[kind]; render(); };
-    left.append(pill);
-    if (dayEdit[kind]) left.append(dayEditor(kind));
-
-    const toggle = el('label', 'relative inline-flex items-center cursor-pointer shrink-0'), chk = el('input', 'sr-only peer');
+  // ---- pezzi comuni ai due cicli ----
+  function cardHeader(kind, title) {
+    const c = cycles[kind], head = el('div', 'ex-head'), left = el('div'), chk = el('input', 'app-switch');
+    left.append(el('h2', '', title), el('p', 'pg-note', c.active ? `Giorno ${c.currentDay} di ${c.totalDays}, luce al ${c.factorPct}%` : `Non attivo, dura ${c.totalDays} giorni`));
     chk.type = 'checkbox'; chk.checked = c.active;
+    chk.setAttribute('role', 'switch'); chk.setAttribute('aria-label', title);
     chk.onchange = () => save(kind, { active: chk.checked });
-    toggle.append(chk, el('div', "w-11 h-6 bg-gray-200 rounded-full peer dark:bg-gray-700 peer-checked:after:translate-x-full after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:rounded-full after:h-5 after:w-5 after:transition-all " + tint.toggle));
-    head.append(left, toggle);
+    head.append(left, chk);
     return head;
   }
 
   function dayEditor(kind) {
     const { currentDay, totalDays } = cycles[kind];
-    const row = el('div', 'mt-2 flex items-center gap-2'), inp = el('input', 'input w-24 py-1 text-sm'), ok = el('button', 'btn-secondary py-1 px-3 text-sm', 'Imposta');
+    if (!dayEdit[kind]) {
+      const open = el('button', 'pg-chip', 'Cambia giorno');
+      open.type = 'button';
+      open.onclick = () => { dayEdit[kind] = true; render(); };
+      return open;
+    }
+    const row = el('div', 'ex-day'), label = el('label', '', 'Riparti dal giorno'), inp = el('input', 'input'), ok = el('button', 'pg-chip', 'Imposta');
     inp.type = 'number'; inp.min = 1; inp.max = totalDays; inp.value = currentDay;
+    ok.type = 'button';
     ok.onclick = () => {
       dayEdit[kind] = false;
       save(kind, { day: Math.max(1, Math.min(totalDays, parseInt(inp.value, 10) || 1)) });
     };
-    row.append(el('span', 'text-xs text-gray-500', 'Riprendi al giorno'), inp, ok);
+    label.append(inp);
+    row.append(label, ok);
     return row;
   }
 
   function applyControls(kind) {
-    const btn = el('button', 'btn-primary w-full', 'Applica ora alla lampada'), status = el('div', 'text-xs text-gray-400 mt-2 text-center', escapeHtml(notes[kind]));
-    btn.onclick = () => { btn.disabled = true; status.textContent = 'Invio...'; save(kind, { active: true, apply: true }); };
-    return [btn, status];
+    const row = el('div', 'pg-chips'), btn = el('button', 'pg-main', 'Applica ora'), status = el('p', 'pg-note', escapeHtml(notes[kind]));
+    btn.type = 'button'; status.setAttribute('role', 'status');
+    btn.onclick = () => { btn.disabled = true; status.textContent = 'Invio…'; save(kind, { active: true, apply: true }); };
+    row.append(btn, dayEditor(kind));
+    return [row, status];
   }
 
-  // ---- card ----
+  function field(text, control, out) {
+    const row = el('label', 'pg-field');
+    row.append(el('span', 'ex-label', text), control);
+    if (out) row.append(out);
+    return row;
+  }
+
+  // ---- cicli ----
   function acclimationCard() {
-    const c = cycles.acclimation, card = el('div', 'card mb-4');
-    card.append(cardHeader('acclimation', '<span class="text-lg">🪸</span> Acclimatazione coralli', null, ` · ${c.factorPct}%`),
-      el('div', 'text-xs text-gray-500 mt-2 mb-3', 'Nuovo impianto: l\'intensità parte ridotta e sale fino al 100% nell\'arco del trattamento, per non stressare i coralli. Si applica sopra la giornata composta in Schedule.'),
-      el('div', 'h-2 rounded-full bg-gray-100 dark:bg-ocean-900 overflow-hidden mb-3', `<div class="h-full bg-gradient-to-r from-amber-400 to-emerald-500" style="width:${c.factorPct}%"></div>`));
+    const c = cycles.acclimation, card = el('section', 'pg-sec');
+    const bar = el('div', 'ex-bar', `<span style="width:${c.factorPct}%"></span>`);
 
-    const grid = el('div', 'grid grid-cols-2 gap-3 mb-3'), weeks = el('div'), start = el('div');
-    const select = el('select', 'input py-2', [2, 3, 4, 6, 8, 10, 12].map((w) => `<option value="${w}"${w === c.weeks ? ' selected' : ''}>${w}</option>`).join(''));
+    const select = el('select', 'input', [2, 3, 4, 6, 8, 10, 12].map((w) => `<option value="${w}"${w === c.weeks ? ' selected' : ''}>${w} settimane</option>`).join(''));
     select.onchange = () => save('acclimation', { weeks: parseInt(select.value, 10) });
-    weeks.append(el('label', 'label', 'Durata (settimane)'), select);
-
-    const label = el('label', 'label', `Intensità iniziale: <span>${c.startPct}%</span>`), range = el('input', 'w-full accent-emerald-600');
+    const range = el('input'), out = el('output', '', c.startPct + '%');
     range.type = 'range'; range.min = 5; range.max = 100; range.step = 5; range.value = c.startPct;
-    range.oninput = () => { label.lastChild.textContent = range.value + '%'; };
+    range.oninput = () => { out.textContent = range.value + '%'; };
     range.onchange = () => save('acclimation', { startPct: parseInt(range.value, 10) });
-    start.append(label, range);
 
-    grid.append(weeks, start);
-    card.append(grid, ...applyControls('acclimation'));
+    card.append(cardHeader('acclimation', 'Acclimatazione dei coralli'), bar,
+      el('p', 'pg-note', 'Per coralli o lampada nuovi: la luce parte ridotta e sale poco alla volta fino al 100%.'),
+      field('Durata', select), field('Si parte da', range, out), ...applyControls('acclimation'));
     return card;
   }
 
-  const PHASES = {
-    blackout: ['🌑 Blackout', 'bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700'],
-    recovery: ['🌱 Recovery', 'bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800'],
-    done: ['✓ Completato', 'bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800']
-  };
+  const PHASES = { blackout: 'Buio totale', recovery: 'La luce risale', done: 'Trattamento finito' };
   function treatmentCard() {
-    const c = cycles.treatment, card = el('div', 'card mb-4');
-    const type = el('select', 'input py-2 text-sm mt-1', '<option value="cyano">🦠 Cianobatteri (3gg blackout + 4gg recovery)</option><option value="dino">🟤 Dinoflagellati (3gg blackout + 7gg recovery)</option>');
+    const c = cycles.treatment, card = el('section', 'pg-sec');
+    const type = el('select', 'input', '<option value="cyano">Cianobatteri</option><option value="dino">Dinoflagellati</option>');
     type.value = c.type || 'cyano';
     type.disabled = c.active;
     type.onchange = () => save('treatment', { type: type.value });
-    card.append(cardHeader('treatment', '<span class="text-lg">🦠</span> Trattamento alghe', type, ''));
-
-    const [phaseName, phaseCls] = PHASES[c.phase] || PHASES.done;
-    const text = c.active ? `${phaseName} — giorno ${c.currentDay}/${c.totalDays} — luce ${c.factorPct}%`
-      : `⏸ Non attivo — attiva il ciclo per iniziare (${c.totalDays} giorni: blackout + recovery)`;
-    card.append(el('div', 'mt-3 mb-3 p-3 rounded-lg ' + phaseCls, `<div class="text-sm font-medium">${text}</div>`));
-    if (cycles.acclimation.active && c.active) {
-      card.append(el('div', 'text-xs text-amber-600 dark:text-amber-400 mb-3 p-2 bg-amber-100 dark:bg-amber-900/30 rounded',
-        '⚠️ Il trattamento ha precedenza sull\'acclimatazione quando entrambi sono attivi.'));
-    }
-    card.append(phaseDots(c), ...applyControls('treatment'));
+    card.append(cardHeader('treatment', 'Trattamento delle alghe'), phaseDays(c),
+      el('p', 'pg-note', `${BLACKOUT_DAYS} giorni di buio totale, poi ${c.totalDays - BLACKOUT_DAYS} in cui la luce risale.`));
+    if (c.active) card.append(el('p', '', `<b>${PHASES[c.phase] || PHASES.done}</b>`));
+    if (cycles.acclimation.active && c.active) card.append(el('p', 'pg-note', 'Finché dura il trattamento, l’acclimatazione resta in attesa.'));
+    card.append(field('Contro', type), ...applyControls('treatment'));
     return card;
   }
 
-  function phaseDots(c) {
-    const row = el('div', 'flex gap-1 mb-4 flex-wrap'), done = c.phase === 'done';
+  // Un tasto per giorno, scuro nel buio e via via piu' chiaro nella risalita: si tocca per ripartire da li'.
+  function phaseDays(c) {
+    const row = el('div', 'ex-days');
     for (let day = 1; day <= c.totalDays; day++) {
-      const blackout = day <= BLACKOUT_DAYS;
-      const dot = el('button', 'w-3 h-3 rounded-full transition cursor-pointer ' +
-        (done ? 'bg-emerald-400' : blackout ? 'bg-slate-600 dark:bg-slate-400' : 'bg-gradient-to-r from-amber-400 to-emerald-400') +
-        (day === c.currentDay ? ' ring-2 ring-offset-1 ring-violet-500 dark:ring-offset-slate-800' : ''));
-      if (!done && !blackout) dot.style.opacity = 0.3 + 0.7 * (day - BLACKOUT_DAYS) / (c.totalDays - BLACKOUT_DAYS);
-      dot.onclick = () => save('treatment', { day });
-      row.append(dot);
+      const b = el('button', '', String(day));
+      b.type = 'button';
+      b.style.setProperty('--k', Math.max(0, (day - BLACKOUT_DAYS) / (c.totalDays - BLACKOUT_DAYS)) * 100 + '%');
+      if (day - BLACKOUT_DAYS > (c.totalDays - BLACKOUT_DAYS) / 2) b.dataset.light = '';
+      if (c.active && day === c.currentDay) b.setAttribute('aria-current', 'step');
+      b.setAttribute('aria-label', `Riparti dal giorno ${day}`);
+      b.onclick = () => save('treatment', { day });
+      row.append(b);
     }
     return row;
   }

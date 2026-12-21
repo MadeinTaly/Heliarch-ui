@@ -1,14 +1,10 @@
 'use strict';
-// Oscilloscopio: colore della lampada vs valore atteso dalla schedule. Un campione al minuto, grafico con gli ultimi 40.
+// Oscilloscopio: colore della lampada vs valore atteso dalla giornata. Un campione al minuto, grafico con gli ultimi 40.
 
 Pages.oscilloscope = function ({ byId: $, every, signal }) {
   const HISTORY_SIZE = 40;
   const POLL_INTERVAL = 60000;
-  const CHANNEL_COLORS = {
-    A: { real: '#d97706', exp: 'rgba(217, 119, 6, 0.4)' }, // amber
-    B: { real: '#2563eb', exp: 'rgba(37, 99, 235, 0.4)' },  // blue
-    W: { real: '#6b7280', exp: 'rgba(107, 114, 128, 0.4)' }  // white
-  };
+  const COLORS = { A: '#e0962f', B: '#4a86e8', W: '#93a3a8' };
 
   let history = [];
   const canvas = $('osc-canvas'), ctx = canvas.getContext('2d');
@@ -22,122 +18,51 @@ Pages.oscilloscope = function ({ byId: $, every, signal }) {
 
   function drawGraph() {
     if (history.length < 2) return;
-    resizeCanvas();  // gli stili di Tailwind possono arrivare dopo l'apertura della pagina
-    const w = canvas.width / (window.devicePixelRatio || 1);
-    const h = canvas.height / (window.devicePixelRatio || 1);
-    const padding = { top: 30, bottom: 50, left: 50, right: 20 };
-    const graphW = w - padding.left - padding.right;
-    const graphH = h - padding.top - padding.bottom;
+    resizeCanvas();  // gli stili possono arrivare dopo l'apertura della pagina
+    const dpr = window.devicePixelRatio || 1, w = canvas.width / dpr, h = canvas.height / dpr;
+    const css = getComputedStyle(document.documentElement);
+    const left = 40, right = w - 8, top = 10, bottom = h - 10;
+    const x = (i) => left + i / (HISTORY_SIZE - 1) * (right - left), y = (v) => bottom - v / 100 * (bottom - top);
 
-    // Sfondo
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.3)';
-    ctx.fillRect(0, 0, w, h);
-
-    // Griglia
-    ctx.strokeStyle = 'rgba(75, 85, 99, 0.2)';
-    ctx.lineWidth = 0.5;
-    for (let i = 0; i <= 4; i++) {
-      const y = padding.top + (graphH * i / 4);
-      ctx.beginPath();
-      ctx.moveTo(padding.left, y);
-      ctx.lineTo(w - padding.right, y);
-      ctx.stroke();
-    }
-
-    // Etichette asse Y (0–100)
-    ctx.fillStyle = 'rgba(107, 114, 128, 0.6)';
-    ctx.font = '11px monospace';
+    ctx.font = '11px sans-serif';
     ctx.textAlign = 'right';
-    for (let i = 0; i <= 4; i++) {
-      const val = (4 - i) * 25;
-      const y = padding.top + (graphH * i / 4) + 4;
-      ctx.fillText(val, padding.left - 8, y);
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = css.getPropertyValue('--app-muted');
+    ctx.strokeStyle = css.getPropertyValue('--app-border');
+    for (let v = 0; v <= 100; v += 25) {
+      ctx.fillText(v + '%', left - 8, y(v));
+      ctx.beginPath(); ctx.moveTo(left, y(v)); ctx.lineTo(right, y(v)); ctx.stroke();
     }
 
-    // Scala per ogni punto
-    const xScale = graphW / (HISTORY_SIZE - 1);
-    const yScale = graphH / 100;
-
-    // Funzione per disegnare una serie
-    function drawSeries(channel, isExp) {
-      const data = history.map(h => {
-        const val = isExp ? (h.expected && h.expected[channel]) : h.current[channel];
-        return val !== undefined ? val : 0;
-      });
-
-      const color = isExp ? CHANNEL_COLORS[channel].exp : CHANNEL_COLORS[channel].real;
-      ctx.strokeStyle = color;
-      ctx.lineWidth = isExp ? 2 : 2.5;
-      if (isExp) ctx.setLineDash([5, 3]);
-      else ctx.setLineDash([]);
-
+    const series = (key, ch) => {
       ctx.beginPath();
-      data.forEach((val, i) => {
-        const x = padding.left + i * xScale;
-        const y = padding.top + graphH - val * yScale;
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
+      let pen = false;  // campioni senza valore atteso (effetto in corso): la linea si interrompe
+      history.forEach((s, i) => {
+        if (!s[key]) { pen = false; return; }
+        if (pen) ctx.lineTo(x(i), y(s[key][ch])); else ctx.moveTo(x(i), y(s[key][ch]));
+        pen = true;
       });
       ctx.stroke();
-    }
-
-    // Disegna attesi prima (sotto), poi reali (sopra)
-    ['A', 'B', 'W'].forEach(ch => {
-      drawSeries(ch, true);
-      drawSeries(ch, false);
-    });
-
-    // Legenda
-    ctx.setLineDash([]);
-    ctx.font = 'bold 11px monospace';
-    ctx.textAlign = 'left';
-    const legend = [
-      { text: 'Amber reale', color: CHANNEL_COLORS.A.real },
-      { text: 'Blue reale', color: CHANNEL_COLORS.B.real },
-      { text: 'White reale', color: CHANNEL_COLORS.W.real }
-    ];
-    let lx = padding.left;
-    legend.forEach((l, i) => {
-      ctx.fillStyle = l.color;
-      ctx.fillRect(lx, h - 35, 10, 10);
-      ctx.fillStyle = 'rgba(107, 114, 128, 0.8)';
-      ctx.fillText(l.text, lx + 15, h - 27);
-      lx += 140;
-      if (lx > w - padding.right - 100) {
-        lx = padding.left;
-      }
+    };
+    ctx.lineWidth = 2;
+    Object.entries(COLORS).forEach(([ch, color]) => {
+      ctx.strokeStyle = color;
+      ctx.globalAlpha = .55; ctx.setLineDash([5, 4]); series('expected', ch);
+      ctx.globalAlpha = 1; ctx.setLineDash([]); series('current', ch);
     });
   }
 
+  const pct = (v) => String(v).replace('.', ',') + '%';
   function updateUI(sample) {
-    const timeMatch = sample.lampTime && sample.lampTime.match(/(\d{2}):(\d{2}):(\d{2})/);
-    if (timeMatch) {
-      $('osc-time').textContent = `${timeMatch[1]}:${timeMatch[2]}:${timeMatch[3]}`;
-    }
-
-    $('osc-dev').textContent = sample.deviation.toFixed(1);
-
-    const icon = sample.ok ? '✓' : '✕';
-    const iconColor = sample.ok ? 'text-green-500' : 'text-red-500';
-    const textColor = sample.ok ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400';
-    $('osc-ok-icon').textContent = icon;
-    $('osc-ok-icon').className = 'text-2xl font-bold ' + iconColor;
-    $('osc-ok-text').textContent = sample.ok ? 'OK' : 'ERRORE';
-    $('osc-ok-text').className = 'font-bold ' + textColor;
-
-    // Valori numerici attuali
-    $('osc-am-real').textContent = sample.current.A;
-    $('osc-bl-real').textContent = sample.current.B;
-    $('osc-wh-real').textContent = sample.current.W;
-
-    if (sample.expected) {
-      $('osc-am-exp').textContent = sample.expected.A;
-      $('osc-bl-exp').textContent = sample.expected.B;
-      $('osc-wh-exp').textContent = sample.expected.W;
-    } else {
-      $('osc-am-exp').textContent = $('osc-bl-exp').textContent = $('osc-wh-exp').textContent = 'n/a';
-    }
-
+    const time = /\d{2}:\d{2}:\d{2}/.exec(sample.lampTime || '');
+    if (time) $('osc-time').textContent = time[0];
+    $('osc-dev').textContent = sample.deviation.toFixed(1).replace('.', ',') + ' punti';
+    $('osc-badge').dataset.tone = sample.ok ? 'ok' : 'danger';
+    $('osc-ok-text').textContent = sample.effect ? 'Effetto in corso: nessun confronto' : sample.ok ? 'La lampada segue la giornata' : 'La lampada è fuori tolleranza';
+    [['am', 'A'], ['bl', 'B'], ['wh', 'W']].forEach(([id, ch]) => {
+      $(`osc-${id}-real`).textContent = pct(sample.current[ch]);
+      $(`osc-${id}-exp`).textContent = sample.expected ? pct(sample.expected[ch]) : '—';
+    });
     $('osc-count').textContent = history.length;
   }
 

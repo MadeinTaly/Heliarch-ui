@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="it" id="html-root">
 <head>
-  <script src="@@BASE@@xa-compose.js?v=da259023"></script>
-  <script src="@@BASE@@esp-shim.js?v=da259023"></script>
+  <script src="@@BASE@@xa-compose.js?v=a2bea56d"></script>
+  <script src="@@BASE@@esp-shim.js?v=a2bea56d"></script>
   <script>
     (function() {
       if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -19,11 +19,11 @@
   <meta name="apple-mobile-web-app-title" content="Xaqua">
   <link rel="icon" href="@@BASE@@icons/icon-192.png">
   <link rel="apple-touch-icon" href="@@BASE@@icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="@@BASE@@css/tw.css?v=da259023">
-  <link rel="stylesheet" href="@@BASE@@css/app.css?v=da259023">
-  <link rel="stylesheet" href="@@BASE@@css/home.css?v=da259023">
-  <link rel="stylesheet" href="@@BASE@@css/pages.css?v=da259023">
-  <link rel="stylesheet" href="@@BASE@@css/schedule.css?v=da259023">
+  <link rel="stylesheet" href="@@BASE@@css/tw.css?v=a2bea56d">
+  <link rel="stylesheet" href="@@BASE@@css/app.css?v=a2bea56d">
+  <link rel="stylesheet" href="@@BASE@@css/home.css?v=a2bea56d">
+  <link rel="stylesheet" href="@@BASE@@css/pages.css?v=a2bea56d">
+  <link rel="stylesheet" href="@@BASE@@css/schedule.css?v=a2bea56d">
 </head>
 <body class="app-shell">
   <div class="water-ambient" aria-hidden="true"><div class="water-glow"></div><div class="water-ripple water-ripple-one"></div><div class="water-ripple water-ripple-two"></div></div>
@@ -267,32 +267,22 @@
   </template>
   
   <template id="page-schedule">
-<div class="sm-studio max-w-5xl mx-auto pb-40 lg:pb-28">
-  <header class="sm-heading">
-    <div><h1>La tua giornata di luce</h1><p>Dall’alba alla luna, ogni fascia ha il suo carattere.</p></div>
-    <span class="sm-cycle">Ciclo di 24 ore</span>
-  </header>
-
-  <!-- Timeline, preset e giornate salvate: componente dayrhythm (config in /js/schedule-page.js) -->
-  <section class="sm-editor" aria-labelledby="sm-timeline-title">
-    <div class="sm-editor-heading">
-      <div><h2 id="sm-timeline-title">Il ritmo della luce</h2><p>Ogni tipo è un colore fisso: vale uguale a qualunque ora. Trascina i bordi per regolare gli orari.</p></div>
-    </div>
+<div class="sm-studio pg">
+  <h1>Giornata</h1>
+  <p class="pg-note">Tocca una fascia per cambiarla, trascina i bordi per spostare gli orari. Tra una fascia e l’altra la luce sfuma.</p>
+  <section class="sm-editor" aria-label="Editor della giornata">
     <canvas id="sm-curve" class="sm-curve" hidden aria-label="Anteprima della giornata: colore e curve dei canali nelle 24 ore"></canvas>
     <day-rhythm id="sm-timeline"></day-rhythm>
-    <p class="sm-editor-note">Tra uno slot e il successivo la luce sfuma. Dalla notte al mattino sale negli ultimi 30 minuti prima dello slot (Fade spento sullo slot notturno = salto netto).</p>
   </section>
 </div>
 
-<!-- Barra Applica sticky — sopra la bottom-nav mobile (bottom-16), accanto alla sidebar desktop (lg:left-60) -->
-<div class="sm-apply-bar fixed bottom-16 lg:bottom-0 left-0 lg:left-60 right-0 z-20 bg-white/90 dark:bg-ocean-900/90 backdrop-blur border-t border-gray-200 dark:border-ocean-700 px-4 py-3">
-  <div class="sm-apply-inner max-w-5xl mx-auto flex items-center gap-3">
+<div class="sm-apply-bar">
+  <div class="sm-apply-inner">
     <div class="sm-apply-feedback" aria-live="polite">
-    <span id="sm-dirty" class="text-xs text-amber-500 hidden">● modifiche non applicate</span>
-    <span id="sm-status" class="text-xs text-gray-400"></span>
-    <span id="sm-apply-status" class="text-xs text-gray-400"></span>
+      <span id="sm-dirty" hidden>Modifiche da applicare</span>
+      <span id="sm-status"></span>
     </div>
-    <button id="sm-apply" class="btn-primary ml-auto">Applica alla lampada</button>
+    <button type="button" id="sm-apply" class="pg-main">Applica alla lampada</button>
   </div>
 </div>
 
@@ -372,259 +362,153 @@
   </template>
   
   <template id="page-settings">
-<div class="max-w-2xl mx-auto">
-  <h1 class="text-2xl font-bold mb-8">Impostazioni</h1>
+<div class="hm pg">
+  <h1>Impostazioni</h1>
 
-  <!-- Dispositivo -->
-  <div class="card mb-6">
-    <h2 class="font-semibold mb-4 flex items-center gap-2">
-      <svg class="w-4 h-4 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z"/></svg>
-      Dispositivo
-    </h2>
-    <div class="space-y-4">
-      <div>
-        <label class="label">Indirizzo IP Plafoniera</label>
-        <input type="text" id="device-ip" class="input" placeholder="192.168.1.1">
+  <section class="pg-sec" aria-labelledby="st-light">
+    <h2 id="st-light">Luce e temperatura</h2>
+    <div class="pg-field">
+      <label for="power-scale">Intensità</label>
+      <input type="range" id="power-scale" min="0" max="100" value="100" oninput="document.getElementById('power-scale-val').textContent=this.value+'%'">
+      <output id="power-scale-val" for="power-scale">100%</output>
+    </div>
+    <p class="pg-note">Abbassa insieme i tre canali, in ogni momento della giornata.</p>
+    <div id="fan-target-card" class="st-group" hidden>
+      <div class="pg-field">
+        <label for="fan-target">Lampada sotto</label>
+        <input type="range" id="fan-target" min="30" max="45" value="40" oninput="document.getElementById('fan-target-val').textContent=this.value+' °C'">
+        <output id="fan-target-val" for="fan-target">40 °C</output>
       </div>
-      <div>
-        <label class="label" for="ui-url">Indirizzo interfaccia</label>
-        <input type="url" id="ui-url" class="input" placeholder="https://.../">
-        <p class="text-xs text-gray-500 dark:text-gray-400 mt-1">Da dove la lampada scarica questa interfaccia. Se lo sbagli, si corregge dalla pagina di emergenza della lampada (/wifi).</p>
-      </div>
-      <div class="flex gap-3">
-        <button class="btn-secondary flex-1" id="btn-test">
-          Testa Connessione
-        </button>
-        <div id="test-result" class="flex items-center text-sm font-medium px-3"></div>
-      </div>
+      <p class="pg-note">La ventola gira al minimo che basta per restare sotto questa temperatura. Più bassa: LED più longevi, ventola più rumorosa.</p>
     </div>
-  </div>
+  </section>
 
-  <!-- Intensità generale -->
-  <div class="card mb-6">
-    <h2 class="font-semibold mb-4 flex items-center gap-2">
-      <svg class="w-4 h-4 text-amber-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
-      Intensità generale
-    </h2>
-    <div>
-      <label class="label">Intensità generale (%)</label>
-      <div class="flex items-center gap-4">
-        <input type="range" id="power-scale" min="0" max="100" value="100" class="flex-1" style="accent-color:#f59e0b" oninput="document.getElementById('power-scale-val').textContent=this.value+'%'">
-        <span id="power-scale-val" class="text-lg font-bold text-amber-500 w-14 text-right">100%</span>
-      </div>
-      <p class="text-xs text-gray-400 dark:text-gray-500 mt-2">Riduce tutti i valori di luminosità (Ambra, Blu, Bianco) della percentuale indicata. Applicato a ogni comando inviato alla lampada.</p>
+  <section class="pg-sec" aria-labelledby="st-time">
+    <div class="lp-head"><h2 id="st-time">Ora</h2><strong class="lp-big" id="firmware-time">—</strong></div>
+    <div class="pg-field">
+      <label for="tz-select">Fuso orario</label>
+      <select id="tz-select" class="input"></select>
     </div>
-  </div>
+    <p class="pg-note">Decide a che ora partono le fasce della giornata, ora legale compresa.</p>
+    <p class="pg-note" id="tz-old-fw" hidden>Per cambiarlo serve il firmware 1.1.0 o successivo.</p>
+  </section>
 
-  <!-- Temperatura obiettivo ventola -->
-  <div class="card mb-6" id="fan-target-card" hidden>
-    <h2 class="font-semibold mb-4">Temperatura obiettivo della lampada</h2>
-    <div class="flex items-center gap-4">
-      <input type="range" id="fan-target" min="30" max="45" value="40" class="flex-1" style="accent-color:#0ea5e9" oninput="document.getElementById('fan-target-val').textContent=this.value+' °C'">
-      <span id="fan-target-val" class="text-lg font-bold text-sky-500 w-16 text-right">40 °C</span>
+  <section class="pg-sec" aria-labelledby="st-net">
+    <h2 id="st-net">Connessione</h2>
+    <div class="pg-field">
+      <label for="device-ip">Indirizzo IP</label>
+      <input type="text" id="device-ip" class="input st-wide" readonly>
     </div>
-    <p class="text-xs text-gray-400 dark:text-gray-500 mt-2">La ventola gira al minimo che basta a restare sotto questa temperatura. Più bassa = LED più longevi ma ventola più veloce. Massimo 45 °C: sopra 48 °C la ventola sale comunque fino al 100%, a 60 °C i LED si spengono.</p>
-  </div>
-
-  <!-- Fuso orario -->
-  <div class="card mb-6">
-    <h2 class="font-semibold mb-4 flex items-center gap-2">
-      <svg class="w-4 h-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-      Fuso orario
-    </h2>
-    <div class="mb-4 flex items-center gap-3">
-      <span class="text-sm text-gray-500">Ora dell'ESP:</span>
-      <span class="font-mono text-purple-500 font-semibold" id="firmware-time">--</span>
+    <div class="pg-field">
+      <label for="ui-url">Interfaccia</label>
+      <input type="url" id="ui-url" class="input st-wide" placeholder="https://.../">
     </div>
-    <select id="tz-select" class="input w-full" aria-label="Fuso orario"></select>
-    <p class="text-xs text-gray-400 dark:text-gray-500 mt-2">L'ESP tiene l'ora da solo (NTP); il fuso, ora legale compresa, decide a che ora partono le fasce della giornata.</p>
-    <p class="text-xs text-amber-500 mt-1" id="tz-old-fw" hidden>Per cambiarlo serve il firmware 1.1.0 o successivo.</p>
-  </div>
-
-  <!-- Salva -->
-  <button class="btn-primary w-full mb-6" id="btn-save">
-    Salva Impostazioni
-  </button>
-
-  <!-- Diagnostica -->
-  <div class="card mb-6">
-    <h2 class="font-semibold mb-2 flex items-center gap-2">
-      <svg class="w-4 h-4 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
-      Diagnostica
-    </h2>
-    <p class="text-xs text-gray-500 mb-3">Log della lampada e oscilloscopio: colore reale contro quello previsto dalla schedule.</p>
-    <div class="flex gap-2">
-      <a href="#/logs" class="btn-secondary flex-1 inline-block text-center">Log di sistema &rarr;</a>
-      <a href="#/oscilloscope" class="btn-secondary flex-1 inline-block text-center">Oscilloscopio &rarr;</a>
+    <p class="pg-note">Da dove la lampada scarica questa interfaccia. Se lo sbagli, si corregge dalla pagina di emergenza della lampada (/wifi).</p>
+    <div class="cl-send">
+      <button type="button" class="pg-chip" id="btn-test">Prova la connessione</button>
+      <span id="test-result" class="pg-result" role="status"></span>
     </div>
-  </div>
+  </section>
 
-  <!-- Experimental -->
-  <div class="card mb-6">
-    <h2 class="font-semibold mb-2 flex items-center gap-2">
-      <span class="text-base">⚗️</span> Experimental
-    </h2>
-    <p class="text-xs text-gray-500 mb-3">Funzioni sperimentali: acclimatazione coralli e trattamenti alghe (cianobatteri, dinoflagellati), contati e applicati dalla lampada.</p>
-    <a href="#/experimental" class="btn-secondary w-full inline-block text-center">Apri Experimental &rarr;</a>
-  </div>
+  <button type="button" class="pg-main" id="btn-save">Salva impostazioni</button>
+
+  <nav class="pg-sec st-links" aria-label="Altro">
+    <a href="#/experimental"><strong>Experimental</strong><span>Acclimatazione dei coralli e trattamenti delle alghe</span></a>
+    <a href="#/oscilloscope"><strong>Oscilloscopio</strong><span>Luce reale contro luce prevista</span></a>
+    <a href="#/logs"><strong>Log di sistema</strong><span>Che cosa ha fatto la lampada</span></a>
+  </nav>
 </div>
 
   </template>
   
   <template id="page-logs">
-<div class="max-w-3xl mx-auto">
-  <div class="flex items-center justify-between mb-5">
-    <div class="flex items-center gap-2">
-      <a href="#/settings" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">&larr;</a>
-      <h1 class="text-2xl font-bold">Log di sistema</h1>
-    </div>
-    <div class="flex items-center gap-2">
-      <label class="text-xs text-gray-500 flex items-center gap-1">
-        <input type="checkbox" id="log-auto" class="accent-blue-600"> auto
-      </label>
-      <a href="/log" class="text-xs px-3 py-1.5 rounded-lg border border-gray-300 dark:border-ocean-600 text-gray-500 hover:bg-gray-50 dark:hover:bg-ocean-800">Scarica storico</a>
-      <button id="log-clear" class="text-xs px-3 py-1.5 rounded-lg border border-red-400 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20">Svuota</button>
-    </div>
+<div class="hm pg">
+  <a class="pg-back" href="#/settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Impostazioni</a>
+  <h1>Log di sistema</h1>
+  <div class="lg-bar">
+    <div id="log-filters" class="pg-chips" role="group" aria-label="Livello"></div>
+    <label class="pg-check"><input type="checkbox" id="log-auto"><span>Aggiorna da solo</span></label>
   </div>
-
-  <div id="log-filters" class="flex flex-wrap gap-2 mb-3 text-xs"></div>
-
-  <div class="card !p-0 overflow-hidden">
-    <div id="log-list" class="divide-y divide-gray-100 dark:divide-ocean-700 max-h-[70vh] overflow-y-auto font-mono text-xs"></div>
-    <div id="log-empty" class="hidden p-6 text-center text-gray-400 text-sm">Nessun log.</div>
+  <div id="log-list" class="lg-list"></div>
+  <p id="log-empty" class="pg-note" hidden>Nessuna riga per questo livello.</p>
+  <div class="pg-chips">
+    <a href="/log" class="pg-chip">Scarica tutto</a>
+    <button type="button" id="log-clear" class="pg-chip">Svuota</button>
   </div>
-  <p class="text-[11px] text-gray-400 mt-2">Ultime 150 righe, azzerate al riavvio della lampada.</p>
+  <p class="pg-note">Ultime 150 righe, azzerate al riavvio della lampada.</p>
 </div>
 
   </template>
   
   <template id="page-oscilloscope">
-<div class="max-w-4xl mx-auto">
-  <div class="flex items-center justify-between mb-5">
-    <div class="flex items-center gap-2">
-      <a href="#/settings" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">&larr;</a>
-      <h1 class="text-2xl font-bold">Oscilloscopio</h1>
+<div class="hm pg">
+  <a class="pg-back" href="#/settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Impostazioni</a>
+  <h1>Oscilloscopio</h1>
+  <section class="lp-thermal" id="osc-badge" aria-live="polite">
+    <div>
+      <strong id="osc-ok-text">Primo campione in arrivo…</strong>
+      <p>Scarto massimo <span id="osc-dev">—</span>, letto alle <span id="osc-time">—</span></p>
     </div>
-    <div class="flex items-center gap-2">
-      <label class="text-xs text-gray-500 flex items-center gap-1">
-        <input type="checkbox" id="osc-running" class="accent-blue-600" checked> running
-      </label>
-      <input type="number" id="osc-tol" min="0" max="100" value="8" placeholder="tol" class="text-xs px-2 py-1 border rounded bg-gray-50 dark:bg-ocean-800 border-gray-200 dark:border-ocean-600 w-14" title="Tolerance">
+  </section>
+  <section class="pg-sec">
+    <div class="lp-chart"><canvas id="osc-canvas" role="img" aria-label="Luce reale e prevista dei tre canali"></canvas></div>
+    <p class="pg-note">Linea piena: luce reale. Tratteggio: luce prevista dalla giornata. Un campione al minuto, <span id="osc-count">0</span> raccolti; il grafico parte dal secondo.</p>
+    <table class="osc-table">
+      <thead><tr><th scope="col">Canale</th><th scope="col">Reale</th><th scope="col">Prevista</th></tr></thead>
+      <tbody>
+      <tr class="hm-ch-a"><th scope="row">Ambra</th><td id="osc-am-real">—</td><td id="osc-am-exp">—</td></tr>
+      <tr class="hm-ch-b"><th scope="row">Blu</th><td id="osc-bl-real">—</td><td id="osc-bl-exp">—</td></tr>
+      <tr class="hm-ch-w"><th scope="row">Bianco</th><td id="osc-wh-real">—</td><td id="osc-wh-exp">—</td></tr>
+      </tbody>
+    </table>
+    <div class="pg-field">
+      <label for="osc-tol">Tolleranza</label>
+      <input type="number" id="osc-tol" class="input" min="0" max="100" value="8">
+      <span>punti</span>
     </div>
-  </div>
-
-  <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 mb-5">
-    <div class="card !p-4">
-      <div class="text-xs text-gray-500 mb-1">Ora lampada</div>
-      <div id="osc-time" class="font-mono text-lg font-bold text-purple-500">--:--:--</div>
-    </div>
-    <div class="card !p-4">
-      <div class="text-xs text-gray-500 mb-1">Stato</div>
-      <div id="osc-badge" class="text-2xl font-bold flex items-center gap-2">
-        <span id="osc-ok-icon">⏺</span>
-        <span id="osc-ok-text">---</span>
-      </div>
-    </div>
-    <div class="card !p-4">
-      <div class="text-xs text-gray-500 mb-1">Deviazione max</div>
-      <div id="osc-dev" class="font-mono text-lg font-bold text-gray-700 dark:text-gray-200">--</div>
-    </div>
-    <div class="card !p-4">
-      <div class="text-xs text-gray-500 mb-1">Ultimi campioni</div>
-      <div id="osc-count" class="font-mono text-lg font-bold text-gray-700 dark:text-gray-200">0</div>
-    </div>
-  </div>
-
-  <div class="card !p-0 overflow-hidden">
-    <canvas id="osc-canvas" class="w-full" style="display: block; width: 100%; height: 300px; background: linear-gradient(180deg, rgba(15,23,42,0.5) 0%, rgba(15,23,42,0.3) 100%);"></canvas>
-  </div>
-
-  <div class="grid grid-cols-2 lg:grid-cols-3 gap-3 mt-5">
-    <div class="card !p-4 text-center">
-      <div class="text-xs text-gray-500 mb-2">Amber</div>
-      <div class="flex justify-center gap-3">
-        <div>
-          <div class="text-xs text-gray-400 mb-1">reale</div>
-          <div id="osc-am-real" class="font-mono font-bold text-amber-600 dark:text-amber-400">--</div>
-        </div>
-        <div>
-          <div class="text-xs text-gray-400 mb-1">atteso</div>
-          <div id="osc-am-exp" class="font-mono font-bold text-amber-500/50 dark:text-amber-500/40">--</div>
-        </div>
-      </div>
-    </div>
-    <div class="card !p-4 text-center">
-      <div class="text-xs text-gray-500 mb-2">Blue</div>
-      <div class="flex justify-center gap-3">
-        <div>
-          <div class="text-xs text-gray-400 mb-1">reale</div>
-          <div id="osc-bl-real" class="font-mono font-bold text-blue-600 dark:text-blue-400">--</div>
-        </div>
-        <div>
-          <div class="text-xs text-gray-400 mb-1">atteso</div>
-          <div id="osc-bl-exp" class="font-mono font-bold text-blue-500/50 dark:text-blue-500/40">--</div>
-        </div>
-      </div>
-    </div>
-    <div class="card !p-4 text-center">
-      <div class="text-xs text-gray-500 mb-2">White</div>
-      <div class="flex justify-center gap-3">
-        <div>
-          <div class="text-xs text-gray-400 mb-1">reale</div>
-          <div id="osc-wh-real" class="font-mono font-bold text-gray-500">--</div>
-        </div>
-        <div>
-          <div class="text-xs text-gray-400 mb-1">atteso</div>
-          <div id="osc-wh-exp" class="font-mono font-bold text-gray-400/50">--</div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <p class="text-[11px] text-gray-400 mt-4">Verifica in tempo reale che la lampada segua lo schedule inviato. Linee piene = valori reali, tratteggi = attesi. Verde: deviazione <= tolleranza (default 8).</p>
+    <label class="pg-check"><input type="checkbox" id="osc-running" checked><span>Raccogli campioni</span></label>
+  </section>
 </div>
 
   </template>
   
   <template id="page-experimental">
-<div class="max-w-2xl mx-auto pb-10">
-  <div class="flex items-center gap-2 mb-1">
-    <a href="#/settings" class="text-gray-400 hover:text-gray-600 dark:hover:text-gray-200">&larr;</a>
-    <h1 class="text-2xl font-bold">Experimental</h1>
-  </div>
-  <p class="text-xs text-amber-500 mb-5">⚗️ Funzioni sperimentali. Un ciclo, una volta attivato, lavora da solo: dura settimane e progredisce ogni giorno. Il pallino sotto il nome (vicino ad Applica) imposta/riprende il giorno di trattamento.</p>
-  <div id="exp-cycles"></div>
+<div class="hm pg">
+  <a class="pg-back" href="#/settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>Impostazioni</a>
+  <h1>Experimental</h1>
+  <p class="pg-note">Cicli che durano giorni o settimane. Una volta attivati li porta avanti la lampada da sola, sopra la giornata che hai composto.</p>
+  <div id="exp-cycles" class="ex-list"></div>
 </div>
 
   </template>
   
 
   <script>window.PAGE_DATA = {"types":[{"id":"alba","label":"Alba","emoji":"🌅","group":null,"color":{"Amber":0,"Blue":100,"White":0}},{"id":"alba-nuvoloso","label":"Alba nuvoloso","emoji":"🌅⛅","group":null,"color":{"Amber":0,"Blue":80,"White":0}},{"id":"mattina","label":"Mattina","emoji":"🌤️","group":null,"color":{"Amber":0,"Blue":100,"White":20}},{"id":"mattina-nuvoloso","label":"Mattina nuvoloso","emoji":"🌤️⛅","group":null,"color":{"Amber":0,"Blue":80,"White":16}},{"id":"picco","label":"Picco","emoji":"☀️","group":null,"color":{"Amber":100,"Blue":100,"White":80}},{"id":"picco-nuvoloso","label":"Picco nuvoloso","emoji":"☀️⛅","group":null,"color":{"Amber":80,"Blue":80,"White":64}},{"id":"pomeriggio","label":"Pomeriggio","emoji":"🌞","group":null,"color":{"Amber":50,"Blue":100,"White":20}},{"id":"pomeriggio-nuvoloso","label":"Pomeriggio nuvoloso","emoji":"🌞⛅","group":null,"color":{"Amber":40,"Blue":80,"White":16}},{"id":"tramonto","label":"Tramonto","emoji":"🌇","group":null,"color":{"Amber":5,"Blue":25,"White":3}},{"id":"tramonto-nuvoloso","label":"Tramonto nuvoloso","emoji":"🌇⛅","group":null,"color":{"Amber":4,"Blue":20,"White":2}},{"id":"spento","label":"Spento","emoji":"⚫","group":null,"color":{"Amber":0,"Blue":0,"White":0}},{"id":"fx-nuvole-lente","label":"Nuvole lente","emoji":"☁️","group":"Effetti","color":{"Amber":48,"Blue":80,"White":56}},{"id":"fx-nuvole-veloci","label":"Nuvole veloci","emoji":"🌬️","group":"Effetti","color":{"Amber":48,"Blue":80,"White":56}},{"id":"fx-pioggia","label":"Pioggia","emoji":"🌧️","group":"Effetti","color":{"Amber":9,"Blue":45,"White":23}},{"id":"fx-fulmini","label":"Fulmini","emoji":"⚡","group":"Effetti","color":{"Amber":4,"Blue":35,"White":11}},{"id":"fx-temporale","label":"Temporale","emoji":"⛈️","group":"Effetti","color":{"Amber":3,"Blue":30,"White":6}},{"id":"fx-riflessi","label":"Riflessi","emoji":"〰️","group":"Effetti","color":{"Amber":36,"Blue":90,"White":81}},{"id":"fx-nebbia","label":"Nebbia","emoji":"🌫️","group":"Effetti","color":{"Amber":12,"Blue":36,"White":24}},{"id":"optimal-alba","label":"Optimal alba","emoji":"🌅","group":"Optimal","color":{"Amber":0,"Blue":60,"White":20}},{"id":"optimal-mattina","label":"Optimal mattina","emoji":"🌤️","group":"Optimal","color":{"Amber":10,"Blue":100,"White":50}},{"id":"optimal-picco","label":"Optimal picco","emoji":"☀️","group":"Optimal","color":{"Amber":60,"Blue":100,"White":80}},{"id":"optimal-pomeriggio","label":"Optimal pomeriggio","emoji":"🌞","group":"Optimal","color":{"Amber":30,"Blue":100,"White":50}},{"id":"moonlight-sfumata","label":"Moonlight (sfumata)","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.3,"White":0}},{"id":"fase-lunare","label":"Fase lunare","emoji":"🌗","group":"Notte","color":{"Amber":0,"Blue":0.3,"White":0}},{"id":"moonlight-02","label":"Moonlight 0,2%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.2,"White":0}},{"id":"moonlight-04","label":"Moonlight 0,4%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.4,"White":0}},{"id":"moonlight-06","label":"Moonlight 0,6%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.6,"White":0}},{"id":"moonlight-08","label":"Moonlight 0,8%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.8,"White":0}},{"id":"moonlight-1","label":"Moonlight 1%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":1,"White":0}}],"sm":{"fasce":[{"key":"alba","label":"Alba","defTime":"10:00"},{"key":"mattina","label":"Mattina","defTime":"11:00"},{"key":"picco","label":"Picco","defTime":"13:00"},{"key":"pomeriggio","label":"Pomeriggio","defTime":"17:00"},{"key":"tramonto","label":"Tramonto","defTime":"19:00"},{"key":"sera","label":"Sera","defTime":"20:00"},{"key":"notturna","label":"Notte","defTime":"22:00"},{"key":"notte","label":"Notte fonda","defTime":"00:00"}],"models":[{"id":"alba","label":"Alba","emoji":"🌅","band":"sunrise","condition":"clear","color":{"A":0,"B":100,"W":0}},{"id":"alba-nuvoloso","label":"Alba nuvoloso","emoji":"🌅⛅","band":"sunrise","condition":"cloudy","color":{"A":0,"B":80,"W":0}},{"id":"mattina","label":"Mattina","emoji":"🌤️","band":"morning","condition":"clear","color":{"A":0,"B":100,"W":20}},{"id":"mattina-nuvoloso","label":"Mattina nuvoloso","emoji":"🌤️⛅","band":"morning","condition":"cloudy","color":{"A":0,"B":80,"W":16}},{"id":"picco","label":"Picco","emoji":"☀️","band":"day","condition":"clear","color":{"A":100,"B":100,"W":80}},{"id":"picco-nuvoloso","label":"Picco nuvoloso","emoji":"☀️⛅","band":"day","condition":"cloudy","color":{"A":80,"B":80,"W":64}},{"id":"pomeriggio","label":"Pomeriggio","emoji":"🌞","band":"afternoon","condition":"clear","color":{"A":50,"B":100,"W":20}},{"id":"pomeriggio-nuvoloso","label":"Pomeriggio nuvoloso","emoji":"🌞⛅","band":"afternoon","condition":"cloudy","color":{"A":40,"B":80,"W":16}},{"id":"tramonto","label":"Tramonto","emoji":"🌇","band":"sunset","condition":"clear","color":{"A":5,"B":25,"W":3}},{"id":"tramonto-nuvoloso","label":"Tramonto nuvoloso","emoji":"🌇⛅","band":"sunset","condition":"cloudy","color":{"A":4,"B":20,"W":2}},{"id":"spento","label":"Spento","emoji":"⚫","off":true,"hold":true},{"id":"fx-nuvole-lente","label":"Nuvole lente","emoji":"☁️","band":"day","group":"Effetti","color":{"A":48,"B":80,"W":56},"fx":{"name":"clouds","intensity":45,"speed":20}},{"id":"fx-nuvole-veloci","label":"Nuvole veloci","emoji":"🌬️","band":"day","group":"Effetti","color":{"A":48,"B":80,"W":56},"fx":{"name":"clouds","intensity":50,"speed":85}},{"id":"fx-pioggia","label":"Pioggia","emoji":"🌧️","band":"day","group":"Effetti","color":{"A":9,"B":45,"W":23},"fx":{"name":"rain","intensity":50,"speed":50}},{"id":"fx-fulmini","label":"Fulmini","emoji":"⚡","band":"day","group":"Effetti","color":{"A":4,"B":35,"W":11},"fx":{"name":"lightning","intensity":50,"speed":50}},{"id":"fx-temporale","label":"Temporale","emoji":"⛈️","band":"day","group":"Effetti","color":{"A":3,"B":30,"W":6},"fx":{"name":"storm","intensity":60,"speed":50}},{"id":"fx-riflessi","label":"Riflessi","emoji":"〰️","band":"day","group":"Effetti","color":{"A":36,"B":90,"W":81},"fx":{"name":"ripple","intensity":35,"speed":50}},{"id":"fx-nebbia","label":"Nebbia","emoji":"🌫️","band":"day","group":"Effetti","color":{"A":12,"B":36,"W":24},"fx":{"name":"fog","intensity":40,"speed":30}},{"id":"optimal-alba","label":"Optimal alba","emoji":"🌅","band":"day","group":"Optimal","color":{"A":0,"B":60,"W":20}},{"id":"optimal-mattina","label":"Optimal mattina","emoji":"🌤️","band":"day","group":"Optimal","color":{"A":10,"B":100,"W":50}},{"id":"optimal-picco","label":"Optimal picco","emoji":"☀️","band":"day","group":"Optimal","color":{"A":60,"B":100,"W":80}},{"id":"optimal-pomeriggio","label":"Optimal pomeriggio","emoji":"🌞","band":"day","group":"Optimal","color":{"A":30,"B":100,"W":50}},{"id":"moonlight-sfumata","label":"Moonlight (sfumata)","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.3,"W":0},"fade":{"I":30,"O":30}},{"id":"fase-lunare","label":"Fase lunare","emoji":"🌗","band":"night","group":"Notte","color":{"A":0,"B":0.3,"W":0},"fade":{"I":30,"O":30},"fx":{"name":"moon"}},{"id":"moonlight-02","label":"Moonlight 0,2%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.2,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-04","label":"Moonlight 0,4%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.4,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-06","label":"Moonlight 0,6%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.6,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-08","label":"Moonlight 0,8%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.8,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-1","label":"Moonlight 1%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":1,"W":0},"fade":{"I":30,"O":30}},{"id":"custom","label":"Custom","emoji":"🎨","band":"day","custom":true}],"presets":[{"id":"intermedia","name":"Barriera intermedia","emoji":"🪸","sel":{"alba":"alba","mattina":"mattina","picco":"picco","pomeriggio":"pomeriggio","tramonto":"tramonto","notte":"fase-lunare"},"times":{"alba":"10:00","mattina":"11:00","picco":"13:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}},{"id":"profonda","name":"Barriera profonda","emoji":"🐚","sel":{"alba":"alba-nuvoloso","mattina":"mattina-nuvoloso","picco":"picco-nuvoloso","pomeriggio":"pomeriggio-nuvoloso","tramonto":"tramonto-nuvoloso","notte":"fase-lunare"},"times":{"alba":"10:00","mattina":"11:00","picco":"13:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}},{"id":"plenilunio","name":"Notte di plenilunio","emoji":"🌕","sel":{"alba":"alba","mattina":"mattina","picco":"picco","pomeriggio":"pomeriggio-nuvoloso","tramonto":"tramonto","notte":"fase-lunare"},"times":{"alba":"10:00","mattina":"11:00","picco":"13:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}},{"id":"optimal","name":"Optimal","emoji":"🎯","sel":{"alba":"optimal-alba","mattina":"optimal-mattina","picco":"optimal-picco","pomeriggio":"optimal-pomeriggio","tramonto":"tramonto","notte":"fase-lunare"},"times":{"alba":"09:00","mattina":"10:00","picco":"12:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}}]}};</script>
-  <script src="@@BASE@@js/install.js?v=da259023"></script>
-  <script src="@@BASE@@js/common.js?v=da259023"></script>
-  <script src="@@BASE@@js/ambient.js?v=da259023"></script>
-  <script src="@@BASE@@js/main.js?v=da259023"></script>
-  <script src="@@BASE@@js/livebar.js?v=da259023"></script>
-  <script src="@@BASE@@js/vendor/dayrhythm.min.js?v=da259023"></script>
-  <script src="@@BASE@@js/fine-range.js?v=da259023"></script>
-  <script src="@@BASE@@js/color-types.js?v=da259023"></script>
+  <script src="@@BASE@@js/install.js?v=a2bea56d"></script>
+  <script src="@@BASE@@js/common.js?v=a2bea56d"></script>
+  <script src="@@BASE@@js/ambient.js?v=a2bea56d"></script>
+  <script src="@@BASE@@js/main.js?v=a2bea56d"></script>
+  <script src="@@BASE@@js/livebar.js?v=a2bea56d"></script>
+  <script src="@@BASE@@js/vendor/dayrhythm.min.js?v=a2bea56d"></script>
+  <script src="@@BASE@@js/fine-range.js?v=a2bea56d"></script>
+  <script src="@@BASE@@js/color-types.js?v=a2bea56d"></script>
   
-  <script src="@@BASE@@js/home.js?v=da259023"></script>
+  <script src="@@BASE@@js/home.js?v=a2bea56d"></script>
   
-  <script src="@@BASE@@js/color.js?v=da259023"></script>
+  <script src="@@BASE@@js/color.js?v=a2bea56d"></script>
   
-  <script src="@@BASE@@js/schedule.js?v=da259023"></script>
+  <script src="@@BASE@@js/schedule.js?v=a2bea56d"></script>
   
-  <script src="@@BASE@@js/lampinfo.js?v=da259023"></script>
+  <script src="@@BASE@@js/lampinfo.js?v=a2bea56d"></script>
   
-  <script src="@@BASE@@js/settings.js?v=da259023"></script>
+  <script src="@@BASE@@js/settings.js?v=a2bea56d"></script>
   
-  <script src="@@BASE@@js/logs.js?v=da259023"></script>
+  <script src="@@BASE@@js/logs.js?v=a2bea56d"></script>
   
-  <script src="@@BASE@@js/oscilloscope.js?v=da259023"></script>
+  <script src="@@BASE@@js/oscilloscope.js?v=a2bea56d"></script>
   
-  <script src="@@BASE@@js/experimental.js?v=da259023"></script>
+  <script src="@@BASE@@js/experimental.js?v=a2bea56d"></script>
   
-  <script src="@@BASE@@js/router.js?v=da259023"></script>
+  <script src="@@BASE@@js/router.js?v=a2bea56d"></script>
 </body>
 </html>

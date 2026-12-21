@@ -21,7 +21,7 @@ Pages.settings = function ({ byId }) {
   async function saveSettings() {
     const btn = byId('btn-save'), label = btn.textContent;
     btn.disabled = true;
-    btn.textContent = 'Caricamento...';
+    btn.textContent = 'Salvo…';
     try {
       await postJson('/api/settings', {
         device: { uiUrl: byId('ui-url').value.trim(), timezone: byId('tz-select').disabled ? undefined : byId('tz-select').value },
@@ -36,11 +36,11 @@ Pages.settings = function ({ byId }) {
 
   async function testConnection() {
     const btn = byId('btn-test'), result = byId('test-result');
-    const show = (text, color) => { result.textContent = text; result.className = 'flex items-center text-sm font-medium px-3 ' + color; };
+    const show = (text, color) => { result.textContent = text; result.dataset.tone = color; };
     btn.disabled = true;
-    show('...', 'text-gray-400');
-    try { await postJson('/api/settings/test-connection'); show('✓ Connesso', 'text-emerald-500'); }
-    catch (e) { show('✗ Non raggiungibile', 'text-red-500'); }
+    show('Provo…', '');
+    try { await postJson('/api/settings/test-connection'); show('Connessa', 'ok'); }
+    catch (e) { show('Non raggiungibile', 'danger'); }
     finally { btn.disabled = false; }
   }
 

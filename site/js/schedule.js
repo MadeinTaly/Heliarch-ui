@@ -48,7 +48,7 @@ Pages.schedule = function (ctx) {
     });
     var val = function (k) { var n = q(k); return n ? n.querySelector('.sm-val').textContent : ''; };
     var mins = function (k) { var n = q(k); return n ? n.querySelector('input').value + '′' : ''; };
-    var sum = { col: 'A ' + val('A') + ' · B ' + val('B') + ' · W ' + val('W'),
+    var sum = { col: val('A') + ' ' + val('B') + ' ' + val('W'),
       fade: !on ? 'no' : timed ? mins('I') + ' / ' + mins('O') : 'sì',
       fx: fx ? fx.options[fx.selectedIndex].text : '' };
     Array.prototype.forEach.call(root.querySelectorAll('.sm-head'), function (h) {
@@ -134,7 +134,7 @@ Pages.schedule = function (ctx) {
     var groupOf = {};
     var ordered = ASSETS.filter(function (a) { return a.custom; }).concat(ASSETS.filter(function (a) { return !a.custom; }));
     return ordered.map(function (a) {
-      var m = { id: a.id, label: a.label, icon: a.emoji, off: !!a.off, preview: previewCss };
+      var m = { id: a.id, label: a.label, off: !!a.off, preview: previewCss };
       if (!a.off) { m.fields = FIELDS; m.defaults = assetColor(a) || { A: 0, B: 60, W: 18, F: true, T: false, I: 0, O: 0, X: '', XI: 50, XS: 50 }; }
       if (a.group && !groupOf[a.group]) { groupOf[a.group] = a.id; m.classes = 'sm-grp'; }
       return m;
@@ -148,23 +148,23 @@ Pages.schedule = function (ctx) {
   var assetMatching = function (v) {
     return ASSETS.find(function (a) { return !a.custom && !a.off && sameColor(v, assetColor(a)); });
   };
-  var styles = ':host{--dr-tint-opacity:1}.dr-slot{color:var(--dr-slot-ink,inherit)}' +
+  var styles = ':host{--dr-tint-opacity:1}.dr-slot{color:var(--dr-slot-ink,inherit)}.dr-slot-time{color:inherit!important;font-weight:600}.dr-presets-group>.dr-presets-label:only-child{font-size:0!important}.dr-presets-group>.dr-presets-label:only-child::after{content:"Nessuna salvata";font-size:.8rem}' +
     '.sm-divider{grid-column:1/-1;margin-top:.8rem;padding-bottom:.25rem;border-bottom:1px solid currentColor;' +
     'opacity:.65;font-size:.75rem;font-weight:600}' +
     '.sm-fade{display:flex;align-items:center;gap:.7rem;min-height:2.5rem}.sm-fade-sub{padding-left:1.4rem}' +
-    '.sm-fade input[type=checkbox]{width:1.5rem;height:1.5rem;margin:0;flex:none;accent-color:#10b981}' +
+    '.sm-fade input[type=checkbox]{width:1.5rem;height:1.5rem;margin:0;flex:none;accent-color:var(--dr-accent)}' +
     '.sm-fade-I span:first-child,.sm-fade-O span:first-child{min-width:4.5rem}' +
     '.sm-fade input[type=number]{width:5rem;height:2.3rem;font:inherit;text-align:end;padding:0 .4rem}' +
     '.sm-fade select{flex:1;min-width:0;height:2.3rem;font:inherit}.sm-fade input[type=range]{flex:1;min-width:0}' +
     '.sm-fade-X span:first-child,.sm-fade-XI span:first-child,.sm-fade-XS span:first-child{min-width:5.5rem}' +
     '.sm-ch>span:first-child{min-width:4rem}.sm-ch input{flex:1;min-width:0}.sm-ch>span:nth-child(3){min-width:3.2rem;text-align:end}' +
     '.sm-head{display:flex;align-items:center;gap:.6rem;width:100%;margin:.4rem 0 .2rem;padding:.35rem 0;border:0;' +
-    'border-bottom:1px solid rgb(255 255 255/.12);background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer;text-align:start}' +
+    'border-bottom:1px solid var(--dr-border);background:none;color:inherit;font:inherit;font-weight:600;cursor:pointer;text-align:start}' +
     '.sm-head::before{content:"▾";transition:transform .15s}.sm-head[aria-expanded=false]::before{transform:rotate(-90deg)}' +
     '.sm-sum{margin-inline-start:auto;font-weight:400;font-size:.8rem;opacity:.6}' +
     '.fr{flex:1;min-width:0;display:flex;flex-direction:column}.fr input{width:100%;margin:0}.fr-ticks{height:7px;margin:2px 8px 0;opacity:.6;background:linear-gradient(90deg,currentColor 1px,transparent 1px) 0 0/calc((100% - 1px) / var(--n)) 100% repeat-x}.fr-scale{display:flex;justify-content:space-between;font-size:.7rem;opacity:.6;margin:1px 4px 0}' +
     '.sm-fine{flex:none;font:inherit;font-size:.7rem;padding:.15rem .4rem;border:1px solid currentColor;border-radius:.4rem;' +
-    'background:none;color:inherit;opacity:.55;cursor:pointer}.sm-fine[aria-pressed=true]{opacity:1;background:#3b82f6;border-color:#3b82f6;color:#fff}';
+    'background:none;color:inherit;opacity:.55;cursor:pointer}.sm-fine[aria-pressed=true]{opacity:1;background:var(--dr-accent);border-color:var(--dr-accent);color:var(--dr-surface)}';
   function addDividers(root) {
     Array.prototype.forEach.call(root.querySelectorAll('.dr-model-option.sm-grp'), function (b) {
       var prev = b.previousElementSibling;
@@ -204,7 +204,7 @@ Pages.schedule = function (ctx) {
     origin: 'midnight', styles: styles, renderers: { field: fadeField },
     messages: { nowLabel: 'Ora lampada', title: 'Il ritmo della luce', presetsLabel: 'Preset', daysLabel: 'Le mie giornate' },
     models: buildModels(), storage: storage,
-    presets: SM.presets.map(function (p) { return { id: p.id, label: p.name, icon: p.emoji, group: p.group || 'Base', slots: presetSlots(p) }; })
+    presets: SM.presets.map(function (p) { return { id: p.id, label: p.name, group: p.group, slots: presetSlots(p) }; })
   };
   el.config = cfg;
 
@@ -227,7 +227,7 @@ Pages.schedule = function (ctx) {
   });
   // ---- anteprima a curve (barra colore + Ambra/Blu/Bianco, cursore sull'ora della lampada) ----
   var curve = $('sm-curve');
-  function rgb(c) { return 'rgb(' + Math.round(c.Amber * 2 + c.White * 1.6) + ',' + Math.round(c.Amber * .7 + c.White * 1.9 + c.Blue * .3) + ',' + Math.round(c.Blue * 2.4 + c.White * 1.5) + ')'; }
+  function rgb(c) { return 'rgb(' + lightRgb(c.Amber, c.Blue, c.White) + ')'; }
   // Ora della lampada (da /api/home) che avanza col clock locale; senza, quella del browser.
   var lampClock = null;
   function lampSec() {
@@ -263,7 +263,7 @@ Pages.schedule = function (ctx) {
     if (hoverX != null) {
       var hx = Math.max(0, Math.min(w - 1, Math.round(hoverX * dpr))), hc = cols[hx], min = Math.floor(hx / w * 1440);
       var label = String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0') +
-        '  A ' + Math.round(hc.Amber) + '  B ' + Math.round(hc.Blue) + '  W ' + Math.round(hc.White);
+        '  Ambra ' + Math.round(hc.Amber) + '  Blu ' + Math.round(hc.Blue) + '  Bianco ' + Math.round(hc.White);
       g.fillStyle = '#ffffffaa'; g.fillRect(hx, 0, 1 * dpr, h);
       g.font = (12 * dpr) + 'px system-ui,sans-serif';
       var tw = g.measureText(label).width + 12 * dpr, tx = Math.min(Math.max(hx - tw / 2, 0), w - tw), ty = h * .36;
@@ -282,30 +282,25 @@ Pages.schedule = function (ctx) {
   ctx.every(drawCurve, 60000);
   setTimeout(drawCurve, 800);
 
-  el.addEventListener('error', function (e) { $('sm-status').textContent = '✕ ' + ((e.detail.error && e.detail.error.message) || e.detail.source); });
+  el.addEventListener('error', function (e) { $('sm-status').textContent = 'Errore: ' + ((e.detail.error && e.detail.error.message) || e.detail.source); });
 
   // ---- apply bar ----
   var dirty = false;
   ctx.unsaved = function () { return dirty; };
-  var lastApply = null;  // { time, steps } dell'ultimo invio da questa pagina
   function setDirty(v) {
     dirty = v;
-    $('sm-dirty').classList.toggle('hidden', !dirty);
-    if (!lastApply) return;
-    var b = $('sm-apply-status');
-    b.textContent = '✓ Ultimo invio: ' + lastApply.time + ' · ' + lastApply.steps + ' step' + (dirty ? ' · modifiche non applicate' : '');
-    b.className = 'text-xs text-green-600 dark:text-green-400';
+    $('sm-dirty').hidden = !dirty;
+    if (dirty) $('sm-status').textContent = '';
   }
   $('sm-apply').onclick = async function () {
     var btn = $('sm-apply'), st = $('sm-status');
     if (!(await confirmStopsExperimental('applicare la giornata'))) return;
-    btn.disabled = true; st.textContent = 'Invio...';
+    btn.disabled = true; st.textContent = 'Invio…';
     try {
       var sent = toSelection(), d = await postJson('/api/schedule/compose', { selection: sent });
-      st.textContent = '✓ Applicato — ' + d.steps + ' step' + (d.warning ? ' ⚠ ' + d.warning : '');
-      lastApply = { time: new Date().toTimeString().slice(0, 8), steps: d.steps };
       setDirty(JSON.stringify(toSelection()) !== JSON.stringify(sent));  // modifiche fatte durante l'invio
-    } catch (e) { st.textContent = '✕ ' + e.message; }
+      st.textContent = 'Applicata alle ' + new Date().toTimeString().slice(0, 5) + (d.warning ? '. ' + d.warning : '');
+    } catch (e) { st.textContent = 'Non applicata: ' + e.message; }
     btn.disabled = false;
   };
 

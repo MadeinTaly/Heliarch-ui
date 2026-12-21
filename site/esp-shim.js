@@ -67,15 +67,20 @@
       return p;
     };
 
-    // Storico temperatura/ventola/luci: l'ESP non ne tiene, lo accumula questo browser.
+    // Storico temperatura/ventola/luci: lo tiene l'ESP dal firmware 1.2.0, in RAM. Quello raccolto da questo browser copre
+    // i firmware vecchi e il tempo prima dell'ultimo riavvio.
     function noteSample(st) {
       const h = store.get('hist', []), last = h[h.length - 1];
       if (last && now() - last.at < HIST_EVERY_MS) return;
       h.push({ at: now(), tempC: num(st.temp), fan: st.fan && st.fan.rpm >= 0 ? st.fan.rpm : null, color: toColor(st.out || {}), mode: st.mode, effect: st.effect || null });
       store.set('hist', h.slice(-HIST_MAX));
     }
-    function history() {
-      const samples = store.get('hist', []);
+    async function history() {
+      let samples = store.get('hist', []);
+      try {
+        const rows = ((await call('GET', '/api/history')).samples || []).map((s) => ({ at: s.at * 1000, tempC: num(s.temp), fan: s.rpm >= 0 ? s.rpm : null, color: toColor(s), mode: s.mode, effect: s.effect || null }));
+        if (rows.length) samples = [...samples.filter((s) => s.at < rows[0].at), ...rows].slice(-HIST_MAX);
+      } catch (e) { /* firmware prima della 1.2.0: solo lo storico del browser */ }
       const range = (k) => { const v = samples.map((s) => s[k]).filter(Number.isFinite); return v.length ? { min: Math.min(...v), max: Math.max(...v), avg: v.reduce((a, b) => a + b, 0) / v.length } : null; };
       const th = { alertThreshold: 55, protection: { active: false, lockout: false, since: null, cycles24h: 0 } };
       if (!samples.length) return { samples, ...th };

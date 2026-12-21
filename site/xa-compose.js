@@ -201,7 +201,7 @@ const EXTRA = [
     ['fx-temporale', 'Temporale', '⛈️', 3, 30, 6, { name: 'storm', intensity: 60, speed: 50 }],
     ['fx-riflessi', 'Riflessi', '〰️', 36, 90, 81, { name: 'ripple', intensity: 35, speed: 50 }],
     ['fx-nebbia', 'Nebbia', '🌫️', 12, 36, 24, { name: 'fog', intensity: 40, speed: 30 }]]],
-  // Utopya: B = indaco 420 nm, il blu 450 nm utile alla fotosintesi viene dal bianco; ambra ~590 nm rende poco e scalda.
+  // Utopya: B = indaco 420 nm, il blu 450 nm utile alla fotosintesi viene dal bianco; ambra (LED a fosfori) rende poco e scalda.
   ['Optimal', 'day', [
     ['optimal-alba', 'Optimal alba', '🌅', 0, 60, 20],
     ['optimal-mattina', 'Optimal mattina', '🌤️', 10, 100, 50],

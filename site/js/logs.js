@@ -6,36 +6,24 @@ Pages.logs = function ({ byId: $, every }) {
 
   var FILTERS = [
     { key: '', label: 'Tutti' },
-    { key: 'info', label: 'Info+' },
-    { key: 'warn', label: 'Warn+' },
+    { key: 'info', label: 'Da info in su' },
+    { key: 'warn', label: 'Avvisi ed errori' },
     { key: 'error', label: 'Solo errori' }
   ];
   var active = '';
 
-  // stile per livello: [classe riga, classe badge, testo badge]
-  var STYLE = {
-    debug: ['', 'bg-gray-200 text-gray-600 dark:bg-ocean-700 dark:text-gray-300', 'DBG'],
-    info:  ['', 'bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300', 'INFO'],
-    warn:  ['bg-amber-50 dark:bg-amber-900/10', 'bg-amber-200 text-amber-800 dark:bg-amber-800/50 dark:text-amber-200', 'WARN'],
-    error: ['bg-red-50 dark:bg-red-900/10', 'bg-red-200 text-red-800 dark:bg-red-800/50 dark:text-red-200', 'ERR']
-  };
+  var LEVEL = { debug: 'Debug', info: 'Info', warn: 'Avviso', error: 'Errore' };
 
   function hhmmss(ts) { try { return new Date(ts).toTimeString().slice(0, 8); } catch (e) { return ''; } }
 
   function render(logs) {
     var list = $('log-list'); list.innerHTML = '';
-    if (!logs.length) { $('log-empty').classList.remove('hidden'); return; }
-    $('log-empty').classList.add('hidden');
+    $('log-empty').hidden = !!logs.length;
     // più recenti in cima
     logs.slice().reverse().forEach(function (e) {
-      var st = STYLE[e.level] || STYLE.info;
-      var row = el('div', 'px-3 py-2 flex gap-2 items-start ' + st[0]);
-      row.appendChild(el('span', 'text-gray-400 shrink-0', hhmmss(e.ts)));
-      row.appendChild(el('span', 'shrink-0 px-1.5 rounded text-[10px] font-bold self-center ' + st[1], st[2]));
-      row.appendChild(el('span', 'shrink-0 text-purple-500 dark:text-purple-300', escapeHtml(e.tag)));
-      var body = el('div', 'flex-1 min-w-0');
-      body.appendChild(el('div', 'text-gray-700 dark:text-gray-200 break-words', escapeHtml(e.msg)));
-      row.appendChild(body);
+      var row = el('div', 'lg-row');
+      row.dataset.level = e.level;
+      row.append(el('time', '', hhmmss(e.ts)), el('b', '', LEVEL[e.level] || LEVEL.info), el('span', '', escapeHtml(e.msg)));
       list.appendChild(row);
     });
   }
@@ -48,9 +36,8 @@ Pages.logs = function ({ byId: $, every }) {
   function renderFilters() {
     var box = $('log-filters'); box.innerHTML = '';
     FILTERS.forEach(function (f) {
-      var b = el('button', 'px-3 py-1 rounded-lg border ' +
-        (f.key === active ? 'border-blue-500 bg-blue-50 dark:bg-blue-900/30 text-blue-600 dark:text-blue-300 font-semibold'
-                          : 'border-gray-200 dark:border-ocean-600 text-gray-500 hover:bg-gray-50 dark:hover:bg-ocean-700'), f.label);
+      var b = el('button', 'pg-chip', f.label);
+      b.type = 'button'; b.setAttribute('aria-pressed', f.key === active);
       b.onclick = function () { active = f.key; renderFilters(); load(); };
       box.appendChild(b);
     });
