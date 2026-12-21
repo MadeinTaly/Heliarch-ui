@@ -14,6 +14,7 @@
     });
     all('.dev-dot-label', (el) => { el.textContent = on ? 'online' : 'offline'; });
     all('#status-dot, #status-dot-mobile', (el) => { el.className = 'w-2 h-2 rounded-full ' + (on ? 'bg-emerald-400' : 'bg-red-400') + ' shrink-0'; });
+    const dot = document.getElementById('status-dot'); if (dot) dot.style.background = on ? '#4fd1a1' : '#ff7a6b';
     document.getElementById('status-text').textContent = on ? 'Connessa' : 'Non raggiungibile';
     if (on && Date.now() > heldUntil) showPower(!d.lampOff);
   });
