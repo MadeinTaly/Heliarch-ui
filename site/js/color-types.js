@@ -9,7 +9,7 @@ function initTypePicker($, setSlider) {
     b.type = 'button'; b.dataset.id = t.id;
     b.className = 'cl-tile';
     var sw = document.createElement('span');
-    sw.style.background = lightTint(t.color || {}) || '#071a1c';
+    sw.style.background = lightTint(t.color || {}) || '#0a1230';
     var name = document.createElement('span'); name.textContent = t.label;
     b.append(sw, name);
     return b;

@@ -153,10 +153,24 @@ Pages.schedule = function (ctx) {
     // Preset e giornate salvate: una riga ciascuno che scorre, cosi' curva e fasce restano in vista.
     '.dr-root .dr-presets{flex-wrap:nowrap}.dr-presets-group{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding:3px;margin:0 -3px}.dr-presets-group>*{flex-shrink:0}.dr-preset-row{flex-wrap:nowrap!important}' +
     '@container dr (max-width:420px){.dr-toolbar .dr-button{padding-inline:.7rem!important;font-size:.8em!important}}' +
-    '.dr-slot,.dr-slot-tint{border-radius:4px!important}.dr-slot{color:var(--sm-ink,var(--dr-slot-ink,inherit))}.dr-slot-tint{overflow:hidden;background:var(--sm-flow,var(--dr-slot-color))!important}' +
-    // Chiarori che scorrono piano, tanto piu' visibili quanta piu' luce c'e'.
-    '.dr-slot-tint::before{content:"";position:absolute;inset:-40%;opacity:var(--sm-lum,0);background:radial-gradient(38% 45% at 30% 35%,rgb(255 255 255/.3),transparent),radial-gradient(34% 40% at 72% 68%,rgb(255 255 255/.22),transparent);animation:sm-drift 11s ease-in-out infinite alternate}' +
-    '@keyframes sm-drift{from{transform:translate(-14%,-8%) rotate(-5deg)}to{transform:translate(14%,8%) rotate(6deg)}}@media (prefers-reduced-motion:reduce){.dr-slot-tint::before{animation:none}}' +
+    // Un solo cielo continuo: gli angoli appena arrotondati sono della colonna, non delle fasce.
+    '.dr-track{clip-path:inset(0 round 4px);isolation:isolate}.dr-slot{border-radius:0!important;color:#fff}.dr-slot:not([data-invalid]){border-width:0!important;box-shadow:none!important}' +
+    '.dr-slot-tint{background:var(--sm-flow,var(--dr-slot-color))!important}' +
+    // Notte: stelle, che spariscono con la luce e verso i bordi della fascia.
+    '.dr-slot-tint::after{content:"";position:absolute;inset:0;opacity:calc(1 - var(--sm-lum,1)*4);background:radial-gradient(circle at 22px 51px,#fff 0 .6px,transparent 1.3px) 0 0/173px 139px,radial-gradient(circle at 96px 78px,#cfe0ff 0 .9px,transparent 1.8px) 0 0/211px 167px,radial-gradient(circle at 48px 22px,#9fb8e8 0 .6px,transparent 1.3px) 0 0/127px 109px,radial-gradient(circle at 61px 97px,#b9ccf5 0 .5px,transparent 1.2px) 0 0/89px 131px;' +
+    '-webkit-mask:linear-gradient(transparent,#000 3rem calc(100% - 3rem),transparent);mask:linear-gradient(transparent,#000 3rem calc(100% - 3rem),transparent)}' +
+    // Chiarori che scorrono piano su tutta la giornata; in overlay la notte resta buia.
+    '.dr-track::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;mix-blend-mode:overlay;background:radial-gradient(42% 17% at 34% 40%,rgb(255 255 255/.32),transparent),radial-gradient(38% 15% at 66% 60%,rgb(255 255 255/.26),transparent);animation:sm-drift 13s ease-in-out infinite alternate}' +
+    '@keyframes sm-drift{from{transform:translate(-9%,-5%)}to{transform:translate(9%,5%)}}@media (prefers-reduced-motion:reduce){.dr-track::after{animation:none}}' +
+    // Testo sempre bianco: il velo scuro sotto lo tiene leggibile anche a mezzogiorno.
+    '.dr-slot-content{z-index:3;text-shadow:0 1px 3px rgb(0 10 40/.55)}.dr-track::before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,rgb(0 12 44/.46),rgb(0 12 44/.36) 50%,transparent 85%)}.dr-track[data-orient=horizontal]::before{background:linear-gradient(rgb(0 12 44/.46) 30%,transparent 80%)}' +
+    '.dr-track[data-orient=vertical] .dr-slot-content{align-items:flex-start!important;padding:.35rem .8rem!important}.dr-track[data-orient=vertical] :is(.dr-slot-time,.dr-slot-label){line-height:1.35rem}' +
+    '.dr-slot-tail .dr-slot-time{opacity:.6}' +
+    '.dr-slot-icon svg{width:2.1rem!important;height:2.1rem!important;color:#f4f1e4;filter:drop-shadow(0 0 5px rgb(190 210 255/.75)) drop-shadow(0 0 16px rgb(130 165 255/.6))}' +
+    '.dr-handle{z-index:4!important}.dr-handle-grip{background:#fff!important}.dr-track[data-orient=vertical] .dr-handle-grip{height:3px!important}.dr-track .dr-slot-model{padding-block:0!important}' +
+    // La linea passa sotto testi e luna.
+    '.dr-now-line{background:#e8432f!important}.dr-now-badge{background:#e8432f!important;color:#0a1230!important;font-weight:700}' +
+    '.dr-track[data-orient=vertical] .dr-now-line .dr-now-badge{inset:50% 4rem auto auto;transform:translateY(-50%)}.dr-track[data-orient=horizontal] .dr-now-line .dr-now-badge{top:auto;bottom:.4rem}' +
     '.dr-slot-time{color:inherit!important;font-weight:600!important}.dr-presets-group>.dr-presets-label:only-child{font-size:0!important}.dr-presets-group>.dr-presets-label:only-child::after{content:"Nessuna salvata";font-size:.8rem}' +
     '.sm-divider{grid-column:1/-1;margin-top:.8rem;padding-bottom:.25rem;border-bottom:1px solid currentColor;' +
     'opacity:.65;font-size:.75rem;font-weight:600}' +
@@ -211,7 +225,7 @@ Pages.schedule = function (ctx) {
   var cfg = {
     locale: 'it', theme: window.DR_THEME_OVERPRINT || 'organic', timeFormat: '24h', minSlots: 2, snap: 5, minGap: 30, credits: 'minimal',
     origin: 'midnight', styles: styles, renderers: { field: fadeField },
-    messages: { nowLabel: 'Ora lampada', title: 'Il ritmo della luce', presetsLabel: 'Preset', daysLabel: 'Le mie giornate' },
+    messages: { nowLabel: 'Adesso', title: 'Il ritmo della luce', presetsLabel: 'Preset', daysLabel: 'Le mie giornate' },
     models: buildModels(), storage: storage,
     presets: SM.presets.map(function (p) { return { id: p.id, label: p.name, group: p.group, slots: presetSlots(p) }; })
   };
@@ -253,9 +267,8 @@ Pages.schedule = function (ctx) {
       var len = parseFloat(s.style.flexGrow) || 0, stops = [];   // minuti; i pezzi sono in ordine da mezzanotte
       var at = function (k) { return window.XA.colorAt(flowList, Math.min(86399, (from + len * k) * 60)); };
       for (var i = 0; i <= 16; i++) stops.push(rgb(at(i / 16)));
-      var mid = at(.5), lin = lightRgb(mid.Amber, mid.Blue, mid.White).split(' ').map(function (v) { return Math.pow(v / 255, 2.2); });
+      var mid = at(.5);
       s.style.setProperty('--sm-flow', 'linear-gradient(' + dir + ',' + stops.join(',') + ')');
-      s.style.setProperty('--sm-ink', .2126 * lin[0] + .7152 * lin[1] + .0722 * lin[2] > .18 ? '#111' : '#fff');
       s.style.setProperty('--sm-lum', Math.sqrt(Math.max(mid.Amber, mid.Blue, mid.White) / 100).toFixed(2));
       from += len;
     });
@@ -271,31 +284,31 @@ Pages.schedule = function (ctx) {
     if (sp) {
       sp.style.display = 'none';
       if (curve.previousSibling !== sp) sp.parentNode.insertBefore(curve, sp.nextSibling);
-      curve.style.cssText = 'display:block;width:100%;height:130px;border-radius:14px;background:#0a1f20;margin:.25rem 0 .75rem';
+      curve.style.cssText = 'display:block;width:100%;height:130px;border-radius:14px;background:#0e1840;margin:.25rem 0 .75rem';
     }
     curve.hidden = false;
     var dpr = window.devicePixelRatio || 1, w = curve.width = curve.clientWidth * dpr, h = curve.height = 130 * dpr, g = curve.getContext('2d');
     g.clearRect(0, 0, w, h);
     var cols = [];
     for (var x = 0; x < w; x++) { cols[x] = window.XA.colorAt(list, x / w * 86400); g.fillStyle = rgb(cols[x]); g.fillRect(x, 0, 1, h * .32); }
-    [['Amber', '#efc775'], ['Blue', '#73bdeb'], ['White', '#e8f4f0']].forEach(function (ch) {
+    [['Amber', '#f2a541'], ['Blue', '#6f86f0'], ['White', '#f3ecdd']].forEach(function (ch) {
       g.strokeStyle = ch[1]; g.lineWidth = 2 * dpr; g.beginPath();
       for (var x = 0; x < w; x += 2) { var c = cols[x], y = h - 4 - c[ch[0]] / 100 * h * .6; x ? g.lineTo(x, y) : g.moveTo(x, y); }
       g.stroke();
     });
     var nx = lampSec() / 86400 * w;
-    g.fillStyle = '#fff'; g.fillRect(nx, 0, 2 * dpr, h);
-    g.font = (11 * dpr) + 'px system-ui,sans-serif'; g.textAlign = nx > w - 30 * dpr ? 'right' : 'left';
+    g.fillStyle = '#e8432f'; g.fillRect(nx, 0, 2 * dpr, h); g.fillStyle = '#fff';
+    g.font = (11 * dpr) + 'px "Alegreya Sans",system-ui,sans-serif'; g.textAlign = nx > w - 30 * dpr ? 'right' : 'left';
     g.fillText('ora', nx + (g.textAlign === 'left' ? 5 : -3) * dpr, 11 * dpr); g.textAlign = 'left';
     if (hoverX != null) {
       var hx = Math.max(0, Math.min(w - 1, Math.round(hoverX * dpr))), hc = cols[hx], min = Math.floor(hx / w * 1440);
       var label = String(Math.floor(min / 60)).padStart(2, '0') + ':' + String(min % 60).padStart(2, '0') +
         '  Ambra ' + Math.round(hc.Amber) + '  Blu ' + Math.round(hc.Blue) + '  Bianco ' + Math.round(hc.White);
       g.fillStyle = '#ffffffaa'; g.fillRect(hx, 0, 1 * dpr, h);
-      g.font = (12 * dpr) + 'px system-ui,sans-serif';
+      g.font = (12 * dpr) + 'px "Alegreya Sans",system-ui,sans-serif';
       var tw = g.measureText(label).width + 12 * dpr, tx = Math.min(Math.max(hx - tw / 2, 0), w - tw), ty = h * .36;
-      g.fillStyle = '#0c2324ee'; g.fillRect(tx, ty, tw, 20 * dpr);
-      g.fillStyle = '#eef8f4'; g.fillText(label, tx + 6 * dpr, ty + 14 * dpr);
+      g.fillStyle = '#0a1230ee'; g.fillRect(tx, ty, tw, 20 * dpr);
+      g.fillStyle = '#f3ecdd'; g.fillText(label, tx + 6 * dpr, ty + 14 * dpr);
     }
   }
   var onHover = function (e) { var r = curve.getBoundingClientRect(); hoverX = e.clientX - r.left; drawCurve(); };
