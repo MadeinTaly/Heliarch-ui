@@ -5,6 +5,7 @@ Pages.color = function ({ byId, signal }) {
   // Barre con zoom sui decimali: setSlider(k, v) e' l'unico modo di cambiarle da codice.
   const fineSet = {};
   ['amber', 'blue', 'white'].forEach(k => { fineSet[k] = fineRange(byId('slider-' + k), byId('fine-' + k)); });
+  const showLamp = lampView(byId('cl-lamp'));
   function setSlider(k, v) { fineSet[k](v); updatePreview(); }
   function updatePreview() {
     const a = +byId('slider-amber').value;
@@ -13,7 +14,8 @@ Pages.color = function ({ byId, signal }) {
 
     Object.entries({ amber: a, blue: b, white: w }).forEach(([k, v]) => { byId('val-' + k).textContent = String(v).replace('.', ',') + '%'; });
 
-    const tank = byId('cl-tank'), light = lightTint({ Amber: a, Blue: b, White: w });
+    const tank = byId('cl-tank'), c = { Amber: a, Blue: b, White: w }, light = lightTint(c);
+    showLamp(c);
     if (light) { tank.style.setProperty('--hm-light', light); delete tank.dataset.off; } else tank.dataset.off = '';
     if (byId('live-mode').checked && userMoved) queueLive();
   }

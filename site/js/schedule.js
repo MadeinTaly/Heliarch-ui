@@ -12,7 +12,7 @@ Pages.schedule = function (ctx) {
   var KEYS = [['A', 'Ambra', '#f59e0b'], ['B', 'Indaco', '#6f5fe8'], ['W', 'Bianco', '#9ca3af']];
   var FIELDS = KEYS.map(function (k) {
     return { key: k[0], type: 'range', label: k[1], min: 0, max: 100, step: 0.1, unit: '%', default: 0, accent: k[2] };
-  }).concat([{ key: 'F', type: 'toggle', label: 'Fade', default: true },
+  }).concat([{ key: 'F', type: 'toggle', label: 'Dissolvenza', default: true },
     { key: 'T', type: 'toggle', label: 'Temporizzata', default: false },
     { key: 'I', type: 'number', label: 'Entrata', min: 0, max: 720, step: 5, default: 0 },
     { key: 'O', type: 'number', label: 'Uscita', min: 0, max: 720, step: 5, default: 0 },
@@ -152,7 +152,7 @@ Pages.schedule = function (ctx) {
     // Preset e giornate salvate: una riga ciascuno che scorre, cosi' curva e fasce restano in vista.
     '.dr-root .dr-presets{flex-wrap:nowrap}.dr-presets-group{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding:3px;margin:0 -3px}.dr-presets-group>*{flex-shrink:0}.dr-preset-row{flex-wrap:nowrap!important}' +
     '@container dr (max-width:420px){.dr-toolbar .dr-button{padding-inline:.7rem!important;font-size:.8em!important}}' +
-    '.dr-slot{color:var(--dr-slot-ink,inherit)}.dr-slot-time{color:inherit!important;font-weight:600}.dr-presets-group>.dr-presets-label:only-child{font-size:0!important}.dr-presets-group>.dr-presets-label:only-child::after{content:"Nessuna salvata";font-size:.8rem}' +
+    '.dr-slot{color:var(--dr-slot-ink,inherit)}.dr-slot-time{color:inherit!important;font-weight:600!important}.dr-presets-group>.dr-presets-label:only-child{font-size:0!important}.dr-presets-group>.dr-presets-label:only-child::after{content:"Nessuna salvata";font-size:.8rem}' +
     '.sm-divider{grid-column:1/-1;margin-top:.8rem;padding-bottom:.25rem;border-bottom:1px solid currentColor;' +
     'opacity:.65;font-size:.75rem;font-weight:600}' +
     '.sm-fade{display:flex;align-items:center;gap:.7rem;min-height:2.5rem}.sm-fade-sub{padding-left:1.4rem}' +

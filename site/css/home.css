@@ -2,15 +2,15 @@
 
 /* La vasca: il colore arriva dall'alto come dalla plafoniera, il fondo e' la giornata. */
 .hm-tank { --hm-light: rgb(40 70 75); position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 1.4rem;
-  padding: 2.25rem 1.25rem 1rem; min-height: 25rem; align-content: end; color: #f1f7f5; background: #071a1c;
+  padding: 1.1rem 1.1rem 1rem; min-height: 25rem; align-content: space-between; color: #f1f7f5; background: #071a1c;
   border-radius: 1.75rem; box-shadow: 0 18px 40px -24px rgb(4 30 32 / 70%); }
-.hm-tank::before { content: ""; position: absolute; top: .7rem; left: 12%; right: 12%; height: 3px; border-radius: 3px;
-  background: var(--hm-light); box-shadow: 0 0 18px 3px var(--hm-light); opacity: .95; transition: background 1.5s, box-shadow 1.5s; }
+.hm-lamp { display: block; width: min(100%, 17rem); margin: 0 auto; aspect-ratio: 30 / 18.5; border-radius: .5rem; box-shadow: 0 10px 40px -4px var(--hm-light); }
+.hm-tank[data-off] .hm-lamp { box-shadow: none; }
 .hm-light { position: absolute; inset: 0; z-index: -1;
   background: radial-gradient(120% 75% at 50% -8%, var(--hm-light) 0%, transparent 72%),
               linear-gradient(180deg, transparent 55%, rgb(3 14 16 / 75%) 100%);
   transition: background 1.5s; }
-.hm-tank[data-off] .hm-light, .hm-tank[data-off]::before { opacity: .15; }
+.hm-tank[data-off] .hm-light { opacity: .15; }
 
 .hm-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
 .hm-mode { font-size: .9rem; font-weight: 600; opacity: .8; }

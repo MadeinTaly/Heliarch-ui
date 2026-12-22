@@ -24,7 +24,8 @@
 .pg-check small { display: block; font-weight: 400; color: var(--app-muted); }
 
 /* Colore: le barre stanno nella vasca, la luce sopra e' l'anteprima. */
-.cl-tank { min-height: 0; padding-top: 3.25rem; gap: 1.25rem; }
+.cl-tank { min-height: 0; gap: 1.1rem; }
+.cl-tank .hm-lamp { width: min(100%, 9.5rem); }
 .pg .cl-types { flex-shrink: 0; min-height: 2.75rem; padding: 0 1.1rem; border-radius: 999px; font-size: .9rem; font-weight: 650; color: #fff; background: rgb(0 0 0 / 30%); border: 1px solid rgb(255 255 255 / 35%); cursor: pointer; }
 .pg .cl-types:hover { background: rgb(0 0 0 / 50%); }
 .cl-rows { display: grid; gap: .9rem; padding: 1rem 1.1rem .8rem; border-radius: 1.1rem; background: rgb(3 14 16 / 62%); }

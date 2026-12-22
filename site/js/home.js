@@ -8,6 +8,7 @@ Pages.home = function ({ byId, signal, every }) {
   const dur = (s) => { const m = Math.max(1, Math.round(s / 60)); return m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min'; };
   const ago = (s) => s >= 86400 ? Math.floor(s / 86400) + ' g ' + Math.floor(s % 86400 / 3600) + ' h' : dur(s);
   const set = (id, v) => { byId(id).textContent = v; };
+  const showLamp = lampView(byId('hm-lamp'));
   let state = null, day = null, masterBusy = false;
 
   // Fasce dell'editor ordinate; quella in corso e la prossima all'ora della lampada.
@@ -54,7 +55,7 @@ Pages.home = function ({ byId, signal, every }) {
     state = d;
     const st = d.status, tank = byId('hm-tank');
     byId('hm-power').disabled = !st;
-    if (!st) { set('hm-mode', 'Non raggiungibile'); set('hm-now', 'Plafoniera offline'); set('hm-since', 'Controlla Wi-Fi e alimentazione: riprovo da solo.'); tank.dataset.off = ''; return; }
+    if (!st) { set('hm-mode', 'Non raggiungibile'); set('hm-now', 'Plafoniera offline'); set('hm-since', 'Controlla Wi-Fi e alimentazione: riprovo da solo.'); tank.dataset.off = ''; showLamp(null); return; }
     const exp = st.exp && st.exp.active;
     set('hm-mode', d.lampOff ? 'Spenta' : st.mode === 'MANUAL' ? 'Colore manuale' : exp ? `Ciclo experimental, luce al ${st.exp.factor}%` : 'Giornata in corso');
     if (d.lampOff) { set('hm-now', 'Lampada spenta'); set('hm-since', 'Accendi per riprendere la giornata.'); }
@@ -67,6 +68,7 @@ Pages.home = function ({ byId, signal, every }) {
       const v = Math.max(0, Math.min(100, c[K] || 0));
       set('hm-' + k, v >= 10 ? Math.round(v) : String(v).replace('.', ','));
     });
+    showLamp(d.lampOff ? null : c);
     const light = d.lampOff ? null : lightTint(c);
     if (light) { tank.style.setProperty('--hm-light', light); delete tank.dataset.off; } else tank.dataset.off = '';
     if (!masterBusy && st.master != null) { byId('hm-master').value = st.master; set('hm-master-val', Math.round(st.master) + '%'); }
