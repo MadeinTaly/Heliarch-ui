@@ -45,7 +45,9 @@ Pages.home = function ({ byId, signal, every }) {
     byId('hm-day-now').style.left = (sec / 864) + '%';
     set('hm-day-clock', state.time.slice(0, 5));
     const { cur, next } = slotsAt(sec);
-    const st = state.status;
+    const st = state.status, moon = byId('hm-moon');
+    moon.hidden = !(cur && cur.m.fx && cur.m.fx.name === 'moon' && st && st.mode === 'AUTO' && !state.lampOff);
+    if (!moon.hidden) moon.innerHTML = XA.moonSvg(XA.moonPhase(Date.now()));
     if (!next) { set('hm-next', day && day.list.length ? 'Giornata caricata sulla lampada (fasce non salvate dall\'editor).' : 'Nessuna giornata sulla lampada.'); return; }
     const wait = (next.sec - sec + 86400) % 86400;
     byId('hm-next').innerHTML = `Alle ${escapeHtml(next.time)} passa a <b>${escapeHtml(next.m.label || next.modelId)}</b>, tra ${dur(wait)}.`;
@@ -56,7 +58,7 @@ Pages.home = function ({ byId, signal, every }) {
     state = d; lampFx = runningEffect(d);
     const st = d.status, tank = byId('hm-tank');
     byId('hm-power').disabled = !st;
-    if (!st) { set('hm-mode', 'Non raggiungibile'); set('hm-now', 'Plafoniera offline'); set('hm-since', 'Controlla Wi-Fi e alimentazione: riprovo da solo.'); tank.dataset.off = ''; showLamp(null); return; }
+    if (!st) { set('hm-mode', 'Non raggiungibile'); set('hm-now', 'Plafoniera offline'); set('hm-since', 'Controlla Wi-Fi e alimentazione: riprovo da solo.'); tank.dataset.off = ''; byId('hm-moon').hidden = true; showLamp(null); return; }
     const exp = st.exp && st.exp.active;
     set('hm-mode', d.lampOff ? 'Spenta' : st.mode === 'MANUAL' ? 'Colore manuale' : exp ? `Ciclo experimental, luce al ${st.exp.factor}%` : 'Giornata in corso');
     if (d.lampOff) { set('hm-now', 'Lampada spenta'); set('hm-since', 'Accendi per riprendere la giornata.'); }

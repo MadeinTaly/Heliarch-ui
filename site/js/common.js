@@ -17,11 +17,15 @@ function showToast(message, type = 'success') {
   setTimeout(close, type === 'error' ? 7000 : 3000);
 }
 
-// Colore visto della somma dei tre LED (ambra, blu, bianco freddo): tinta normalizzata, luminosita' in radice (si vede anche il 5%).
+// Luce di ogni canale al 100%, in sRGB lineare: somma degli spettri dei suoi LED (6 ambra, 15 blu, 24 bianchi, stessa potenza
+// ciascuno), scalata sul totale. Conti e ipotesi in tests/ledColor.test.js; i valori negativi sono colori fuori dallo schermo.
+const LED_RGB = { A: [0.094, 0.0278, -0.0051], B: [-0.0773, 0.0244, 0.6581], W: [0.2334, 0.2741, 0.347] };
+
+// Colore della luce mescolata dai tre canali (0..100), luminosita' in radice (si vede anche il 5%).
 function lightRgb(a, b, w) {
-  const mix = [0, 1, 2].map((i) => a / 100 * [255, 170, 40][i] + b / 100 * [30, 80, 255][i] + w / 100 * [235, 245, 255][i]);
-  const peak = Math.max(...mix, 1), lum = Math.sqrt(Math.max(a, b, w, 0) / 100);
-  return mix.map((v) => Math.round(v / peak * 255 * lum)).join(' ');
+  const mix = [0, 1, 2].map((i) => (a * LED_RGB.A[i] + b * LED_RGB.B[i] + w * LED_RGB.W[i]) / 100);
+  const low = Math.min(...mix, 0), peak = Math.max(...mix) - low || 1, lum = Math.sqrt(Math.max(a, b, w, 0) / 100);
+  return mix.map((v) => Math.round(((v - low) / peak) ** (1 / 2.2) * 255 * lum)).join(' ');
 }
 
 // Tinta da anteprima: colore reale dei canali, mai sotto un quarto di luminosita' (se no la luce lunare e' nero). null = spenta.

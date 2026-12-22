@@ -135,6 +135,7 @@ Pages.schedule = function (ctx) {
     var ordered = ASSETS.filter(function (a) { return a.custom; }).concat(ASSETS.filter(function (a) { return !a.custom; }));
     return ordered.map(function (a) {
       var m = { id: a.id, label: a.label, off: !!a.off, preview: previewCss };
+      if (a.fx && a.fx.name === 'moon') m.icon = XA.moonSvg(XA.moonPhase(Date.now()));   // la luna di stanotte
       if (!a.off) { m.fields = FIELDS; m.defaults = assetColor(a) || { A: 0, B: 60, W: 18, F: true, T: false, I: 0, O: 0, X: '', XI: 50, XS: 50 }; }
       if (a.group && !groupOf[a.group]) { groupOf[a.group] = a.id; m.classes = 'sm-grp'; }
       return m;
@@ -152,7 +153,11 @@ Pages.schedule = function (ctx) {
     // Preset e giornate salvate: una riga ciascuno che scorre, cosi' curva e fasce restano in vista.
     '.dr-root .dr-presets{flex-wrap:nowrap}.dr-presets-group{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding:3px;margin:0 -3px}.dr-presets-group>*{flex-shrink:0}.dr-preset-row{flex-wrap:nowrap!important}' +
     '@container dr (max-width:420px){.dr-toolbar .dr-button{padding-inline:.7rem!important;font-size:.8em!important}}' +
-    '.dr-slot{color:var(--dr-slot-ink,inherit)}.dr-slot-time{color:inherit!important;font-weight:600!important}.dr-presets-group>.dr-presets-label:only-child{font-size:0!important}.dr-presets-group>.dr-presets-label:only-child::after{content:"Nessuna salvata";font-size:.8rem}' +
+    '.dr-slot,.dr-slot-tint{border-radius:4px!important}.dr-slot{color:var(--sm-ink,var(--dr-slot-ink,inherit))}.dr-slot-tint{overflow:hidden;background:var(--sm-flow,var(--dr-slot-color))!important}' +
+    // Chiarori che scorrono piano, tanto piu' visibili quanta piu' luce c'e'.
+    '.dr-slot-tint::before{content:"";position:absolute;inset:-40%;opacity:var(--sm-lum,0);background:radial-gradient(38% 45% at 30% 35%,rgb(255 255 255/.3),transparent),radial-gradient(34% 40% at 72% 68%,rgb(255 255 255/.22),transparent);animation:sm-drift 11s ease-in-out infinite alternate}' +
+    '@keyframes sm-drift{from{transform:translate(-14%,-8%) rotate(-5deg)}to{transform:translate(14%,8%) rotate(6deg)}}@media (prefers-reduced-motion:reduce){.dr-slot-tint::before{animation:none}}' +
+    '.dr-slot-time{color:inherit!important;font-weight:600!important}.dr-presets-group>.dr-presets-label:only-child{font-size:0!important}.dr-presets-group>.dr-presets-label:only-child::after{content:"Nessuna salvata";font-size:.8rem}' +
     '.sm-divider{grid-column:1/-1;margin-top:.8rem;padding-bottom:.25rem;border-bottom:1px solid currentColor;' +
     'opacity:.65;font-size:.75rem;font-weight:600}' +
     '.sm-fade{display:flex;align-items:center;gap:.7rem;min-height:2.5rem}.sm-fade-sub{padding-left:1.4rem}' +
@@ -212,7 +217,7 @@ Pages.schedule = function (ctx) {
   };
   el.config = cfg;
 
-  if (el.shadowRoot) new MutationObserver(function () { addDividers(el.shadowRoot); var sp = el.shadowRoot.querySelector('.dr-spectrum'); if (sp && sp.style.display !== 'none') redrawCurve(); }).observe(el.shadowRoot, { childList: true, subtree: true });
+  if (el.shadowRoot) new MutationObserver(function () { addDividers(el.shadowRoot); paintSlots(); var sp = el.shadowRoot.querySelector('.dr-spectrum'); if (sp && sp.style.display !== 'none') redrawCurve(); }).observe(el.shadowRoot, { childList: true, subtree: true });
 
   el.addEventListener('change', function (e) {
     setDirty(true);
@@ -238,11 +243,29 @@ Pages.schedule = function (ctx) {
     if (lampClock) return (lampClock.sec + (Date.now() - lampClock.at) / 1000) % 86400;
     var n = new Date(); return n.getHours() * 3600 + n.getMinutes() * 60 + n.getSeconds();
   }
+  // Ogni fascia prende la luce vera della sua durata: le rampe sfumano da una fascia all'altra invece di blocchi piatti.
+  var flowList = null;
+  function paintSlots() {
+    var track = flowList && el.shadowRoot && el.shadowRoot.querySelector('.dr-track');
+    if (!track) return;
+    var from = 0, dir = track.dataset.orient === 'vertical' ? '180deg' : '90deg';
+    track.querySelectorAll('.dr-slot').forEach(function (s) {
+      var len = parseFloat(s.style.flexGrow) || 0, stops = [];   // minuti; i pezzi sono in ordine da mezzanotte
+      var at = function (k) { return window.XA.colorAt(flowList, Math.min(86399, (from + len * k) * 60)); };
+      for (var i = 0; i <= 16; i++) stops.push(rgb(at(i / 16)));
+      var mid = at(.5), lin = lightRgb(mid.Amber, mid.Blue, mid.White).split(' ').map(function (v) { return Math.pow(v / 255, 2.2); });
+      s.style.setProperty('--sm-flow', 'linear-gradient(' + dir + ',' + stops.join(',') + ')');
+      s.style.setProperty('--sm-ink', .2126 * lin[0] + .7152 * lin[1] + .0722 * lin[2] > .18 ? '#111' : '#fff');
+      s.style.setProperty('--sm-lum', Math.sqrt(Math.max(mid.Amber, mid.Blue, mid.White) / 100).toFixed(2));
+      from += len;
+    });
+  }
   var hoverX = null;
   function drawCurve() {
     if (!el.getValue) return;
     var list;
     try { list = window.XA.composeSchedule(toSelection()).ColorTransitionList; } catch (e) { return; }
+    flowList = list; paintSlots();
     // al posto della striscia colori di dayrhythm (.dr-spectrum, nello shadow DOM)
     var sp = el.shadowRoot && el.shadowRoot.querySelector('.dr-spectrum');
     if (sp) {

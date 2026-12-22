@@ -3,6 +3,7 @@
 // lightView(canvas) -> show({ Amber, Blue, White } in % di potenza). Senza WebGL resta lo sfondo della pagina.
 (function () {
   const VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const vec = (c) => `vec3(${c.map((v) => (v * 1.9).toFixed(4))})`;
   const FRAG = `precision highp float;
 uniform vec2 R; uniform float T; uniform vec3 L; uniform vec4 E;   // E: onde, pioggia, foschia, lampo
 float h(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
@@ -10,8 +11,8 @@ float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h
 float caust(vec2 p){float t=T*.35;vec2 i=p;float c=1.;for(int k=0;k<4;k++){float q=t*(1.-3.5/float(k+1));i=p+vec2(cos(q-i.x)+sin(q+i.y),sin(q-i.y)+cos(q+i.x));c+=1./length(vec2(p.x/(sin(i.x+q)/.006),p.y/(cos(i.y+q)/.006)));}c=1.17-pow(c/4.,1.4);return pow(abs(c),8.);}
 void main(){
   vec2 u=gl_FragCoord.xy/R; float asp=R.x/R.y; vec2 p=vec2((u.x-.5)*min(asp,2.2)*1.25,u.y);
-  vec3 A=vec3(1.,.42,.06),B=vec3(.02,.26,1.),W=vec3(.86,.95,1.);
-  vec3 lamp=L.x*A*.55+L.y*B*1.35+L.z*W*.8;
+  vec3 lamp=L.x*${vec(LED_RGB.A)}+L.y*${vec(LED_RGB.B)}+L.z*${vec(LED_RGB.W)};
+  lamp-=min(0.,min(lamp.r,min(lamp.g,lamp.b)));
   float d=1.-u.y;                                   // profondita' 0 = superficie
   vec3 ab=exp(-d*vec3(1.05,.42,.22));               // l'acqua mangia prima i rossi
   p.x+=(.05*sin(T*.31)+.03*sin(T*.53+d*2.5))*(.4+d)+E.x*.05*d*sin(T*1.1+d*5.);   // il bagliore ondeggia con l'acqua
@@ -41,6 +42,9 @@ void main(){
 
   // Come si muove l'acqua: onde, pioggia, foschia. La luce invece la decide solo l'effetto del firmware.
   const CALM = [0, 0, 0], SCENE = { clouds: [0.1, 0, 0.25], rain: [0.35, 1, 0.2], lightning: [0.2, 0, 0.2], storm: [0.6, 0.9, 0.25], ripple: [1, 0, 0], fog: [0, 0, 1] };
+
+  // L'occhio si abitua al buio: la luce lunare (0,3%) si disegna fioca, non nera. Al 100% non cambia niente.
+  const lift = (peak) => peak > 0 ? (0.2 + 0.8 * peak) / peak : 0;
 
   function lightView(canvas) {
     const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
@@ -85,7 +89,7 @@ void main(){
       gl.drawArrays(gl.TRIANGLES, 0, 3);
     }
     requestAnimationFrame(frame);
-    const show = (c) => { want = c ? [c.Amber, c.Blue, c.White].map((v) => Math.max(0, Math.min(100, v || 0)) / 100) : [0, 0, 0]; };
+    const show = (c) => { const v = c ? [c.Amber, c.Blue, c.White].map((x) => Math.max(0, Math.min(100, x || 0)) / 100) : [0, 0, 0], f = lift(Math.max(...v)); want = v.map((x) => x * f); };
     show.play = (fn) => { source = fn; };   // fn(t) -> { light: [ambra, blu, bianco] 0..1, flash, scene }; null = luce di show()
     return show;
   }
@@ -117,7 +121,8 @@ void main(){
       let best = null;   // un lampo dura meno di un fotogramma: si tiene il picco
       for (let q = Math.max(last, t - 60); ; q = Math.min(t, q + 6)) { const v = at(o, Math.max(0, ms(q))); if (!best || v[3] > best[3] || (!v[3] && !best[3])) best = [...v]; if (q >= t) break; }
       last = t;
-      return { light: best.slice(0, 3), flash: best[3], scene: SCENE[name] };
+      const f = lift(Math.max(o.base.Amber, o.base.Blue, o.base.White) / 100);
+      return { light: best.slice(0, 3).map((v) => v * f), flash: best[3], scene: SCENE[name] };
     };
   }
   // Effetto in corso sulla lampada, dallo stato di /api/home, nella forma di effectSource.

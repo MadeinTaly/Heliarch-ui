@@ -17,9 +17,8 @@
       return;
     }
     const a = level(color.Amber), b = level(color.Blue), w = level(color.White);
-    const rgb = [a * 255 + w * 255, a * 150 + w * 255 + b * 60, b * 255 + w * 255];
-    const peak = Math.max(...rgb, 1);
-    root.style.setProperty('--water-color', rgb.map(value => Math.round(value / peak * 255)).join(' '));
+    const peak = Math.max(a, b, w) / 100 || 1;
+    root.style.setProperty('--water-color', lightRgb(a / peak, b / peak, w / peak));
     root.style.setProperty('--water-strength', String(Math.min(1, Math.max(a, b, w))));
   }
 

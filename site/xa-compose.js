@@ -388,10 +388,20 @@ function defaultSelection() {
   return Object.keys(sel).map(k => ({ fascia: k, modelId: sel[k], time: times[k] }));
 }
 
+// Luna di adesso, 0..1 del ciclo (0 = nuova, 0,5 = piena): stesso calcolo di moonAge in xaqua_core.h.
+const SYNODIC = 29.530588853;
+const moonPhase = (ms) => { const d = ((ms / 1000 - 947182440) / 86400) % SYNODIC; return (d < 0 ? d + SYNODIC : d) / SYNODIC; };
+// Disegno della luna come si vede dall'emisfero nord: crescente illuminata a destra, calante a sinistra.
+function moonSvg(phase) {
+  const right = phase < 0.5, k = Math.cos(2 * Math.PI * phase), rx = Math.abs(9 * k).toFixed(2);
+  return '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="currentColor" fill-opacity=".22"/>' +
+    `<path fill="currentColor" d="M12 3A9 9 0 0 ${right ? 1 : 0} 12 21A${rx} 9 0 0 ${right === k > 0 ? 0 : 1} 12 3Z"/></svg>`;
+}
+
 module.exports = {
   FASCE, ASSETS, PRESETS,
   resolveColor, composeSchedule, defaultSelection, normalizeSelection,
-  assetById, MAX_STEPS
+  assetById, MAX_STEPS, moonPhase, moonSvg
 };
 
 }
@@ -403,7 +413,7 @@ function req(name) {
 }
 const sm = req('slotModels'), osc = req('oscilloscopeHelper');
 window.XA = {
-  composeSchedule: sm.composeSchedule, normalizeSelection: sm.normalizeSelection, defaultSelection: sm.defaultSelection,
+  composeSchedule: sm.composeSchedule, normalizeSelection: sm.normalizeSelection, defaultSelection: sm.defaultSelection, moonPhase: sm.moonPhase, moonSvg: sm.moonSvg,
   colorAt: osc.colorAt, expectedAt: osc.expectedAt, expBase: osc.expBase, posixTz: req('timezone').posixTz
 };
 })();

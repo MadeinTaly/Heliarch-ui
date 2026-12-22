@@ -13,6 +13,8 @@
   transition: background 1.5s; }
 .hm-tank[data-off] .hm-light { opacity: .15; }
 
+.hm-moon { position: absolute; top: 1.5rem; right: 1.6rem; width: 4.2rem; color: #dfe9ff; filter: drop-shadow(0 0 14px rgb(150 185 255 / 55%)); }
+.hm-moon[hidden] { display: none; }
 .hm-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
 .hm-mode { font-size: .9rem; font-weight: 600; opacity: .8; }
 .hm-tank h1 { font-size: clamp(2.3rem, 9vw, 3.4rem); font-weight: 750; line-height: 1; letter-spacing: -.02em; margin: .3rem 0 .5rem; color: #fff; text-wrap: balance; }
