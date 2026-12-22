@@ -16,6 +16,7 @@ Pages.color = function ({ byId, signal }) {
 
     const tank = byId('cl-tank'), c = { Amber: a, Blue: b, White: w }, light = lightTint(c);
     showLamp(c); showFxLight(stageBase());
+    byId('cl-watt').textContent = `Con questi livelli: circa ${Math.round(lampWatts(c))} W`;
     if (light) { tank.style.setProperty('--hm-light', light); delete tank.dataset.off; } else tank.dataset.off = '';
     if (byId('live-mode').checked && userMoved) queueLive();
   }

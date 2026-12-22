@@ -17,9 +17,13 @@ function showToast(message, type = 'success') {
   setTimeout(close, type === 'error' ? 7000 : 3000);
 }
 
-// Luce di ogni canale al 100%, in sRGB lineare: somma degli spettri dei suoi LED (6 ambra, 15 blu, 24 bianchi, stessa potenza
-// ciascuno), scalata sul totale. Conti e ipotesi in tests/ledColor.test.js; i valori negativi sono colori fuori dallo schermo.
-const LED_RGB = { A: [0.094, 0.0278, -0.0051], B: [-0.0773, 0.0244, 0.6581], W: [0.2334, 0.2741, 0.347] };
+// Watt alla presa: base + canali al 100% + ventola al 100%. Tarati su 19 giorni di letture della presa (12/2026), errore tipico 1 W.
+const LAMP_W = { base: 2.5, A: 11, B: 59.1, W: 69.6, fan: 2.6 };
+const lampWatts = (c, fanPct) => LAMP_W.base + ((c.Amber || 0) * LAMP_W.A + (c.Blue || 0) * LAMP_W.B + (c.White || 0) * LAMP_W.W + (fanPct || 0) * LAMP_W.fan) / 100;
+
+// Luce di ogni canale al 100%, in sRGB lineare: spettro dei suoi LED per i watt del canale,
+// scalato sul totale. Conti e ipotesi in tests/ledColor.test.js; i valori negativi sono colori fuori dallo schermo.
+const LED_RGB = { A: [0.048, 0.0142, -0.0026], B: [-0.0848, 0.0268, 0.7223], W: [0.1886, 0.2214, 0.2803] };
 
 // Colore della luce mescolata dai tre canali (0..100), luminosita' in radice (si vede anche il 5%).
 function lightRgb(a, b, w) {

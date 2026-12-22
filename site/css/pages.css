@@ -33,6 +33,7 @@
 .pg .cl-types { flex-shrink: 0; min-height: 2.75rem; padding: 0 1.1rem; border-radius: 999px; font-size: .9rem; font-weight: 650; color: #fff; background: rgb(0 0 0 / 30%); border: 1px solid rgb(255 255 255 / 35%); cursor: pointer; }
 .pg .cl-types:hover { background: rgb(0 0 0 / 50%); }
 .cl-rows { display: grid; gap: .9rem; padding: 1rem 1.1rem .8rem; border-radius: 1.1rem; background: rgb(3 14 16 / 62%); }
+.cl-watt { font-size: .85rem; opacity: .8; font-variant-numeric: tabular-nums; }
 .cl-row { display: grid; grid-template-columns: 1fr auto 4.2rem; align-items: center; row-gap: .5rem; }
 .cl-row label { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
 .cl-row label::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--c); }

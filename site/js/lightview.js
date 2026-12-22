@@ -14,7 +14,7 @@ void main(){
   vec3 lamp=L.x*${vec(LED_RGB.A)}+L.y*${vec(LED_RGB.B)}+L.z*${vec(LED_RGB.W)};
   lamp-=min(0.,min(lamp.r,min(lamp.g,lamp.b)));
   float d=1.-u.y;                                   // profondita' 0 = superficie
-  vec3 ab=exp(-d*vec3(1.05,.42,.22));               // l'acqua mangia prima i rossi
+  vec3 ab=exp(-d*(vec3(.18,.05,.02)+.3));           // mezzo metro d'acqua toglie poco rosso (0,3/m): l'ambra arriva al fondo
   p.x+=(.05*sin(T*.31)+.03*sin(T*.53+d*2.5))*(.4+d)+E.x*.05*d*sin(T*1.1+d*5.);   // il bagliore ondeggia con l'acqua
   float cone=exp(-pow(p.x/(.62+.55*d+.5*E.z),2.))*(1.+.06*sin(T*.43)+.04*sin(T*.71+1.));
   float ray=0.;for(int i=0;i<3;i++){float k=float(i);ray+=n(vec2((p.x/(.35+.75*d))*(5.+4.*k)+T*(.10+.05*k)+k*9.,T*.14+k*3.));}

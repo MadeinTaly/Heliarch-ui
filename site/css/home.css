@@ -1,7 +1,7 @@
 .hm { max-width: 46rem; margin: 0 auto; display: grid; gap: 1.1rem; }
 
 /* La vasca: il colore arriva dall'alto come dalla plafoniera, il fondo e' la giornata. */
-.hm-tank { --hm-light: rgb(40 70 75); position: relative; isolation: isolate; overflow: hidden; display: grid; gap: 1.4rem;
+.hm-tank { --hm-light: rgb(40 70 75); position: relative; isolation: isolate; overflow: hidden; display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.4rem;
   padding: 2.25rem 1.25rem 1rem; min-height: 27rem; align-content: end; color: #f1f7f5; background: #071a1c;
   border-radius: 1.75rem; box-shadow: 0 18px 40px -24px rgb(4 30 32 / 70%); }
 /* La luce vera nell'acqua (lightview.js); sotto, il gradiente per chi non ha WebGL. */
@@ -24,10 +24,14 @@
 .hm-power[aria-pressed=true] { background: #fff; color: #071a1c; border-color: #fff; }
 .hm-power:disabled { opacity: .45; cursor: wait; }
 
-.hm-ch { display: flex; gap: 1.6rem; }
+.hm-ch { display: flex; gap: clamp(.5rem, 2.8vw, 1.6rem); }
 .hm-ch dt { display: flex; align-items: center; gap: .4rem; font-size: .78rem; opacity: .75; }
 .hm-ch dt::before { content: ""; width: .5rem; height: .5rem; border-radius: 50%; background: var(--c); }
-.hm-ch dd { font-size: 1.45rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+.hm-ch dd { font-size: clamp(1.15rem, 5.6vw, 1.45rem); font-weight: 650; font-variant-numeric: tabular-nums; }
+.hm-ch .hm-watt { margin-left: auto; text-align: right; white-space: nowrap; }
+.hm-ch .hm-watt dt { justify-content: flex-end; }
+.hm-ch .hm-watt dt::before { content: none; }
+.hm-ch .hm-watt dd::after { content: " W"; }
 .hm-ch dd::after { content: "%"; font-size: .8rem; font-weight: 500; opacity: .6; margin-left: .1rem; }
 .hm-ch-a { --c: #f4b860; } .hm-ch-b { --c: #6aa8ff; } .hm-ch-w { --c: #f2f6f8; }
 
