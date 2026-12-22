@@ -99,3 +99,4 @@
 @media (prefers-reduced-motion: reduce) {
   .hm-tank::before, .hm-light, .hm-day-now { transition: none; }
 }
+.hm-quick button:disabled { opacity: .45; cursor: not-allowed; }

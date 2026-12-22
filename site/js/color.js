@@ -121,6 +121,9 @@ Pages.color = function ({ byId, signal }) {
   function showState(d) {
     const st = d.status, manual = !!st && st.mode === 'MANUAL';
     showFx(st);
+    const exp = !!st && !!st.exp && st.exp.active;
+    byId('btn-fx-go').disabled = exp;
+    if (exp) byId('fx-status').textContent = 'Ciclo experimental attivo: qui vedi solo l\'anteprima, sulla lampada niente effetti finché non finisce.';
     byId('fx-old').hidden = !st || !st.fw || st.fw.localeCompare('1.3.0', undefined, { numeric: true }) >= 0;
     byId('btn-auto').hidden = !manual;
     byId('cl-mode').textContent = !st ? 'Lampada non raggiungibile' : d.lampOff ? 'La lampada è spenta'

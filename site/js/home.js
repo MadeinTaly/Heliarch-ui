@@ -77,7 +77,11 @@ Pages.home = function ({ byId, signal, every }) {
     byId('hm-q-auto').hidden = st.mode !== 'MANUAL' || d.lampOff;
     byId('hm-q-fxstop').hidden = !fx || fx.source !== 'manual';
     set('hm-q-fxname', fx ? 'Ferma ' + (FX[fx.name] || fx.name).toLowerCase() : 'Ferma effetto');
-    byId('hm-quick').querySelectorAll('[data-q=clouds],[data-q=storm]').forEach((b) => b.classList.toggle('is-on', !!fx && fx.name === b.dataset.q));
+    byId('hm-quick').querySelectorAll('[data-q=clouds],[data-q=storm]').forEach((b) => {
+      b.classList.toggle('is-on', !!fx && fx.name === b.dataset.q);
+      b.disabled = !!exp;   // ciclo experimental: niente effetti sopra
+    });
+    byId('hm-exp-note').hidden = !exp;
 
     const t = st.Temperature, th = st.thermal || {};
     byId('hm-v-temp').dataset.tone = th.trip || th.lock || t >= 60 ? 'danger' : th.sensor_lost || t >= 45 ? 'warn' : '';
