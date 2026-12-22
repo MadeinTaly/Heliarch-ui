@@ -5,7 +5,7 @@ Pages.home = function ({ byId, signal, every }) {
   const MODELS = Object.fromEntries((window.PAGE_DATA.sm.models || []).map((m) => [m.id, m]));
   const FX = { clouds: 'Nuvole', rain: 'Pioggia', lightning: 'Fulmini', storm: 'Temporale', ripple: 'Riflessi', fog: 'Nebbia' };
   const hm = (t) => { const [h, m] = String(t).split(':'); return +h * 3600 + +m * 60; };
-  const dur = (s) => s >= 3600 ? Math.floor(s / 3600) + ' h' + (s % 3600 >= 60 ? ' ' + Math.round(s % 3600 / 60) + ' min' : '') : Math.max(1, Math.round(s / 60)) + ' min';
+  const dur = (s) => { const m = Math.max(1, Math.round(s / 60)); return m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min'; };
   const ago = (s) => s >= 86400 ? Math.floor(s / 86400) + ' g ' + Math.floor(s % 86400 / 3600) + ' h' : dur(s);
   const set = (id, v) => { byId(id).textContent = v; };
   let state = null, day = null, masterBusy = false;
@@ -46,7 +46,7 @@ Pages.home = function ({ byId, signal, every }) {
     const st = state.status;
     if (!next) { set('hm-next', day && day.list.length ? 'Giornata caricata sulla lampada (fasce non salvate dall\'editor).' : 'Nessuna giornata sulla lampada.'); return; }
     const wait = (next.sec - sec + 86400) % 86400;
-    byId('hm-next').innerHTML = `Alle ${next.time} passa a <b>${escapeHtml(next.m.label || next.modelId)}</b>, tra ${dur(wait)}.`;
+    byId('hm-next').innerHTML = `Alle ${escapeHtml(next.time)} passa a <b>${escapeHtml(next.m.label || next.modelId)}</b>, tra ${dur(wait)}.`;
     if (st && st.mode === 'AUTO' && !state.lampOff) { set('hm-now', cur.m.label || 'Giornata'); set('hm-since', `Dalle ${cur.time}`); }
   }
 
@@ -82,7 +82,7 @@ Pages.home = function ({ byId, signal, every }) {
     set('hm-temp', t != null ? t.toFixed(1).replace('.', ',') + ' °C' : '—');
     set('hm-temp-note', th.lock ? 'Blocco termico' : th.trip ? 'Troppo caldo: luci spente' : th.sensor_lost ? 'Sensore muto' : t >= 45 ? 'Calda: ventola in spinta' : 'Nella norma');
     set('hm-fan', st.FanPct == null ? '—' : st.FanPct ? st.FanPct + '%' : 'Ferma');
-    set('hm-fan-note', st.FanSpeed ? st.FanSpeed + ' giri/min' : 'Non serve raffreddare');
+    set('hm-fan-note', st.FanSpeed ? st.FanSpeed + ' giri/min' : st.FanPct === 0 ? 'Non serve raffreddare' : st.FanPct && st.FanSpeed === 0 ? 'Non gira: controllala' : 'Giri non disponibili');
     const r = st.rssi;
     set('hm-wifi', r == null ? '—' : r > -60 ? 'Ottimo' : r > -70 ? 'Buono' : r > -80 ? 'Debole' : 'Scarso');
     set('hm-wifi-note', r != null ? r + ' dBm' : '');

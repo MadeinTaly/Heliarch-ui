@@ -5,7 +5,7 @@
 const Pages = {};
 
 function showToast(message, type = 'success') {
-  const colors = { success: 'bg-emerald-600', error: 'bg-red-600', info: 'bg-blue-600' };
+  const colors = { success: 'bg-emerald-700', error: 'bg-red-600', info: 'bg-blue-600' };
   const toast = document.createElement('div');
   toast.className = `toast ${colors[type] || colors.info}`;
   toast.textContent = message;

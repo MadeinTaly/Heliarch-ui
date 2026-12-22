@@ -17,7 +17,7 @@ Pages.experimental = function ({ byId }) {
   function showError(message) { box.replaceChildren(el('p', 'pg-note', escapeHtml(message))); }
 
   async function load() {
-    try { cycles = await fetchJson('/api/experimental'); } catch (e) { return showError(e.message); }
+    try { cycles = await fetchJson('/api/experimental'); } catch (e) { return showError('Lampada non raggiungibile (' + e.message + ')'); }
     if (!cycles.acclimation) return showError('Lampada non raggiungibile');
     render();
   }
@@ -30,8 +30,10 @@ Pages.experimental = function ({ byId }) {
   }
 
   function render() {
+    const controls = () => [...box.querySelectorAll('button, input, select')], focused = controls().indexOf(document.activeElement);
     box.replaceChildren(acclimationCard());
     if (cycles.treatment) box.append(treatmentCard());
+    if (focused >= 0) controls()[focused]?.focus({ preventScroll: true });  // la tastiera resta dov'era
   }
 
   // ---- pezzi comuni ai due cicli ----

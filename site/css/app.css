@@ -1,13 +1,13 @@
 :root {
-  --mobile-nav-height: calc(4rem + env(safe-area-inset-bottom));
-  --app-bg: #edf6f2;
-  --app-surface: #fbfefb;
-  --app-surface-soft: #e2f0e9;
-  --app-ink: #163e38;
-  --app-muted: #57716b;
-  --app-accent: #146b59;
-  --app-accent-bright: #a6dfc5;
-  --app-border: #cbded4;
+  --mobile-nav-height: calc(5rem + env(safe-area-inset-bottom));
+  --app-bg: #e9f3f3;
+  --app-surface: #f9fdfd;
+  --app-surface-soft: #dbeaeb;
+  --app-ink: #0e3439;
+  --app-muted: #4a666b;
+  --app-accent: #0d6a68;
+  --app-accent-bright: #9fe0d2;
+  --app-border: #c3d7d9;
   --app-shadow: 0 12px 40px rgb(30 74 55 / 5%);
   --app-radius: 28px 28px 12px 28px;
   --ui-text: var(--app-ink);
@@ -16,14 +16,14 @@
   color-scheme: light;
 }
 .dark {
-  --app-bg: #102824;
-  --app-surface: #193730;
-  --app-surface-soft: #23453c;
-  --app-ink: #edf7ef;
-  --app-muted: #b0c8bb;
-  --app-accent: #a6dfc5;
-  --app-accent-bright: #a6dfc5;
-  --app-border: #38574b;
+  --app-bg: #0b2024;
+  --app-surface: #142f34;
+  --app-surface-soft: #1d3e44;
+  --app-ink: #ebf6f5;
+  --app-muted: #a5bebf;
+  --app-accent: #9fe0d2;
+  --app-accent-bright: #9fe0d2;
+  --app-border: #2c4c52;
   --app-shadow: 0 12px 40px rgb(0 16 12 / 14%);
   color-scheme: dark;
 }
@@ -31,7 +31,7 @@
   isolation: isolate;
   min-height: 100vh;
   margin: 0;
-  background: radial-gradient(ellipse at 85% 0%, rgb(161 208 186 / 20%), transparent 45%), var(--app-bg);
+  background: radial-gradient(ellipse at 85% 0%, rgb(150 205 208 / 20%), transparent 45%), var(--app-bg);
   color: var(--app-ink);
   font-family: "Segoe UI Variable", "Segoe UI", sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -55,9 +55,9 @@
 .app-skip-link { position: fixed; top: -5rem; left: 1rem; z-index: 100; padding: .75rem 1rem; background: var(--app-surface); border-radius: 1rem; }
 .app-skip-link:focus { top: 1rem; }
 .app-sidebar { display: none; }
-.app-main { min-height: 100vh; padding-bottom: calc(5.5rem + env(safe-area-inset-bottom)); }
+.app-main { min-height: 100vh; padding-bottom: calc(var(--mobile-nav-height) + 1rem); }
 .app-main:focus { outline: none; }
-.app-content { padding: 3.5rem 1rem 1.5rem; }
+.app-content { padding: calc(1.1rem + env(safe-area-inset-top)) 1rem 1.5rem; }
 /* Navigazione: stesso buio della vasca in home; la voce attiva ha la striscia di luce della plafoniera. */
 .app-sidebar { color: #dfeae6; background: #071a1c; border-right: 1px solid rgb(255 255 255 / 6%); }
 .app-brand { display: flex; align-items: center; gap: .7rem; padding: 1.5rem 1.4rem 1.75rem; font-size: 1.15rem; font-weight: 700; letter-spacing: -.01em; color: #fff; }
@@ -82,16 +82,18 @@
 .now-ch .ch-a { --c: #f4b860; } .now-ch .ch-b { --c: #8d80ff; } .now-ch .ch-w { --c: #f2f6f8; }
 .app-switch { appearance: none; position: relative; flex-shrink: 0; width: 2.6rem; height: 1.5rem; border-radius: 1rem; background: #3a4a48; cursor: pointer; transition: background .2s; }
 .app-switch::after { content: ""; position: absolute; top: .2rem; left: .2rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #fff; transition: transform .2s; }
-.app-switch:checked { background: #6f9cf0; }
+.app-switch:checked { background: #2f9c8c; }
 .app-switch:checked::after { transform: translateX(1.1rem); }
 .app-switch:disabled { opacity: .4; cursor: default; }
 .app-sidebar :focus-visible, .app-mobile-nav :focus-visible { outline: 2px solid #d5e4ff; outline-offset: 2px; }
 
-.app-mobile-nav { position: fixed; display: flex; bottom: 0; left: 0; right: 0; z-index: 35; height: var(--mobile-nav-height); padding: 0 .25rem env(safe-area-inset-bottom); background: #071a1c; border-top: 1px solid rgb(255 255 255 / 8%); }
-.app-mobile-nav a { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .25rem; color: #8aa19c; }
-.app-mobile-nav a span { font-size: .68rem; font-weight: 600; }
-.app-mobile-nav a[aria-current=page] { color: #fff; }
-.app-mobile-nav a[aria-current=page]::before { content: ""; position: absolute; top: 0; left: 28%; right: 28%; height: 2px; border-radius: 2px; background: #d5e4ff; box-shadow: 0 0 10px 1px rgb(150 190 255 / 70%); }
+/* Barra mobile: capsula sospesa; il fondo sfuma nella pagina invece di tagliare i contenuti. */
+.app-mobile-nav { position: fixed; display: flex; bottom: 0; left: 0; right: 0; z-index: 35; height: var(--mobile-nav-height); padding: .5rem 1.1rem calc(.6rem + env(safe-area-inset-bottom)); background: linear-gradient(transparent, var(--app-bg) 75%); pointer-events: none; }
+.app-mobile-nav::before { content: ""; position: absolute; z-index: -1; inset: .5rem .75rem calc(.6rem + env(safe-area-inset-bottom)); border-radius: 1.6rem; background: #071a1c; border: 1px solid rgb(255 255 255 / 10%); box-shadow: 0 8px 24px rgb(0 16 12 / 28%); }
+.app-mobile-nav a { flex: 1 1 0; min-width: 0; margin: .35rem 0; border-radius: 1.25rem; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .2rem; color: #9db3ae; pointer-events: auto; transition: background-color .2s, color .2s; }
+.app-mobile-nav a span { font-size: .7rem; font-weight: 600; line-height: 1.2; }
+.app-mobile-nav a[aria-current=page] { color: #fff; background: rgb(159 224 210 / 16%); }
+.app-mobile-nav a[aria-current=page] svg { color: #9fe0d2; }
 @media (prefers-reduced-motion: reduce) { .app-switch, .app-switch::after, .app-now-light { transition: none; } }
 .card { background: var(--app-surface); padding: 1.25rem; border: 1px solid var(--app-border); border-radius: var(--app-radius); box-shadow: var(--app-shadow); }
 .btn-primary, .btn-secondary, .btn-danger, .btn-success { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; min-height: 2.85rem; padding: .75rem 1.25rem; border: 1px solid transparent; border-radius: 1.3rem 1.3rem .6rem 1.3rem; font-size: .875rem; font-weight: 650; line-height: 1.35; cursor: pointer; transition: filter .15s ease, background-color .15s ease; }
@@ -103,7 +105,7 @@
 .input { display: block; width: 100%; min-width: 0; min-height: 2.85rem; padding: .75rem 1rem; border: 1px solid var(--app-border); border-radius: 1rem; background: var(--app-surface); color: var(--app-ink); font-size: 1rem; }
 .input::placeholder { color: var(--app-muted); opacity: .8; }
 .label { display: block; font-size: .875rem; font-weight: 550; color: var(--app-muted); margin-bottom: .4rem; }
-.toast { position: fixed; bottom: calc(5.5rem + env(safe-area-inset-bottom)); right: 1rem; z-index: 60; max-width: calc(100vw - 2rem); padding: .85rem 1.25rem; border-radius: 1.25rem; color: #fff; box-shadow: 0 10px 32px rgb(0 0 0 / 15%); font-size: .875rem; font-weight: 550; }
+.toast { position: fixed; bottom: calc(var(--mobile-nav-height) + .5rem); right: 1rem; z-index: 60; max-width: calc(100vw - 2rem); padding: .85rem 1.25rem; border-radius: 1.25rem; color: #fff; box-shadow: 0 10px 32px rgb(0 0 0 / 15%); font-size: .875rem; font-weight: 550; }
 /* tastino zoom decimali (fine-range.js) */
 .fr{flex:1;min-width:0;display:flex;flex-direction:column}
 .fr input{width:100%;margin:0}
@@ -147,3 +149,7 @@
 #toast-container .toast:nth-last-child(3) { bottom: calc(12.5rem + env(safe-area-inset-bottom)); }
 @media (min-width: 1024px) { .live-bar { position: sticky; top: .75rem; z-index: 20; } #toast-container .toast:nth-last-child(2) { bottom: 5rem; } #toast-container .toast:nth-last-child(3) { bottom: 8.5rem; } }
 .app-shell input[type="range"] { accent-color: var(--app-accent); }
+/* Cursore a livello pieno: si riempie come una vasca. Il riempimento e' l'ombra del pomello, tagliata dal bordo. */
+.app-shell :is(.hm-master, .pg-field) input[type=range] { appearance: none; height: 1.75rem; overflow: hidden; border-radius: 1rem; background: var(--app-surface-soft); }
+:is(.hm-master, .pg-field) input::-webkit-slider-thumb { appearance: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--app-surface); border: .3rem solid var(--app-accent); box-shadow: calc(-100vmax - .8rem) 0 0 100vmax var(--app-accent); }
+:is(.hm-master, .pg-field) input::-moz-range-thumb { box-sizing: border-box; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--app-surface); border: .3rem solid var(--app-accent); box-shadow: calc(-100vmax - .8rem) 0 0 100vmax var(--app-accent); }

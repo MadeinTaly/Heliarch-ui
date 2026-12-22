@@ -148,7 +148,11 @@ Pages.schedule = function (ctx) {
   var assetMatching = function (v) {
     return ASSETS.find(function (a) { return !a.custom && !a.off && sameColor(v, assetColor(a)); });
   };
-  var styles = ':host{--dr-tint-opacity:1}.dr-slot{color:var(--dr-slot-ink,inherit)}.dr-slot-time{color:inherit!important;font-weight:600}.dr-presets-group>.dr-presets-label:only-child{font-size:0!important}.dr-presets-group>.dr-presets-label:only-child::after{content:"Nessuna salvata";font-size:.8rem}' +
+  var styles = ':host{--dr-tint-opacity:1}' +
+    // Preset e giornate salvate: una riga ciascuno che scorre, cosi' curva e fasce restano in vista.
+    '.dr-root .dr-presets{flex-wrap:nowrap}.dr-presets-group{flex-wrap:nowrap!important;overflow-x:auto;scrollbar-width:none;padding:3px;margin:0 -3px}.dr-presets-group>*{flex-shrink:0}.dr-preset-row{flex-wrap:nowrap!important}' +
+    '@container dr (max-width:420px){.dr-toolbar .dr-button{padding-inline:.7rem!important;font-size:.8em!important}}' +
+    '.dr-slot{color:var(--dr-slot-ink,inherit)}.dr-slot-time{color:inherit!important;font-weight:600}.dr-presets-group>.dr-presets-label:only-child{font-size:0!important}.dr-presets-group>.dr-presets-label:only-child::after{content:"Nessuna salvata";font-size:.8rem}' +
     '.sm-divider{grid-column:1/-1;margin-top:.8rem;padding-bottom:.25rem;border-bottom:1px solid currentColor;' +
     'opacity:.65;font-size:.75rem;font-weight:600}' +
     '.sm-fade{display:flex;align-items:center;gap:.7rem;min-height:2.5rem}.sm-fade-sub{padding-left:1.4rem}' +

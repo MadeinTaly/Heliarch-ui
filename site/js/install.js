@@ -1,7 +1,7 @@
 'use strict';
 // Manifest generato qui: la pagina vive sull'IP dell'ESP, l'UI su GitHub Pages, e start_url deve stare sull'origine dell'ESP.
 (function () {
-  const base = new URL('icons/', document.currentScript.src).href;
+  const base = new URL('../icons/', document.currentScript.src).href;
   const manifest = {
     name: 'Xaqua', short_name: 'Xaqua', start_url: location.origin + '/', scope: location.origin + '/',
     display: 'standalone', background_color: '#071a1c', theme_color: '#071a1c',

@@ -4,6 +4,8 @@
 Pages.lampinfo = function ({ byId, every }) {
   const RESET_REASONS = { 1: 'accensione', 2: 'reset esterno', 3: 'riavvio software', 4: 'panic', 5: 'watchdog interrupt', 6: 'watchdog task', 7: 'watchdog', 8: 'deep sleep', 9: 'brownout' };
 
+  let crit = 60;  // soglia del failsafe, letta dalla lampada
+
   function setText(id, text) { byId(id).textContent = text; }
   function fxLabel(e) { return !e ? 'nessuno' : typeof e === 'object' ? (e.name || 'attivo') : e; }
   function fmtNum(v, d, unit) { return typeof v === 'number' ? v.toFixed(d).replace('.', ',') + (unit || '') : '—'; }
@@ -20,7 +22,12 @@ Pages.lampinfo = function ({ byId, every }) {
       byId('esp-log-link').href = 'http://' + data.ip + '/log';
     }
     const st = data.status;
-    if (!st) return;
+    if (!st) {
+      setText('thermal-state', 'Lampada non raggiungibile');
+      setText('thermal-limits', 'I valori qui sotto sono gli ultimi letti.');
+      byId('lp-thermal').dataset.tone = 'danger';
+      return;
+    }
     const cool = st.cooling || {}, fan = st.fan || {}, th = st.thermal;
 
     setText('esp-fw', st.fw || '—');
@@ -53,6 +60,7 @@ Pages.lampinfo = function ({ byId, every }) {
     const stateEl = byId('thermal-state');
     if (!th) { stateEl.textContent = 'Protezione termica: stato non disponibile'; }
     else {
+      if (typeof th.crit === 'number') crit = th.crit;
       stateEl.textContent = th.lock ? 'Blocco termico: lampada spenta, serve lo sblocco' : th.trip ? 'Troppo caldo: protezione attiva' : th.sensor_lost ? 'Sensore di temperatura non risponde' : 'Temperatura sotto controllo';
       byId('lp-thermal').dataset.tone = th.lock || th.trip ? 'danger' : th.sensor_lost ? 'warn' : 'ok';
       setText('thermal-limits', 'La protezione scatta a ' + fmtNum(th.crit, 0, ' °C') + ' e rientra sotto ' + fmtNum(th.ok, 0, ' °C') + '.');
@@ -88,14 +96,16 @@ Pages.lampinfo = function ({ byId, every }) {
   async function loadHistory() {
     try {
       const data = await fetchJson('/api/lampstatus/history');
+      tz = data.timezone;
       drawTemperature(data);
       drawLight(data.samples);
     } catch (e) { console.warn('storico non disponibile', e); }
   }
 
-  const hhmm = (at) => new Date(at).toTimeString().slice(0, 5);
+  let tz;  // fuso della lampada, dallo storico
+  const hhmm = (at, day) => new Date(at).toLocaleString('it-IT', { hour: '2-digit', minute: '2-digit', ...(day && { weekday: 'short' }), timeZone: tz });
 
-  // Assi, griglia ed etichette (valori a sinistra, ore in basso). Ritorna ctx, bordi e scale x(indice), y(valore).
+  // Assi, griglia ed etichette (valori a sinistra, ore in basso). Ritorna ctx, bordi e scale x(istante), y(valore).
   function chartFrame(id, samples, { min, max, step, unit }) {
     const canvas = byId(id), rect = canvas.getBoundingClientRect(), ctx = canvas.getContext('2d');
     const css = getComputedStyle(document.documentElement), dpr = window.devicePixelRatio || 1;
@@ -103,7 +113,8 @@ Pages.lampinfo = function ({ byId, every }) {
     canvas.height = rect.height * dpr;
     ctx.scale(dpr, dpr);
     const left = 40, right = rect.width - 16, top = 10, bottom = rect.height - 26;
-    const x = (idx) => left + (idx / Math.max(1, samples.length - 1)) * (right - left);
+    const from = samples[0].at, span = Math.max(1, samples[samples.length - 1].at - from);
+    const x = (at) => left + (at - from) / span * (right - left);
     const y = (v) => bottom - ((v - min) / (max - min)) * (bottom - top);
 
     ctx.font = '11px sans-serif';
@@ -118,12 +129,12 @@ Pages.lampinfo = function ({ byId, every }) {
       ctx.stroke();
     }
 
-    ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    const marks = Math.min(samples.length - 1, rect.width < 500 ? 4 : 6);
+    const marks = Math.min(samples.length - 1, rect.width < 500 ? (span > 864e5 ? 3 : 4) : 6);
     for (let i = 0; i <= marks; i++) {
-      const idx = marks ? Math.round(i / marks * (samples.length - 1)) : 0;
-      ctx.fillText(hhmm(samples[idx].at), x(idx), bottom + 9);
+      ctx.textAlign = i === 0 ? 'left' : i === marks ? 'right' : 'center';
+      const at = from + (marks ? i / marks * span : 0);
+      ctx.fillText(hhmm(at, span > 864e5), x(at), bottom + 9);
     }
     return { ctx, left, right, x, y };
   }
@@ -131,11 +142,14 @@ Pages.lampinfo = function ({ byId, every }) {
     ctx.strokeStyle = color;
     ctx.lineWidth = 2;
     ctx.beginPath();
-    points.forEach(([x, y]) => ctx.lineTo(x, y));
+    points.forEach(([x, y, gap]) => gap ? ctx.moveTo(x, y) : ctx.lineTo(x, y));
     ctx.stroke();
   }
 
-  function drawTemperature({ samples: all, stats, alertThreshold }) {
+  // Buco di oltre 30 minuti (lampada spenta, nessuno collegato): la linea si interrompe.
+  const gapAt = (samples, i) => i > 0 && samples[i].at - samples[i - 1].at > 18e5;
+
+  function drawTemperature({ samples: all, stats }) {
     const samples = all.filter((s) => typeof s.tempC === 'number');
     byId('chart-no-data').hidden = samples.length > 0;
     if (!samples.length) return;
@@ -146,12 +160,12 @@ Pages.lampinfo = function ({ byId, every }) {
 
     const min = Math.floor(temp.min - 2), max = Math.ceil(temp.max + 2);
     const { ctx, left, right, x, y } = chartFrame('tempChart', samples, { min, max, step: Math.max(1, Math.floor((max - min) / 5)), unit: '°' });
-    if (alertThreshold <= max) {
+    if (crit <= max) {
       ctx.setLineDash([5, 5]);
-      drawLine(ctx, '#d9534a', [[left, y(alertThreshold)], [right, y(alertThreshold)]]);
+      drawLine(ctx, '#d9534a', [[left, y(crit)], [right, y(crit)]]);
       ctx.setLineDash([]);
     }
-    drawLine(ctx, '#e0962f', samples.map((s, idx) => [x(idx), y(s.tempC)]));
+    drawLine(ctx, '#e0962f', samples.map((s, i) => [x(s.at), y(s.tempC), gapAt(samples, i)]));
   }
 
   const LIGHT_COLORS = { Amber: '#e0962f', Blue: '#6f5fe8', White: '#93a3a8' };
@@ -159,7 +173,7 @@ Pages.lampinfo = function ({ byId, every }) {
     byId('light-no-data').hidden = samples.length > 0;
     if (!samples.length) return;
     const { ctx, x, y } = chartFrame('lightChart', samples, { min: 0, max: 100, step: 25, unit: '%' });
-    Object.entries(LIGHT_COLORS).forEach(([ch, color]) => drawLine(ctx, color, samples.map((s, idx) => [x(idx), y(s.color[ch])])));
+    Object.entries(LIGHT_COLORS).forEach(([ch, color]) => drawLine(ctx, color, samples.map((s, i) => [x(s.at), y(s.color[ch]), gapAt(samples, i)])));
 
     // Modo ed effetti spiegano gli scarti dalla schedule: non sono guasti.
     const last = samples[samples.length - 1], at = ' alle ' + hhmm(last.at);

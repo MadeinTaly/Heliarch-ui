@@ -20,15 +20,15 @@
 .pg-field select { grid-column: 2 / -1; max-width: 18rem; }
 .pg-field input { width: 100%; }
 .pg-check { display: flex; align-items: center; gap: .7rem; font-size: .92rem; font-weight: 600; cursor: pointer; }
-.pg-check input { width: 1.25rem; height: 1.25rem; accent-color: var(--app-accent); }
+.pg-check .app-switch:not(:checked) { background: #7d918c; }
 .pg-check small { display: block; font-weight: 400; color: var(--app-muted); }
 
 /* Colore: le barre stanno nella vasca, la luce sopra e' l'anteprima. */
-.cl-tank { min-height: 0; padding-top: 5.5rem; gap: 2rem; }
+.cl-tank { min-height: 0; padding-top: 3.25rem; gap: 1.25rem; }
 .pg .cl-types { flex-shrink: 0; min-height: 2.75rem; padding: 0 1.1rem; border-radius: 999px; font-size: .9rem; font-weight: 650; color: #fff; background: rgb(0 0 0 / 30%); border: 1px solid rgb(255 255 255 / 35%); cursor: pointer; }
 .pg .cl-types:hover { background: rgb(0 0 0 / 50%); }
-.cl-rows { display: grid; gap: 1.3rem; padding: 1.2rem 1.1rem 1rem; border-radius: 1.1rem; background: rgb(3 14 16 / 62%); }
-.cl-row { display: grid; grid-template-columns: 1fr auto 4.2rem; align-items: center; row-gap: .8rem; }
+.cl-rows { display: grid; gap: .9rem; padding: 1rem 1.1rem .8rem; border-radius: 1.1rem; background: rgb(3 14 16 / 62%); }
+.cl-row { display: grid; grid-template-columns: 1fr auto 4.2rem; align-items: center; row-gap: .5rem; }
 .cl-row label { display: flex; align-items: center; gap: .5rem; font-weight: 600; }
 .cl-row label::before { content: ""; width: .6rem; height: .6rem; border-radius: 50%; background: var(--c); }
 .cl-row output { text-align: right; font-size: 1.3rem; font-weight: 650; font-variant-numeric: tabular-nums; }
@@ -101,6 +101,8 @@
 .st-links a:hover strong { text-decoration: underline; text-underline-offset: 3px; }
 .st-links span { font-size: .88rem; color: var(--app-muted); }
 
+#log-filters { flex-wrap: nowrap; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+#log-filters .pg-chip { flex-shrink: 0; }
 .lg-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .9rem; }
 .lg-list { max-height: 65vh; overflow-y: auto; border-block: 1px solid var(--app-border); }
 .lg-list:empty { display: none; }

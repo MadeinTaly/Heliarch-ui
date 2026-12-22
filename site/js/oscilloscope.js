@@ -17,6 +17,7 @@ Pages.oscilloscope = function ({ byId: $, every, signal }) {
   }
 
   function drawGraph() {
+    canvas.parentElement.hidden = history.length < 2;
     if (history.length < 2) return;
     resizeCanvas();  // gli stili possono arrivare dopo l'apertura della pagina
     const dpr = window.devicePixelRatio || 1, w = canvas.width / dpr, h = canvas.height / dpr;
@@ -58,7 +59,7 @@ Pages.oscilloscope = function ({ byId: $, every, signal }) {
     if (time) $('osc-time').textContent = time[0];
     $('osc-dev').textContent = sample.deviation.toFixed(1).replace('.', ',') + ' punti';
     $('osc-badge').dataset.tone = sample.ok ? 'ok' : 'danger';
-    $('osc-ok-text').textContent = sample.effect ? 'Effetto in corso: nessun confronto' : sample.ok ? 'La lampada segue la giornata' : 'La lampada è fuori tolleranza';
+    $('osc-ok-text').textContent = sample.effect ? 'Effetto in corso: nessun confronto' : sample.manual ? 'Lampada in manuale o spenta: nessun confronto' : sample.ok ? 'La lampada segue la giornata' : 'La lampada è fuori tolleranza';
     [['am', 'A'], ['bl', 'B'], ['wh', 'W']].forEach(([id, ch]) => {
       $(`osc-${id}-real`).textContent = pct(sample.current[ch]);
       $(`osc-${id}-exp`).textContent = sample.expected ? pct(sample.expected[ch]) : '—';
@@ -70,8 +71,8 @@ Pages.oscilloscope = function ({ byId: $, every, signal }) {
     if (!$('osc-running').checked) return;
 
     try {
-      const tol = parseInt($('osc-tol').value) || 8;
-      const r = await fetch(`/api/oscilloscope/sample?tol=${tol}`);
+      const tol = parseInt($('osc-tol').value, 10);
+      const r = await fetch(`/api/oscilloscope/sample?tol=${Number.isNaN(tol) ? 8 : tol}`);
       const data = await r.json();  // niente fetchJson: ok = false qui vuol dire "fuori tolleranza"
       if (!r.ok) throw new Error(data.error);
 
@@ -79,7 +80,8 @@ Pages.oscilloscope = function ({ byId: $, every, signal }) {
       updateUI(data);
       drawGraph();
     } catch (e) {
-      console.error('Errore polling:', e.message);
+      $('osc-badge').dataset.tone = 'danger';
+      $('osc-ok-text').textContent = 'Lampada non raggiungibile';
     }
   }
 

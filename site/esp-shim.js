@@ -12,8 +12,8 @@
   const toColor = (c) => ({ Amber: r1(c.A || 0), Blue: r1(c.B || 0), White: r1(c.W || 0) });
   class HttpError extends Error { constructor(status, msg) { super(msg); this.status = status; } }
 
-  // Spenta = colore manuale senza luce (come fa POST /api/power con on=false).
-  const lampOffOf = (st) => { const o = st.out || {}; return st.mode === 'MANUAL' && !(o.A > 0 || o.B > 0 || o.W > 0); };
+  // Spenta = colore manuale senza luce (come fa POST /api/power con on=false). Si guarda il colore prima dell'intensita' generale.
+  const lampOffOf = (st) => { const o = st.base || st.out || {}; return st.mode === 'MANUAL' && !(o.A > 0 || o.B > 0 || o.W > 0); };
 
   function statusOf(st) {
     const fan = st.fan || {};
@@ -49,7 +49,7 @@
   function createShim(env) {
     const { XA, store, host } = env;
     const now = env.now || (() => Date.now());
-    let chain = Promise.resolve(), cache = null, schedCache = null;
+    let chain = Promise.resolve(), cache = null, schedCache = null, espHist = [], histNext = 0;
     // L'ESP ha un solo thread HTTP: una richiesta alla volta.
     const call = (method, path, body) => {
       const task = () => env.esp(method, path, body);
@@ -67,7 +67,7 @@
       return p;
     };
 
-    // Storico temperatura/ventola/luci: lo tiene l'ESP dal firmware 1.2.0, in RAM. Quello raccolto da questo browser copre
+    // Storico temperatura/ventola/luci: lo tiene l'ESP dal firmware 1.2.1, in RAM. Quello raccolto da questo browser copre
     // i firmware vecchi e il tempo prima dell'ultimo riavvio.
     function noteSample(st) {
       const h = store.get('hist', []), last = h[h.length - 1];
@@ -75,14 +75,23 @@
       h.push({ at: now(), tempC: num(st.temp), fan: st.fan && st.fan.rpm >= 0 ? st.fan.rpm : null, color: toColor(st.out || {}), mode: st.mode, effect: st.effect || null });
       store.set('hist', h.slice(-HIST_MAX));
     }
+    let lampTz;
     async function history() {
       let samples = store.get('hist', []);
       try {
-        const rows = ((await call('GET', '/api/history')).samples || []).map((s) => ({ at: s.at * 1000, tempC: num(s.temp), fan: s.rpm >= 0 ? s.rpm : null, color: toColor(s), mode: s.mode, effect: s.effect || null }));
-        if (rows.length) samples = [...samples.filter((s) => s.at < rows[0].at), ...rows].slice(-HIST_MAX);
-      } catch (e) { /* firmware prima della 1.2.0: solo lo storico del browser */ }
+        // A pagine; dopo la prima volta si chiedono solo i campioni nuovi.
+        for (let r, i = 0; i < 20 && (!r || r.next < r.seq); i++) {
+          r = await call('GET', '/api/history?since=' + histNext);
+          if (r.seq < histNext) { histNext = 0; r = null; continue; }  // l'ESP si e' riavviato
+          espHist.push(...r.samples.map((s) => ({ at: s.at * 1000, tempC: num(s.temp), fan: s.rpm >= 0 ? s.rpm : null, color: toColor(s), mode: s.mode, effect: s.effect || null })));
+          espHist = espHist.slice(-HIST_MAX);
+          histNext = r.next;
+        }
+      } catch (e) { /* firmware prima della 1.2.1: solo lo storico del browser */ }
+      if (espHist.length) samples = [...samples.filter((s) => s.at < espHist[0].at), ...espHist].slice(-HIST_MAX);
+      if (!lampTz) try { lampTz = (await call('GET', '/api/config')).tz_name; } catch (e) { /* senza: fuso del browser */ }
       const range = (k) => { const v = samples.map((s) => s[k]).filter(Number.isFinite); return v.length ? { min: Math.min(...v), max: Math.max(...v), avg: v.reduce((a, b) => a + b, 0) / v.length } : null; };
-      const th = { alertThreshold: 55, protection: { active: false, lockout: false, since: null, cycles24h: 0 } };
+      const th = { timezone: lampTz };
       if (!samples.length) return { samples, ...th };
       return { samples, ...th, stats: { temperature: range('tempC'), fan: range('fan'), sampleCount: samples.length, spanMinutes: Math.round((now() - samples[0].at) / 60000) } };
     }
@@ -145,7 +154,7 @@
       const eb = XA.expBase(st), k = eb ? 1 : (num(st.masterPower) ?? 100) / 100;
       const e = eb || XA.expectedAt(schedCache.list, +m[1] * 3600 + +m[2] * 60 + +m[3]);
       const cur = toColor(st.out || {});
-      if (st.effect) return { lampTime: st.time, current: { A: cur.Amber, B: cur.Blue, W: cur.White }, expected: null, deviation: 0, ok: true, effect: st.effect.name };
+      if (st.effect || st.mode === 'MANUAL') return { lampTime: st.time, current: { A: cur.Amber, B: cur.Blue, W: cur.White }, expected: null, deviation: 0, ok: true, effect: st.effect ? st.effect.name : null, manual: st.mode === 'MANUAL' };
       const expected = e && { Amber: r1(e.Amber * k), Blue: r1(e.Blue * k), White: r1(e.White * k) };
       const deviation = expected ? Math.max(...['Amber', 'Blue', 'White'].map((k) => Math.abs(cur[k] - expected[k]))) : 0;
       const L = (c) => ({ A: c.Amber, B: c.Blue, W: c.White });
@@ -200,7 +209,7 @@
       const tz = device.timezone && { tz: XA.posixTz(device.timezone), tz_name: device.timezone };  // prima degli invii: puo' lanciare
       // L'ESP valida (http(s)://.../) e rifiuta con 400: l'errore arriva alla pagina.
       if (device.uiUrl) await send('POST', '/api/config', { ui_url: device.uiUrl });
-      if (tz) await send('POST', '/api/config', tz);
+      if (tz) { await send('POST', '/api/config', tz); lampTz = device.timezone; }
       if (powerScale !== undefined) {
         const ps = Number(powerScale);
         await send('POST', '/api/config', { masterPower: Number.isFinite(ps) ? clampInt(ps, 0, 100) : 100 });
@@ -233,13 +242,13 @@
       'GET /api/power': async () => ({ lampOff: lampOffOf(await getState()) }),
       'POST /api/power': async ({ on }) => {
         if (on) await send('POST', '/api/auto', {});
-        else await send('POST', '/api/color', { A: 0, B: 0, W: 0, hold_min: 0 });
+        else await send('POST', '/api/color', { A: 0, B: 0, W: 0, hold_min: 0, keep_exp: true });  // spegnere non ferma il ciclo experimental
         return { ok: true, lampOff: !on };
       },
       'POST /api/effect': (b) => {
         if (!EFFECTS.includes(b.name)) throw new HttpError(400, 'effetto sconosciuto');
         const pct = (v) => Number.isFinite(Number(v)) ? clampInt(v, 0, 100) : 50;
-        return send('POST', '/api/effect', { name: b.name, intensity: pct(b.intensity), speed: pct(b.speed), ...(Number(b.durationMin) > 0 || b.name !== 'storm' ? { duration_s: clampInt(b.durationMin, 0, 10080) * 60 } : {}) });
+        return send('POST', '/api/effect', { name: b.name, intensity: pct(b.intensity), speed: pct(b.speed), duration_s: clampInt(b.durationMin, 0, 10080) * 60 });
       },
       'POST /api/effect/stop': async () => { await send('POST', '/api/effect/stop', {}); return OK; },
       'POST /api/fan': postFan,
@@ -260,7 +269,7 @@
         return { logs: mapLogs(r.lines || [], q.get('level') || '', now()) };
       },
       'POST /api/logs/clear': async () => { store.set('logSince', (await call('GET', '/api/log?since=999999999')).seq); return OK; },
-      'GET /api/oscilloscope/sample': (b, q) => oscSample(Math.max(0, Math.min(100, parseInt(q.get('tol'), 10) || 8))),
+      'GET /api/oscilloscope/sample': (b, q) => oscSample(clampInt(q.get('tol') ?? 8, 0, 100)),
 
       // Cicli experimental: li conta e li applica l'ESP.
       'GET /api/experimental': () => call('GET', '/api/experimental'),

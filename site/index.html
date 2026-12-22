@@ -1,8 +1,8 @@
 <!DOCTYPE html>
 <html lang="it" id="html-root">
 <head>
-  <script src="@@BASE@@xa-compose.js?v=71a47282"></script>
-  <script src="@@BASE@@esp-shim.js?v=71a47282"></script>
+  <script src="@@BASE@@xa-compose.js?v=a4579c6b"></script>
+  <script src="@@BASE@@esp-shim.js?v=a4579c6b"></script>
   <script>
     (function() {
       if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
@@ -19,11 +19,11 @@
   <meta name="apple-mobile-web-app-title" content="Xaqua">
   <link rel="icon" href="@@BASE@@icons/icon-192.png">
   <link rel="apple-touch-icon" href="@@BASE@@icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="@@BASE@@css/tw.css?v=71a47282">
-  <link rel="stylesheet" href="@@BASE@@css/app.css?v=71a47282">
-  <link rel="stylesheet" href="@@BASE@@css/home.css?v=71a47282">
-  <link rel="stylesheet" href="@@BASE@@css/pages.css?v=71a47282">
-  <link rel="stylesheet" href="@@BASE@@css/schedule.css?v=71a47282">
+  <link rel="stylesheet" href="@@BASE@@css/tw.css?v=a4579c6b">
+  <link rel="stylesheet" href="@@BASE@@css/app.css?v=a4579c6b">
+  <link rel="stylesheet" href="@@BASE@@css/home.css?v=a4579c6b">
+  <link rel="stylesheet" href="@@BASE@@css/pages.css?v=a4579c6b">
+  <link rel="stylesheet" href="@@BASE@@css/schedule.css?v=a4579c6b">
 </head>
 <body class="app-shell">
   <div class="water-ambient" aria-hidden="true"><div class="water-glow"></div><div class="water-ripple water-ripple-one"></div><div class="water-ripple water-ripple-two"></div></div>
@@ -56,7 +56,7 @@
         <b class="now-mode">Connessione…</b>
         <span class="now-ch"><i class="ch-a">—</i><i class="ch-b">—</i><i class="ch-w">—</i></span>
       </div>
-      <input type="checkbox" id="power-toggle" class="app-switch" role="switch" aria-label="Lampada accesa" onchange="togglePower(this.checked)">
+      <input type="checkbox" id="power-toggle" class="app-switch" role="switch" aria-label="Lampada" onchange="togglePower(this.checked)">
     </div>
   </aside>
 
@@ -70,15 +70,15 @@
 
   <nav class="app-mobile-nav" aria-label="Navigazione">
     
-    <a href="#/" aria-label="Home"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/></svg><span>Home</span></a>
+    <a href="#/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10.5 12 4l8 6.5V20h-5v-6H9v6H4z"/></svg><span>Home</span></a>
     
-    <a href="#/color" aria-label="Colore"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M12 4v16M18 4v16"/><circle cx="6" cy="9" r="2.2"/><circle cx="12" cy="15" r="2.2"/><circle cx="18" cy="7" r="2.2"/></svg><span>Colore</span></a>
+    <a href="#/color"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4v16M12 4v16M18 4v16"/><circle cx="6" cy="9" r="2.2"/><circle cx="12" cy="15" r="2.2"/><circle cx="18" cy="7" r="2.2"/></svg><span>Colore</span></a>
     
-    <a href="#/schedule" aria-label="Giornata"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 6.5V9M5.4 10.4l1.7 1.7M18.6 10.4l-1.7 1.7"/></svg><span>Giornata</span></a>
+    <a href="#/schedule"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 19h18M6.5 19a5.5 5.5 0 0 1 11 0M12 6.5V9M5.4 10.4l1.7 1.7M18.6 10.4l-1.7 1.7"/></svg><span>Giornata</span></a>
     
-    <a href="#/lampinfo" aria-label="Lampada"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="3.5" rx="1.2"/><path d="M8 12l-1.5 5M12 12v6M16 12l1.5 5"/></svg><span>Lampada</span></a>
+    <a href="#/lampinfo"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="3.5" rx="1.2"/><path d="M8 12l-1.5 5M12 12v6M16 12l1.5 5"/></svg><span>Lampada</span></a>
     
-    <a href="#/settings" aria-label="Impostazioni"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2 2.2 3-.5.6 3 2.6 1.6-1.2 2.9 1.2 2.9-2.6 1.6-.6 3-3-.5-2 2.2-2-2.2-3 .5-.6-3L3.8 15l1.2-2.9L3.8 9.2l2.6-1.6.6-3 3 .5z"/><circle cx="12" cy="12" r="3"/></svg><span>Impost.</span></a>
+    <a href="#/settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2 2.2 3-.5.6 3 2.6 1.6-1.2 2.9 1.2 2.9-2.6 1.6-.6 3-3-.5-2 2.2-2-2.2-3 .5-.6-3L3.8 15l1.2-2.9L3.8 9.2l2.6-1.6.6-3 3 .5z"/><circle cx="12" cy="12" r="3"/></svg><span>Opzioni</span></a>
     
   </nav>
 
@@ -212,7 +212,7 @@
   <div class="cl-send">
     <p id="color-loaded" class="pg-note" role="status"></p>
     <button type="button" class="pg-main" id="btn-apply">Applica colore</button>
-    <label class="pg-check"><input type="checkbox" id="live-mode"><span>In tempo reale<small>Ogni movimento arriva subito alla lampada</small></span></label>
+    <label class="pg-check"><input type="checkbox" role="switch" class="app-switch" id="live-mode"><span>In tempo reale<small>Ogni movimento arriva subito alla lampada</small></span></label>
   </div>
 
   <div class="pg-chips">
@@ -427,7 +427,7 @@
   <h1>Log di sistema</h1>
   <div class="lg-bar">
     <div id="log-filters" class="pg-chips" role="group" aria-label="Livello"></div>
-    <label class="pg-check"><input type="checkbox" id="log-auto"><span>Aggiorna da solo</span></label>
+    <label class="pg-check"><input type="checkbox" role="switch" class="app-switch" id="log-auto"><span>Aggiorna da solo</span></label>
   </div>
   <div id="log-list" class="lg-list"></div>
   <p id="log-empty" class="pg-note" hidden>Nessuna riga per questo livello.</p>
@@ -451,7 +451,7 @@
     </div>
   </section>
   <section class="pg-sec">
-    <div class="lp-chart"><canvas id="osc-canvas" role="img" aria-label="Luce reale e prevista dei tre canali"></canvas></div>
+    <div class="lp-chart" hidden><canvas id="osc-canvas" role="img" aria-label="Luce reale e prevista dei tre canali"></canvas></div>
     <p class="pg-note">Linea piena: luce reale. Tratteggio: luce prevista dalla giornata. Un campione al minuto, <span id="osc-count">0</span> raccolti; il grafico parte dal secondo.</p>
     <table class="osc-table">
       <thead><tr><th scope="col">Canale</th><th scope="col">Reale</th><th scope="col">Prevista</th></tr></thead>
@@ -466,7 +466,7 @@
       <input type="number" id="osc-tol" class="input" min="0" max="100" value="8">
       <span>punti</span>
     </div>
-    <label class="pg-check"><input type="checkbox" id="osc-running" checked><span>Raccogli campioni</span></label>
+    <label class="pg-check"><input type="checkbox" role="switch" class="app-switch" id="osc-running" checked><span>Raccogli campioni</span></label>
   </section>
 </div>
 
@@ -484,31 +484,31 @@
   
 
   <script>window.PAGE_DATA = {"types":[{"id":"alba","label":"Alba","emoji":"🌅","group":null,"color":{"Amber":0,"Blue":100,"White":0}},{"id":"alba-nuvoloso","label":"Alba nuvoloso","emoji":"🌅⛅","group":null,"color":{"Amber":0,"Blue":80,"White":0}},{"id":"mattina","label":"Mattina","emoji":"🌤️","group":null,"color":{"Amber":0,"Blue":100,"White":20}},{"id":"mattina-nuvoloso","label":"Mattina nuvoloso","emoji":"🌤️⛅","group":null,"color":{"Amber":0,"Blue":80,"White":16}},{"id":"picco","label":"Picco","emoji":"☀️","group":null,"color":{"Amber":100,"Blue":100,"White":80}},{"id":"picco-nuvoloso","label":"Picco nuvoloso","emoji":"☀️⛅","group":null,"color":{"Amber":80,"Blue":80,"White":64}},{"id":"pomeriggio","label":"Pomeriggio","emoji":"🌞","group":null,"color":{"Amber":50,"Blue":100,"White":20}},{"id":"pomeriggio-nuvoloso","label":"Pomeriggio nuvoloso","emoji":"🌞⛅","group":null,"color":{"Amber":40,"Blue":80,"White":16}},{"id":"tramonto","label":"Tramonto","emoji":"🌇","group":null,"color":{"Amber":5,"Blue":25,"White":3}},{"id":"tramonto-nuvoloso","label":"Tramonto nuvoloso","emoji":"🌇⛅","group":null,"color":{"Amber":4,"Blue":20,"White":2}},{"id":"spento","label":"Spento","emoji":"⚫","group":null,"color":{"Amber":0,"Blue":0,"White":0}},{"id":"fx-nuvole-lente","label":"Nuvole lente","emoji":"☁️","group":"Effetti","color":{"Amber":48,"Blue":80,"White":56}},{"id":"fx-nuvole-veloci","label":"Nuvole veloci","emoji":"🌬️","group":"Effetti","color":{"Amber":48,"Blue":80,"White":56}},{"id":"fx-pioggia","label":"Pioggia","emoji":"🌧️","group":"Effetti","color":{"Amber":9,"Blue":45,"White":23}},{"id":"fx-fulmini","label":"Fulmini","emoji":"⚡","group":"Effetti","color":{"Amber":4,"Blue":35,"White":11}},{"id":"fx-temporale","label":"Temporale","emoji":"⛈️","group":"Effetti","color":{"Amber":3,"Blue":30,"White":6}},{"id":"fx-riflessi","label":"Riflessi","emoji":"〰️","group":"Effetti","color":{"Amber":36,"Blue":90,"White":81}},{"id":"fx-nebbia","label":"Nebbia","emoji":"🌫️","group":"Effetti","color":{"Amber":12,"Blue":36,"White":24}},{"id":"optimal-alba","label":"Optimal alba","emoji":"🌅","group":"Optimal","color":{"Amber":0,"Blue":60,"White":20}},{"id":"optimal-mattina","label":"Optimal mattina","emoji":"🌤️","group":"Optimal","color":{"Amber":10,"Blue":100,"White":50}},{"id":"optimal-picco","label":"Optimal picco","emoji":"☀️","group":"Optimal","color":{"Amber":60,"Blue":100,"White":80}},{"id":"optimal-pomeriggio","label":"Optimal pomeriggio","emoji":"🌞","group":"Optimal","color":{"Amber":30,"Blue":100,"White":50}},{"id":"moonlight-sfumata","label":"Moonlight (sfumata)","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.3,"White":0}},{"id":"fase-lunare","label":"Fase lunare","emoji":"🌗","group":"Notte","color":{"Amber":0,"Blue":0.3,"White":0}},{"id":"moonlight-02","label":"Moonlight 0,2%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.2,"White":0}},{"id":"moonlight-04","label":"Moonlight 0,4%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.4,"White":0}},{"id":"moonlight-06","label":"Moonlight 0,6%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.6,"White":0}},{"id":"moonlight-08","label":"Moonlight 0,8%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":0.8,"White":0}},{"id":"moonlight-1","label":"Moonlight 1%","emoji":"🌙","group":"Notte","color":{"Amber":0,"Blue":1,"White":0}}],"sm":{"fasce":[{"key":"alba","label":"Alba","defTime":"10:00"},{"key":"mattina","label":"Mattina","defTime":"11:00"},{"key":"picco","label":"Picco","defTime":"13:00"},{"key":"pomeriggio","label":"Pomeriggio","defTime":"17:00"},{"key":"tramonto","label":"Tramonto","defTime":"19:00"},{"key":"sera","label":"Sera","defTime":"20:00"},{"key":"notturna","label":"Notte","defTime":"22:00"},{"key":"notte","label":"Notte fonda","defTime":"00:00"}],"models":[{"id":"alba","label":"Alba","emoji":"🌅","band":"sunrise","condition":"clear","color":{"A":0,"B":100,"W":0}},{"id":"alba-nuvoloso","label":"Alba nuvoloso","emoji":"🌅⛅","band":"sunrise","condition":"cloudy","color":{"A":0,"B":80,"W":0}},{"id":"mattina","label":"Mattina","emoji":"🌤️","band":"morning","condition":"clear","color":{"A":0,"B":100,"W":20}},{"id":"mattina-nuvoloso","label":"Mattina nuvoloso","emoji":"🌤️⛅","band":"morning","condition":"cloudy","color":{"A":0,"B":80,"W":16}},{"id":"picco","label":"Picco","emoji":"☀️","band":"day","condition":"clear","color":{"A":100,"B":100,"W":80}},{"id":"picco-nuvoloso","label":"Picco nuvoloso","emoji":"☀️⛅","band":"day","condition":"cloudy","color":{"A":80,"B":80,"W":64}},{"id":"pomeriggio","label":"Pomeriggio","emoji":"🌞","band":"afternoon","condition":"clear","color":{"A":50,"B":100,"W":20}},{"id":"pomeriggio-nuvoloso","label":"Pomeriggio nuvoloso","emoji":"🌞⛅","band":"afternoon","condition":"cloudy","color":{"A":40,"B":80,"W":16}},{"id":"tramonto","label":"Tramonto","emoji":"🌇","band":"sunset","condition":"clear","color":{"A":5,"B":25,"W":3}},{"id":"tramonto-nuvoloso","label":"Tramonto nuvoloso","emoji":"🌇⛅","band":"sunset","condition":"cloudy","color":{"A":4,"B":20,"W":2}},{"id":"spento","label":"Spento","emoji":"⚫","off":true,"hold":true},{"id":"fx-nuvole-lente","label":"Nuvole lente","emoji":"☁️","band":"day","group":"Effetti","color":{"A":48,"B":80,"W":56},"fx":{"name":"clouds","intensity":45,"speed":20}},{"id":"fx-nuvole-veloci","label":"Nuvole veloci","emoji":"🌬️","band":"day","group":"Effetti","color":{"A":48,"B":80,"W":56},"fx":{"name":"clouds","intensity":50,"speed":85}},{"id":"fx-pioggia","label":"Pioggia","emoji":"🌧️","band":"day","group":"Effetti","color":{"A":9,"B":45,"W":23},"fx":{"name":"rain","intensity":50,"speed":50}},{"id":"fx-fulmini","label":"Fulmini","emoji":"⚡","band":"day","group":"Effetti","color":{"A":4,"B":35,"W":11},"fx":{"name":"lightning","intensity":50,"speed":50}},{"id":"fx-temporale","label":"Temporale","emoji":"⛈️","band":"day","group":"Effetti","color":{"A":3,"B":30,"W":6},"fx":{"name":"storm","intensity":60,"speed":50}},{"id":"fx-riflessi","label":"Riflessi","emoji":"〰️","band":"day","group":"Effetti","color":{"A":36,"B":90,"W":81},"fx":{"name":"ripple","intensity":35,"speed":50}},{"id":"fx-nebbia","label":"Nebbia","emoji":"🌫️","band":"day","group":"Effetti","color":{"A":12,"B":36,"W":24},"fx":{"name":"fog","intensity":40,"speed":30}},{"id":"optimal-alba","label":"Optimal alba","emoji":"🌅","band":"day","group":"Optimal","color":{"A":0,"B":60,"W":20}},{"id":"optimal-mattina","label":"Optimal mattina","emoji":"🌤️","band":"day","group":"Optimal","color":{"A":10,"B":100,"W":50}},{"id":"optimal-picco","label":"Optimal picco","emoji":"☀️","band":"day","group":"Optimal","color":{"A":60,"B":100,"W":80}},{"id":"optimal-pomeriggio","label":"Optimal pomeriggio","emoji":"🌞","band":"day","group":"Optimal","color":{"A":30,"B":100,"W":50}},{"id":"moonlight-sfumata","label":"Moonlight (sfumata)","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.3,"W":0},"fade":{"I":30,"O":30}},{"id":"fase-lunare","label":"Fase lunare","emoji":"🌗","band":"night","group":"Notte","color":{"A":0,"B":0.3,"W":0},"fade":{"I":30,"O":30},"fx":{"name":"moon"}},{"id":"moonlight-02","label":"Moonlight 0,2%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.2,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-04","label":"Moonlight 0,4%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.4,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-06","label":"Moonlight 0,6%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.6,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-08","label":"Moonlight 0,8%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":0.8,"W":0},"fade":{"I":30,"O":30}},{"id":"moonlight-1","label":"Moonlight 1%","emoji":"🌙","band":"night","group":"Notte","color":{"A":0,"B":1,"W":0},"fade":{"I":30,"O":30}},{"id":"custom","label":"Custom","emoji":"🎨","band":"day","custom":true}],"presets":[{"id":"intermedia","name":"Barriera intermedia","emoji":"🪸","sel":{"alba":"alba","mattina":"mattina","picco":"picco","pomeriggio":"pomeriggio","tramonto":"tramonto","notte":"fase-lunare"},"times":{"alba":"10:00","mattina":"11:00","picco":"13:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}},{"id":"profonda","name":"Barriera profonda","emoji":"🐚","sel":{"alba":"alba-nuvoloso","mattina":"mattina-nuvoloso","picco":"picco-nuvoloso","pomeriggio":"pomeriggio-nuvoloso","tramonto":"tramonto-nuvoloso","notte":"fase-lunare"},"times":{"alba":"10:00","mattina":"11:00","picco":"13:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}},{"id":"plenilunio","name":"Notte di plenilunio","emoji":"🌕","sel":{"alba":"alba","mattina":"mattina","picco":"picco","pomeriggio":"pomeriggio-nuvoloso","tramonto":"tramonto","notte":"fase-lunare"},"times":{"alba":"10:00","mattina":"11:00","picco":"13:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}},{"id":"optimal","name":"Optimal","emoji":"🎯","sel":{"alba":"optimal-alba","mattina":"optimal-mattina","picco":"optimal-picco","pomeriggio":"optimal-pomeriggio","tramonto":"tramonto","notte":"fase-lunare"},"times":{"alba":"09:00","mattina":"10:00","picco":"12:00","pomeriggio":"17:00","tramonto":"19:00","notte":"20:00"}}]}};</script>
-  <script src="@@BASE@@js/install.js?v=71a47282"></script>
-  <script src="@@BASE@@js/common.js?v=71a47282"></script>
-  <script src="@@BASE@@js/ambient.js?v=71a47282"></script>
-  <script src="@@BASE@@js/main.js?v=71a47282"></script>
-  <script src="@@BASE@@js/livebar.js?v=71a47282"></script>
-  <script src="@@BASE@@js/vendor/dayrhythm.min.js?v=71a47282"></script>
-  <script src="@@BASE@@js/fine-range.js?v=71a47282"></script>
-  <script src="@@BASE@@js/color-types.js?v=71a47282"></script>
+  <script src="@@BASE@@js/install.js?v=a4579c6b"></script>
+  <script src="@@BASE@@js/common.js?v=a4579c6b"></script>
+  <script src="@@BASE@@js/ambient.js?v=a4579c6b"></script>
+  <script src="@@BASE@@js/main.js?v=a4579c6b"></script>
+  <script src="@@BASE@@js/livebar.js?v=a4579c6b"></script>
+  <script src="@@BASE@@js/vendor/dayrhythm.min.js?v=a4579c6b"></script>
+  <script src="@@BASE@@js/fine-range.js?v=a4579c6b"></script>
+  <script src="@@BASE@@js/color-types.js?v=a4579c6b"></script>
   
-  <script src="@@BASE@@js/home.js?v=71a47282"></script>
+  <script src="@@BASE@@js/home.js?v=a4579c6b"></script>
   
-  <script src="@@BASE@@js/color.js?v=71a47282"></script>
+  <script src="@@BASE@@js/color.js?v=a4579c6b"></script>
   
-  <script src="@@BASE@@js/schedule.js?v=71a47282"></script>
+  <script src="@@BASE@@js/schedule.js?v=a4579c6b"></script>
   
-  <script src="@@BASE@@js/lampinfo.js?v=71a47282"></script>
+  <script src="@@BASE@@js/lampinfo.js?v=a4579c6b"></script>
   
-  <script src="@@BASE@@js/settings.js?v=71a47282"></script>
+  <script src="@@BASE@@js/settings.js?v=a4579c6b"></script>
   
-  <script src="@@BASE@@js/logs.js?v=71a47282"></script>
+  <script src="@@BASE@@js/logs.js?v=a4579c6b"></script>
   
-  <script src="@@BASE@@js/oscilloscope.js?v=71a47282"></script>
+  <script src="@@BASE@@js/oscilloscope.js?v=a4579c6b"></script>
   
-  <script src="@@BASE@@js/experimental.js?v=71a47282"></script>
+  <script src="@@BASE@@js/experimental.js?v=a4579c6b"></script>
   
-  <script src="@@BASE@@js/router.js?v=71a47282"></script>
+  <script src="@@BASE@@js/router.js?v=a4579c6b"></script>
 </body>
 </html>
