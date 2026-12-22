@@ -77,7 +77,7 @@
 .lp-chart:has(p:not([hidden])) { height: auto; }
 .lp-chart:has(p:not([hidden])) canvas, .lp-chart:has(p:not([hidden])) + .lp-stats { display: none; }
 .lp-legend { font-size: .82rem; gap: .9rem; color: var(--app-muted); }
-.lp-legend .ch-a { --c: #e0962f; } .lp-legend .ch-b { --c: #6f5fe8; } .lp-legend .ch-w { --c: #93a3a8; }
+.lp-legend .ch-a { --c: #e0962f; } .lp-legend .ch-b { --c: #4a86e8; } .lp-legend .ch-w { --c: #93a3a8; }
 .lp-stats { display: flex; gap: 2rem; }
 .lp-stats dt { font-size: .8rem; color: var(--app-muted); }
 .lp-stats dd { font-weight: 650; font-variant-numeric: tabular-nums; }
@@ -125,7 +125,7 @@
 .osc-table thead th { font-size: .82rem; font-weight: 500; color: var(--app-muted); }
 .osc-table tbody th { font-weight: 600; }
 .osc-table tbody th::before { content: ""; display: inline-block; width: .6rem; height: .6rem; margin-right: .5rem; border-radius: 50%; background: var(--c); }
-.osc-table .hm-ch-a { --c: #e0962f; } .osc-table .hm-ch-b { --c: #6f5fe8; } .osc-table .hm-ch-w { --c: #93a3a8; }
+.osc-table .hm-ch-a { --c: #e0962f; } .osc-table .hm-ch-b { --c: #4a86e8; } .osc-table .hm-ch-w { --c: #93a3a8; }
 .osc-table td { font-weight: 650; }
 
 .ex-list { display: grid; gap: 1.6rem; }

@@ -17,7 +17,7 @@ day-rhythm {
   --dr-surface: var(--app-surface); --dr-surface-soft: var(--app-surface-soft);
   --dr-ink: var(--app-ink); --dr-muted: var(--app-muted);
   --dr-accent: var(--app-accent); --dr-border: var(--app-border);
-  --dr-now: #6f5fe8;
+  --dr-now: #4a86e8;
 }
 .sm-curve { display: block; width: 100%; height: 130px; border-radius: 14px; background: #071a1c; margin: 0 0 1rem; }
 .sm-curve[hidden] { display: none; }

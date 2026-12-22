@@ -15,7 +15,7 @@ Pages.color = function ({ byId, signal }) {
     Object.entries({ amber: a, blue: b, white: w }).forEach(([k, v]) => { byId('val-' + k).textContent = String(v).replace('.', ',') + '%'; });
 
     const tank = byId('cl-tank'), c = { Amber: a, Blue: b, White: w }, light = lightTint(c);
-    showLamp(c);
+    showLamp(c); showFxLight(stageBase());
     if (light) { tank.style.setProperty('--hm-light', light); delete tank.dataset.off; } else tank.dataset.off = '';
     if (byId('live-mode').checked && userMoved) queueLive();
   }
@@ -66,22 +66,30 @@ Pages.color = function ({ byId, signal }) {
   byId('fx-buttons').addEventListener('click', async (ev) => {
     const btn = ev.target.closest('[data-fx]');
     if (!btn) return;
-    chooseFx(btn.dataset.fx);
+    chooseFx(btn.dataset.fx === chosen ? null : btn.dataset.fx);   // un secondo tocco lo toglie
   });
   // Scelto un effetto si vede prima qui, sul colore delle barre; alla lampada va solo con "Avvia sulla lampada".
   const FXL = { clouds: 'Nuvole', rain: 'Pioggia', lightning: 'Fulmini', storm: 'Temporale', ripple: 'Riflessi', fog: 'Nebbia' };
-  let chosen = 'clouds';
+  let chosen = null, lampFx = null, expOn = false;   // niente di scelto: si vede l'effetto in corso sulla lampada, o acqua calma
   function chooseFx(name) {
     chosen = name;
     byId('fx-buttons').querySelectorAll('[data-fx]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.fx === name));
-    byId('fx-hint').textContent = FXL[name] + (name === 'storm' ? ', accorciato a 90 secondi' : '');
+    syncStage();
   }
-  const NOON = { Amber: 38, Blue: 100, White: 58 };   // a lampada quasi spenta non si vedrebbe niente
-  chooseFx(chosen);
-  effectSource(() => {
+  function syncStage() {
+    byId('fx-hint').textContent = chosen ? 'Anteprima: ' + FXL[chosen] + (chosen === 'storm' ? ', accorciato a 90 secondi' : '')
+      : lampFx ? 'In corso: ' + FXL[lampFx.name] : 'Nessun effetto';
+    byId('btn-fx-go').disabled = !chosen || expOn;
+  }
+  // A lampada quasi spenta non si vedrebbe niente: luce di mezzogiorno.
+  function stageBase() {
     const c = { Amber: +byId('slider-amber').value, Blue: +byId('slider-blue').value, White: +byId('slider-white').value };
-    return { name: chosen, base: Math.max(c.Amber, c.Blue, c.White) < 10 ? NOON : c, intensity: +byId('fx-intensity').value, speed: +byId('fx-speed').value };
-  }).then(showFxLight.play).catch(() => { byId('fx-stage-box').hidden = true; });
+    return Math.max(c.Amber, c.Blue, c.White) < 10 ? { Amber: 38, Blue: 100, White: 58 } : c;
+  }
+  showFxLight(stageBase());
+  syncStage();
+  effectSource(() => chosen ? { name: chosen, base: stageBase(), intensity: +byId('fx-intensity').value, speed: +byId('fx-speed').value, short: true } : lampFx)
+    .then(showFxLight.play).catch(() => { byId('fx-stage-box').hidden = true; });
   byId('btn-fx-go').addEventListener('click', async () => {
     try {
       await postJson('/api/effect', {
@@ -122,7 +130,8 @@ Pages.color = function ({ byId, signal }) {
     const st = d.status, manual = !!st && st.mode === 'MANUAL';
     showFx(st);
     const exp = !!st && !!st.exp && st.exp.active;
-    byId('btn-fx-go').disabled = exp;
+    expOn = exp; lampFx = runningEffect(d);
+    syncStage();
     if (exp) byId('fx-status').textContent = 'Ciclo experimental attivo: qui vedi solo l\'anteprima, sulla lampada niente effetti finché non finisce.';
     byId('fx-old').hidden = !st || !st.fw || st.fw.localeCompare('1.3.0', undefined, { numeric: true }) >= 0;
     byId('btn-auto').hidden = !manual;

@@ -67,8 +67,8 @@
       return p;
     };
 
-    // Storico temperatura/ventola/luci: lo tiene l'ESP dal firmware 1.2.1, in RAM. Quello raccolto da questo browser copre
-    // i firmware vecchi e il tempo prima dell'ultimo riavvio.
+    // Storico temperatura/ventola/luci: lo tiene l'ESP (dal firmware 1.4.0 lo riprende da MQTT dopo un riavvio).
+    // Quello raccolto da questo browser copre i firmware vecchi. Si mostrano gli ultimi 3 giorni.
     function noteSample(st) {
       const h = store.get('hist', []), last = h[h.length - 1];
       if (last && now() - last.at < HIST_EVERY_MS) return;
@@ -83,12 +83,15 @@
         for (let r, i = 0; i < 20 && (!r || r.next < r.seq); i++) {
           r = await call('GET', '/api/history?since=' + histNext);
           if (r.seq < histNext) { histNext = 0; r = null; continue; }  // l'ESP si e' riavviato
+          // dopo un riavvio, o quando arriva lo storico da MQTT, i campioni tornano da capo: niente doppioni
+          if (r.samples.length) espHist = espHist.filter((s) => s.at < r.samples[0].at * 1000);
           espHist.push(...r.samples.map((s) => ({ at: s.at * 1000, tempC: num(s.temp), fan: s.rpm >= 0 ? s.rpm : null, color: toColor(s), mode: s.mode, effect: s.effect || null })));
           espHist = espHist.slice(-HIST_MAX);
           histNext = r.next;
         }
       } catch (e) { /* firmware prima della 1.2.1: solo lo storico del browser */ }
       if (espHist.length) samples = [...samples.filter((s) => s.at < espHist[0].at), ...espHist].slice(-HIST_MAX);
+      samples = samples.filter((s) => s.at > now() - HIST_MAX * HIST_EVERY_MS);
       if (!lampTz) try { lampTz = (await call('GET', '/api/config')).tz_name; } catch (e) { /* senza: fuso del browser */ }
       const range = (k) => { const v = samples.map((s) => s[k]).filter(Number.isFinite); return v.length ? { min: Math.min(...v), max: Math.max(...v), avg: v.reduce((a, b) => a + b, 0) / v.length } : null; };
       const th = { timezone: lampTz };
@@ -107,7 +110,7 @@
     const home = async (fresh) => {
       try {
         const st = await getState(fresh);
-        return { status: statusOf(st), color: toColor(st.out || {}), time: st.time || null, at: now(), ip: host, lampOff: lampOffOf(st) };
+        return { status: statusOf(st), color: toColor(st.out || {}), base: toColor(st.base || st.out || {}), time: st.time || null, at: now(), ip: host, lampOff: lampOffOf(st) };
       } catch (e) {
         return { status: null, color: null, time: null, at: now(), ip: host, lampOff: false };
       }

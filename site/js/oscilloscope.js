@@ -4,7 +4,7 @@
 Pages.oscilloscope = function ({ byId: $, every, signal }) {
   const HISTORY_SIZE = 40;
   const POLL_INTERVAL = 60000;
-  const COLORS = { A: '#e0962f', B: '#6f5fe8', W: '#93a3a8' };
+  const COLORS = { A: '#e0962f', B: '#4a86e8', W: '#93a3a8' };
 
   let history = [];
   const canvas = $('osc-canvas'), ctx = canvas.getContext('2d');

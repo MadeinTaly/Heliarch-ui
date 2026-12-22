@@ -168,7 +168,7 @@ Pages.lampinfo = function ({ byId, every }) {
     drawLine(ctx, '#e0962f', samples.map((s, i) => [x(s.at), y(s.tempC), gapAt(samples, i)]));
   }
 
-  const LIGHT_COLORS = { Amber: '#e0962f', Blue: '#6f5fe8', White: '#93a3a8' };
+  const LIGHT_COLORS = { Amber: '#e0962f', Blue: '#4a86e8', White: '#93a3a8' };
   function drawLight(samples) {
     byId('light-no-data').hidden = samples.length > 0;
     if (!samples.length) return;

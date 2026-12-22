@@ -9,7 +9,8 @@ Pages.home = function ({ byId, signal, every }) {
   const ago = (s) => s >= 86400 ? Math.floor(s / 86400) + ' g ' + Math.floor(s % 86400 / 3600) + ' h' : dur(s);
   const set = (id, v) => { byId(id).textContent = v; };
   const showLamp = lightView(byId('hm-lamp'));
-  let state = null, day = null, masterBusy = false;
+  effectSource(() => lampFx).then(showLamp.play).catch(() => {});   // effetto in corso sulla lampada: si vede anche qui
+  let state = null, day = null, lampFx = null;
 
   // Fasce dell'editor ordinate; quella in corso e la prossima all'ora della lampada.
   function slotsAt(sec) {
@@ -52,7 +53,7 @@ Pages.home = function ({ byId, signal, every }) {
   }
 
   function render(d) {
-    state = d;
+    state = d; lampFx = runningEffect(d);
     const st = d.status, tank = byId('hm-tank');
     byId('hm-power').disabled = !st;
     if (!st) { set('hm-mode', 'Non raggiungibile'); set('hm-now', 'Plafoniera offline'); set('hm-since', 'Controlla Wi-Fi e alimentazione: riprovo da solo.'); tank.dataset.off = ''; showLamp(null); return; }
@@ -71,7 +72,6 @@ Pages.home = function ({ byId, signal, every }) {
     showLamp(d.lampOff ? null : c);
     const light = d.lampOff ? null : lightTint(c);
     if (light) { tank.style.setProperty('--hm-light', light); delete tank.dataset.off; } else tank.dataset.off = '';
-    if (!masterBusy && st.master != null) { byId('hm-master').value = st.master; set('hm-master-val', Math.round(st.master) + '%'); }
 
     const fx = st.effect && !st.effect.stopping ? st.effect : null;
     byId('hm-q-auto').hidden = st.mode !== 'MANUAL' || d.lampOff;
@@ -112,12 +112,6 @@ Pages.home = function ({ byId, signal, every }) {
   };
   byId('hm-quick').addEventListener('click', (e) => { const b = e.target.closest('button[data-q]'); if (b && !b.disabled) QUICK[b.dataset.q](); });
   byId('hm-power').onclick = () => { if (state && state.status) window.togglePower(!!state.lampOff); };
-  const master = byId('hm-master');
-  master.addEventListener('input', () => { masterBusy = true; set('hm-master-val', master.value + '%'); });
-  master.addEventListener('change', async () => {
-    try { await postJson('/api/settings', { powerScale: +master.value }); } catch (e) { showToast('Errore: ' + e.message, 'error'); }
-    masterBusy = false;
-  });
 
   const inst = byId('hm-install'), ios = /iPhone|iPad/.test(navigator.userAgent);
   const showInstall = () => { inst.hidden = !window.xaInstall || window.xaInstall.installed() || !matchMedia('(pointer: coarse)').matches || localStorage.getItem('xaqua.installHidden') === '1'; };

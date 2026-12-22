@@ -79,7 +79,7 @@
 .now-ch { display: flex; gap: .6rem; font-size: .75rem; font-variant-numeric: tabular-nums; color: #a9bdb8; }
 .now-ch i { display: inline-flex; align-items: center; gap: .25rem; font-style: normal; }
 .now-ch i::before { content: ""; width: .4rem; height: .4rem; border-radius: 50%; background: var(--c); }
-.now-ch .ch-a { --c: #f4b860; } .now-ch .ch-b { --c: #8d80ff; } .now-ch .ch-w { --c: #f2f6f8; }
+.now-ch .ch-a { --c: #f4b860; } .now-ch .ch-b { --c: #6aa8ff; } .now-ch .ch-w { --c: #f2f6f8; }
 .app-switch { appearance: none; position: relative; flex-shrink: 0; width: 2.6rem; height: 1.5rem; border-radius: 1rem; background: #3a4a48; cursor: pointer; transition: background .2s; }
 .app-switch::after { content: ""; position: absolute; top: .2rem; left: .2rem; width: 1.1rem; height: 1.1rem; border-radius: 50%; background: #fff; transition: transform .2s; }
 .app-switch:checked { background: #2f9c8c; }
@@ -113,7 +113,7 @@
 .fr-scale{display:flex;justify-content:space-between;font-size:.7rem;opacity:.6;margin:1px 4px 0}
 
 .fine-btn { font-size: .7rem; padding: .1rem .4rem; border: 1px solid currentColor; border-radius: .4rem; opacity: .55; }
-.fine-btn[aria-pressed=true] { opacity: 1; background: #6f5fe8; border-color: #6f5fe8; color: #fff; }
+.fine-btn[aria-pressed=true] { opacity: 1; background: #3b82f6; border-color: #3b82f6; color: #fff; }
 .app-shell input[type="range"] { height: 6px; cursor: pointer; }
 @media (min-width: 1024px) {
   .app-sidebar { position: fixed; top: 0; left: 0; bottom: 0; width: 15rem; display: flex; flex-direction: column; z-index: 30; }
@@ -150,6 +150,6 @@
 @media (min-width: 1024px) { .live-bar { position: sticky; top: .75rem; z-index: 20; } #toast-container .toast:nth-last-child(2) { bottom: 5rem; } #toast-container .toast:nth-last-child(3) { bottom: 8.5rem; } }
 .app-shell input[type="range"] { accent-color: var(--app-accent); }
 /* Cursore a livello pieno: si riempie come una vasca. Il riempimento e' l'ombra del pomello, tagliata dal bordo. */
-.app-shell :is(.hm-master, .pg-field) input[type=range] { appearance: none; height: 1.75rem; overflow: hidden; border-radius: 1rem; background: var(--app-surface-soft); }
-:is(.hm-master, .pg-field) input::-webkit-slider-thumb { appearance: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--app-surface); border: .3rem solid var(--app-accent); box-shadow: calc(-100vmax - .8rem) 0 0 100vmax var(--app-accent); }
-:is(.hm-master, .pg-field) input::-moz-range-thumb { box-sizing: border-box; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--app-surface); border: .3rem solid var(--app-accent); box-shadow: calc(-100vmax - .8rem) 0 0 100vmax var(--app-accent); }
+.app-shell .pg-field input[type=range] { appearance: none; height: 1.75rem; overflow: hidden; border-radius: 1rem; background: var(--app-surface-soft); }
+.pg-field input::-webkit-slider-thumb { appearance: none; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--app-surface); border: .3rem solid var(--app-accent); box-shadow: calc(-100vmax - .8rem) 0 0 100vmax var(--app-accent); }
+.pg-field input::-moz-range-thumb { box-sizing: border-box; width: 1.75rem; height: 1.75rem; border-radius: 50%; background: var(--app-surface); border: .3rem solid var(--app-accent); box-shadow: calc(-100vmax - .8rem) 0 0 100vmax var(--app-accent); }
