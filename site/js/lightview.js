@@ -1,0 +1,113 @@
+'use strict';
+// La vasca illuminata dai tre canali: stessa miscela di luce della lampada, coi riflessi che 45 LED puntiformi fanno nell'acqua.
+// lightView(canvas) -> show({ Amber, Blue, White } in % di potenza). Senza WebGL resta lo sfondo della pagina.
+(function () {
+  const VERT = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+  const FRAG = `precision highp float;
+uniform vec2 R; uniform float T; uniform vec3 L;
+float h(vec2 p){p=fract(p*vec2(123.34,345.45));p+=dot(p,p+34.345);return fract(p.x*p.y);}
+float n(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(h(i),h(i+vec2(1,0)),f.x),mix(h(i+vec2(0,1)),h(i+vec2(1,1)),f.x),f.y);}
+float caust(vec2 p){float t=T*.35;vec2 i=p;float c=1.;for(int k=0;k<4;k++){float q=t*(1.-3.5/float(k+1));i=p+vec2(cos(q-i.x)+sin(q+i.y),sin(q-i.y)+cos(q+i.x));c+=1./length(vec2(p.x/(sin(i.x+q)/.006),p.y/(cos(i.y+q)/.006)));}c=1.17-pow(c/4.,1.4);return pow(abs(c),8.);}
+void main(){
+  vec2 u=gl_FragCoord.xy/R; float asp=R.x/R.y; vec2 p=vec2((u.x-.5)*min(asp,2.2)*1.25,u.y);
+  vec3 A=vec3(1.,.42,.06),B=vec3(.10,.11,1.),W=vec3(.86,.95,1.);
+  vec3 lamp=L.x*A*.55+L.y*B*1.35+L.z*W*.8;
+  float d=1.-u.y;                                   // profondita' 0 = superficie
+  vec3 ab=exp(-d*vec3(1.05,.42,.22));               // l'acqua mangia prima i rossi
+  float cone=exp(-pow(p.x/(.62+.55*d),2.));
+  float ray=0.;for(int i=0;i<3;i++){float k=float(i);ray+=n(vec2((p.x/(.35+.75*d))*(5.+4.*k)+T*(.05+.03*k)+k*9.,T*.07+k*3.));}
+  ray=pow(ray/3.,2.2)*2.2;
+  vec3 c=lamp*ab*(.10+.34*cone*(.55+.75*ray)*exp(-d*1.15));
+  c+=lamp*.75*exp(-d*13.)*(.7+.6*n(vec2(p.x*9.+T*.3,T*.5)));   // pelo dell'acqua
+  float sand=.2+.012*sin(p.x*2.+1.);
+  if(u.y<sand){
+    float z=(sand-u.y)/sand; vec2 q=vec2(p.x/(.45+z*.75)*3.2,3./(.35+z))*1.5;
+    float g=.88+.24*h(floor(gl_FragCoord.xy/1.5));
+    vec3 s=lamp*ab*vec3(.95,.88,.80)*(.16+.42*cone)*g*(.5+1.2*min(caust(q),1.6));
+    c=mix(c,s,smoothstep(0.,.18,z));                 // in fondo la sabbia si perde nell'acqua
+  }
+  c*=1.-.28*pow(abs(u.x-.5)*2.,3.);
+  c=c*2.1; c=c/(1.+.55*c);                          // l'occhio si abitua: le luci forti non bruciano
+  gl_FragColor=vec4(pow(clamp(c,0.,1.),vec3(1./2.2))+(h(gl_FragCoord.xy)-.5)/255.,1.);
+}`;
+
+  function lightView(canvas) {
+    const gl = canvas.getContext('webgl', { antialias: false, alpha: false });
+    if (!gl) { canvas.hidden = true; return () => {}; }
+    const prog = gl.createProgram();
+    for (const [type, src] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) {
+      const s = gl.createShader(type);
+      gl.shaderSource(s, src); gl.compileShader(s); gl.attachShader(prog, s);
+    }
+    gl.linkProgram(prog);
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) { console.warn(gl.getProgramInfoLog(prog)); canvas.hidden = true; return () => {}; }
+    gl.useProgram(prog);
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+    gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(0); gl.bindAttribLocation(prog, 0, 'p'); gl.vertexAttribPointer(gl.getAttribLocation(prog, 'p'), 2, gl.FLOAT, false, 0, 0);
+    const uR = gl.getUniformLocation(prog, 'R'), uT = gl.getUniformLocation(prog, 'T'), uL = gl.getUniformLocation(prog, 'L');
+    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+    let want = [0, 0, 0], now = null, source = null, seen = true, prev = 0, live = true, scale = Math.min(1.5, window.devicePixelRatio || 1), slow = 0, drawn = '';
+
+    const io = new IntersectionObserver((e) => { seen = e[e.length - 1].isIntersecting; });
+    io.observe(canvas);
+    function frame(t) {
+      if (!canvas.isConnected) {   // pagina cambiata: libera la scheda video
+        if (live && prev) { live = false; io.disconnect(); const x = gl.getExtension('WEBGL_lose_context'); if (x) x.loseContext(); return; }
+      }
+      requestAnimationFrame(frame);
+      if (!seen || document.hidden || t - prev < 30) return;
+      const dt = Math.min(200, t - prev);
+      prev = t;
+      if (source) now = source(t);
+      else now = now ? now.map((v, i) => v + (want[i] - v) * Math.min(1, dt / 350)) : want;
+      // telefono lento: meno punti invece di andare a scatti
+      slow = dt > 70 ? slow + 1 : Math.max(0, slow - 1);
+      if (slow > 8 && scale > 0.4) { scale *= 0.7; slow = 0; }
+      const w = Math.round(canvas.clientWidth * scale), h = Math.round(canvas.clientHeight * scale);
+      if (!w || !h) return;
+      const key = w + 'x' + h + now.map((v) => v.toFixed(3));
+      if (still && key === drawn) return;
+      drawn = key;
+      if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; gl.viewport(0, 0, w, h); }
+      gl.uniform2f(uR, w, h); gl.uniform1f(uT, still ? 20 : t / 1000); gl.uniform3f(uL, now[0], now[1], now[2]);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    requestAnimationFrame(frame);
+    const show = (c) => { want = c ? [c.Amber, c.Blue, c.White].map((v) => Math.max(0, Math.min(100, v || 0)) / 100) : [0, 0, 0]; };
+    show.play = (fn) => { source = fn; };   // fn(t) -> [ambra, indaco, bianco] 0..1; null = torna a show()
+    return show;
+  }
+
+  // Effetto calcolato col codice del firmware. Il temporale intero sta in 90 s; gli altri partono poco prima che succeda qualcosa.
+  const ID = { clouds: 0, rain: 1, lightning: 2, storm: 3, ripple: 4, fog: 5 }, STORM_MS = 90000;
+  let mod = null;
+  const engine = () => mod || (mod = WebAssembly.instantiate(Uint8Array.from(atob(window.XA_FX), (c) => c.charCodeAt(0)), {}).then((r) => r.instance.exports));
+  // get() -> { name, base: {Amber, Blue, White}, intensity, speed }
+  async function effectSource(get) {
+    const x = await engine(), seed = 1 + Math.floor(Math.random() * 1e6);
+    let name = null, start = 0, last = 0;
+    const at = (o, ms) => {
+      const p = x.fx(ID[o.name], o.base.Amber, o.base.Blue, o.base.White, seed, ms, o.intensity, o.speed, o.name === 'storm' ? STORM_MS : 0);
+      return new Float32Array(x.memory.buffer, p, 4);
+    };
+    return (t) => {
+      const o = get();
+      if (o.name !== name) {
+        name = o.name; let skip = 0;
+        if (name === 'clouds' || name === 'lightning') {
+          const calm = at(o, 6000)[2];
+          for (let ms = 6000; ms < 600000; ms += 20) { const v = at(o, ms); if (v[3] > 0.3 || (name === 'clouds' && v[2] < calm * 0.97)) { skip = Math.max(0, ms - 2500); break; } }
+        }
+        start = t - skip; last = t;
+      }
+      const ms = (v) => name === 'storm' ? (v - start) % STORM_MS : v - start;
+      let best = null;   // un lampo dura meno di un fotogramma: si tiene il picco
+      for (let q = Math.max(last, t - 60); ; q = Math.min(t, q + 6)) { const v = at(o, Math.max(0, ms(q))); if (!best || v[3] > best[3] || (!v[3] && !best[3])) best = [...v]; if (q >= t) break; }
+      last = t;
+      return best;
+    };
+  }
+  window.lightView = lightView;
+  window.effectSource = effectSource;
+})();

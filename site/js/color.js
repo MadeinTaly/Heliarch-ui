@@ -5,7 +5,7 @@ Pages.color = function ({ byId, signal }) {
   // Barre con zoom sui decimali: setSlider(k, v) e' l'unico modo di cambiarle da codice.
   const fineSet = {};
   ['amber', 'blue', 'white'].forEach(k => { fineSet[k] = fineRange(byId('slider-' + k), byId('fine-' + k)); });
-  const showLamp = lampView(byId('cl-lamp'));
+  const showLamp = lightView(byId('cl-lamp')), showFxLight = lightView(byId('fx-stage'));
   function setSlider(k, v) { fineSet[k](v); updatePreview(); }
   function updatePreview() {
     const a = +byId('slider-amber').value;
@@ -66,9 +66,26 @@ Pages.color = function ({ byId, signal }) {
   byId('fx-buttons').addEventListener('click', async (ev) => {
     const btn = ev.target.closest('[data-fx]');
     if (!btn) return;
+    chooseFx(btn.dataset.fx);
+  });
+  // Scelto un effetto si vede prima qui, sul colore delle barre; alla lampada va solo con "Avvia sulla lampada".
+  const FXL = { clouds: 'Nuvole', rain: 'Pioggia', lightning: 'Fulmini', storm: 'Temporale', ripple: 'Riflessi', fog: 'Nebbia' };
+  let chosen = 'clouds';
+  function chooseFx(name) {
+    chosen = name;
+    byId('fx-buttons').querySelectorAll('[data-fx]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.fx === name));
+    byId('fx-hint').textContent = FXL[name] + (name === 'storm' ? ', accorciato a 90 secondi' : '');
+  }
+  const NOON = { Amber: 38, Blue: 100, White: 58 };   // a lampada quasi spenta non si vedrebbe niente
+  chooseFx(chosen);
+  effectSource(() => {
+    const c = { Amber: +byId('slider-amber').value, Blue: +byId('slider-blue').value, White: +byId('slider-white').value };
+    return { name: chosen, base: Math.max(c.Amber, c.Blue, c.White) < 10 ? NOON : c, intensity: +byId('fx-intensity').value, speed: +byId('fx-speed').value };
+  }).then(showFxLight.play).catch(() => { byId('fx-stage-box').hidden = true; });
+  byId('btn-fx-go').addEventListener('click', async () => {
     try {
       await postJson('/api/effect', {
-        name: btn.dataset.fx,
+        name: chosen,
         intensity: +byId('fx-intensity').value,
         speed: +byId('fx-speed').value,
         durationMin: +byId('fx-duration').value
@@ -96,16 +113,15 @@ Pages.color = function ({ byId, signal }) {
   const syncLive = () => { byId('btn-apply').hidden = live.checked; };
   live.onchange = () => { localStorage.setItem('xaqua.liveColor', live.checked ? '1' : '0'); syncLive(); };
   syncLive();
-  const FXL = { clouds: 'Nuvole', rain: 'Pioggia', lightning: 'Fulmini', storm: 'Temporale', ripple: 'Riflessi', fog: 'Nebbia' };
   function showFx(st) {
     const fx = st && st.effect && !st.effect.stopping ? st.effect : null;
-    byId('fx-buttons').querySelectorAll('[data-fx]').forEach((b) => b.setAttribute('aria-pressed', !!fx && fx.name === b.dataset.fx));
     byId('btn-fx-stop').hidden = !fx || fx.source !== 'manual';
-    byId('fx-status').textContent = !fx ? 'Nessun effetto attivo' : `Attivo: ${FXL[fx.name] || fx.name}` + (fx.source === 'schedule' ? ' (dalla giornata: si ferma da solo a fine fascia)' : '');
+    byId('fx-status').textContent = !fx ? 'Sulla lampada: nessun effetto' : `Sulla lampada: ${FXL[fx.name] || fx.name}` + (fx.source === 'schedule' ? ' (dalla giornata: si ferma da solo a fine fascia)' : '');
   }
   function showState(d) {
     const st = d.status, manual = !!st && st.mode === 'MANUAL';
     showFx(st);
+    byId('fx-old').hidden = !st || !st.fw || st.fw.localeCompare('1.3.0', undefined, { numeric: true }) >= 0;
     byId('btn-auto').hidden = !manual;
     byId('cl-mode').textContent = !st ? 'Lampada non raggiungibile' : d.lampOff ? 'La lampada è spenta'
       : !manual ? 'La lampada segue la giornata' : st.manualLeftS > 0 ? `Colore fisso ancora per ${Math.ceil(st.manualLeftS / 60)} min` : 'Colore fisso attivo';

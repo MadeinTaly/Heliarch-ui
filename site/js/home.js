@@ -8,7 +8,7 @@ Pages.home = function ({ byId, signal, every }) {
   const dur = (s) => { const m = Math.max(1, Math.round(s / 60)); return m >= 60 ? Math.floor(m / 60) + ' h' + (m % 60 ? ' ' + m % 60 + ' min' : '') : m + ' min'; };
   const ago = (s) => s >= 86400 ? Math.floor(s / 86400) + ' g ' + Math.floor(s % 86400 / 3600) + ' h' : dur(s);
   const set = (id, v) => { byId(id).textContent = v; };
-  const showLamp = lampView(byId('hm-lamp'));
+  const showLamp = lightView(byId('hm-lamp'));
   let state = null, day = null, masterBusy = false;
 
   // Fasce dell'editor ordinate; quella in corso e la prossima all'ora della lampada.
