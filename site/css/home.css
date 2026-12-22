@@ -16,7 +16,7 @@
 .hm-moon { position: absolute; top: 1.5rem; right: 1.6rem; width: 4.2rem; color: #dfe9ff; filter: drop-shadow(0 0 14px rgb(150 185 255 / 55%)); }
 .hm-moon[hidden] { display: none; }
 .hm-brand { position: absolute; top: 1.4rem; left: 1.25rem; display: flex; align-items: center; gap: .55rem; font-size: 1.5rem; line-height: 1; }
-.hm-brand svg { width: 1.7rem; height: 1.7rem; }
+.hm-brand img { width: 2.25rem; height: 2.25rem; border-radius: .6rem; }
 @media (min-width: 1024px) { .hm-brand { display: none; } }
 .hm-head { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
 .hm-mode { font-size: .9rem; font-weight: 600; opacity: .8; }
