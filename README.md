@@ -1,4 +1,4 @@
-# xaqua-ui
+# Heliarch-ui
 
 ![Pagina Home di Heliarch con una lampada simulata: fase della giornata, livelli di ambra, blu e bianco, consumo e linea delle 24 ore](docs/cover.png)
 
