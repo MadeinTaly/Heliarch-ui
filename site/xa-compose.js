@@ -388,7 +388,7 @@ function defaultSelection() {
   return Object.keys(sel).map(k => ({ fascia: k, modelId: sel[k], time: times[k] }));
 }
 
-// Luna di adesso, 0..1 del ciclo (0 = nuova, 0,5 = piena): stesso calcolo di moonAge in xaqua_core.h.
+// Luna di adesso, 0..1 del ciclo (0 = nuova, 0,5 = piena): stesso calcolo di moonAge in firmware/heliarch/core.h.
 const SYNODIC = 29.530588853;
 const moonPhase = (ms) => { const d = ((ms / 1000 - 947182440) / 86400) % SYNODIC; return (d < 0 ? d + SYNODIC : d) / SYNODIC; };
 // Disegno della luna come si vede dall'emisfero nord: crescente illuminata a destra, calante a sinistra.

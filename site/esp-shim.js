@@ -26,8 +26,9 @@
   }
 
   const LEVEL_RANK = { debug: 0, info: 1, warn: 2, error: 3 };
-  const levelOf = (t) => /errore|fallit|guasto|panic|brownout|watchdog|perso/i.test(t) ? 'error'
-    : /failsafe|sicurezza|troppo|rollback|scartat|termic/i.test(t) ? 'warn' : 'info';
+  // Italiano fino al firmware 1.5.0, poi inglese.
+  const levelOf = (t) => /errore?\b|fallit|failed|guasto|faulty|panic|brownout|watchdog|perso|\blost\b/i.test(t) ? 'error'
+    : /failsafe|sicurezza|troppo|\btoo\b|rollback|scartat|dropped|termic|thermal/i.test(t) ? 'warn' : 'info';
   function stamp(m, now) {
     const d = new Date(new Date(now).getFullYear(), +m[2] - 1, +m[1], +m[3], +m[4], +m[5]);
     if (d.getTime() > now + 864e5) d.setFullYear(d.getFullYear() - 1);
