@@ -2,7 +2,7 @@
 
 **Creato da [MadeinTaly](https://github.com/MadeinTaly)** · Copyright © 2026 MadeinTaly · [AGPL-3.0](LICENSE)
 
-![Pagina Home di Heliarch con una lampada simulata: fase della giornata, livelli di ambra, blu e bianco, consumo e linea delle 24 ore](docs/cover.png)
+![Interfaccia di Heliarch con una lampada simulata: la Home con fase della giornata, canali e consumo, e gli effetti provati su una vasca in 3D](docs/cover.png)
 
 Interfaccia web della plafoniera: la carica la pagina servita dal controller ESP32 della lampada e parla solo con lui (stessa origine).
 I file sono generati da un altro repository: non modificarli qui.
